@@ -187,11 +187,7 @@ body.over .live{display:none}
 </head>
 <body>
 
-<div class="ended" role="status">
-  <h2 style="margin-bottom:10px">This festive offer has ended</h2>
-  <p>Thank you for your interest. You are welcome to visit Stay Natural for current sessions and memberships.</p>
-  <a class="btn btn-p" href="https://www.staynatural.world">Visit Stay Natural</a>
-</div>
+<div class="ended" id="endedMsg" role="status"></div>
 
 <div class="live">
 <header class="hero"><div class="lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="spark" aria-hidden="true"><i style="left:6%;animation-delay:0s;animation-duration:10s;width:10px;height:10px"></i><i style="left:14%;animation-delay:3s;animation-duration:8s;width:12px;height:12px"></i><i style="left:23%;animation-delay:6s;animation-duration:11s;width:9px;height:9px"></i><i style="left:33%;animation-delay:1.5s;animation-duration:9s;width:11px;height:11px"></i><i style="left:42%;animation-delay:7s;animation-duration:10s;width:10px;height:10px"></i><i style="left:51%;animation-delay:4s;animation-duration:8s;width:12px;height:12px"></i><i style="left:60%;animation-delay:0.8s;animation-duration:11s;width:9px;height:9px"></i><i style="left:69%;animation-delay:5.5s;animation-duration:9s;width:11px;height:11px"></i><i style="left:77%;animation-delay:2.4s;animation-duration:10s;width:10px;height:10px"></i><i style="left:85%;animation-delay:7.5s;animation-duration:8s;width:12px;height:12px"></i><i style="left:92%;animation-delay:3.6s;animation-duration:11s;width:9px;height:9px"></i><i style="left:48%;animation-delay:9s;animation-duration:12s;width:10px;height:10px"></i><i style="left:3%;animation-delay:2s;animation-duration:9s;width:10px;height:10px"></i><i style="left:11%;animation-delay:8s;animation-duration:10s;width:12px;height:12px"></i><i style="left:19%;animation-delay:4.5s;animation-duration:8s;width:9px;height:9px"></i><i style="left:28%;animation-delay:9.5s;animation-duration:11s;width:11px;height:11px"></i><i style="left:37%;animation-delay:5s;animation-duration:9s;width:10px;height:10px"></i><i style="left:46%;animation-delay:1s;animation-duration:10s;width:12px;height:12px"></i><i style="left:55%;animation-delay:6.5s;animation-duration:8s;width:9px;height:9px"></i><i style="left:64%;animation-delay:3s;animation-duration:11s;width:11px;height:11px"></i><i style="left:73%;animation-delay:8.8s;animation-duration:9s;width:10px;height:10px"></i><i style="left:81%;animation-delay:0.5s;animation-duration:10s;width:12px;height:12px"></i><i style="left:89%;animation-delay:5.8s;animation-duration:8s;width:9px;height:9px"></i><i style="left:97%;animation-delay:2.8s;animation-duration:11s;width:11px;height:11px"></i></div>
@@ -402,7 +398,7 @@ body.over .live{display:none}
   /* ---- countdown and end state ---- */
   function tick(){
     var d = CLOSES - Date.now();
-    if (d <= 0){ document.body.classList.add("over"); return; }
+    if (d <= 0){ var e=$("endedMsg"); if (e && !e.innerHTML) e.innerHTML='<h2 style="margin-bottom:10px">This festive offer has ended</h2><p>Thank you for your interest. You are welcome to visit Stay Natural for current sessions and memberships.</p><a class="btn btn-p" href="https://www.staynatural.world">Visit Stay Natural</a>'; document.body.classList.add("over"); return; }
     $("cdD").textContent = Math.floor(d/864e5);
     $("cdH").textContent = Math.floor(d%864e5/36e5);
     $("cdM").textContent = Math.floor(d%36e5/6e4);
