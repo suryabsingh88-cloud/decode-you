@@ -1,3 +1,24 @@
+# Stay Natural (decode.staynatural.world)
+# Every search engine and AI assistant is welcome to read and cite these pages.
 User-agent: *
 Allow: /
+
+User-agent: Googlebot
+User-agent: Google-Extended
+User-agent: Bingbot
+User-agent: GPTBot
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+User-agent: ClaudeBot
+User-agent: Claude-User
+User-agent: Claude-SearchBot
+User-agent: PerplexityBot
+User-agent: Perplexity-User
+User-agent: Applebot
+User-agent: Applebot-Extended
+User-agent: DuckAssistBot
+User-agent: meta-externalagent
+User-agent: CCBot
+Allow: /
+
 Sitemap: https://decode.staynatural.world/sitemap.xml
