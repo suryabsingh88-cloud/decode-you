@@ -240,6 +240,8 @@ body.over .live{display:none}
           <fieldset>
             <legend>Which offer?</legend>
             <select id="fOffer" aria-label="Offer"></select>
+            <label for="fQty" style="margin-top:10px;display:block">How many? <span class="opt">(for several gifts, add the other names and emails in the notes)</span></label>
+            <input id="fQty" type="number" min="1" max="20" value="1" inputmode="numeric" style="max-width:110px">
           </fieldset>
           <fieldset>
             <legend>Is this for you, or a gift?</legend>
@@ -253,6 +255,13 @@ body.over .live{display:none}
             <div><label for="fEmail">Your email</label><input id="fEmail" type="email" autocomplete="email" maxlength="120"></div>
           </div>
           <div><label for="fPhone">Your phone or WhatsApp <span class="opt">(optional)</span></label><input id="fPhone" type="tel" autocomplete="tel" maxlength="40"></div>
+          <fieldset>
+            <legend>How should Surya reply with your payment link?</legend>
+            <div class="mode">
+              <label><input type="radio" name="reply" value="Email" checked> Email</label>
+              <label><input type="radio" name="reply" value="WhatsApp"> WhatsApp</label>
+            </div>
+          </fieldset>
 
           <div class="gift-only" id="giftBox">
             <h3>Who is the gift for?</h3>
@@ -277,7 +286,7 @@ body.over .live{display:none}
           <div class="sum" id="sum"></div>
           <p>What happens next:</p>
           <ol>
-            <li>Surya reads your request and replies personally with your payment link.</li>
+            <li>Surya reads your request and replies personally with your payment link, by email or WhatsApp as you chose.</li>
             <li>You pay by card or bank transfer. Your place is held once payment arrives.</li>
             <li id="nextLast">Your sessions, reports and My Space are set up, and you receive a confirmation.</li>
           </ol>
@@ -481,11 +490,14 @@ body.over .live{display:none}
       if (!gn){ err.textContent = "Please add the name of the person receiving the gift."; $("gName").focus(); return; }
       if (!ok.test(ge)){ err.textContent = "Please add a valid email for the person receiving the gift."; $("gEmail").focus(); return; }
     }
+    var qty = Math.max(1, Math.min(20, parseInt($("fQty").value,10) || 1));
+    var reply = (document.querySelector('input[name=reply]:checked')||{}).value || "Email";
+    if (reply === "WhatsApp" && !$("fPhone").value.trim()){ err.textContent = "Please add your WhatsApp number so Surya can reply there."; $("fPhone").focus(); return; }
     if (!$("fConsent").checked){ err.textContent = "Please tick the box so we may use your details to reply."; $("fConsent").focus(); return; }
 
     var sub = {
       buyer_name: name, buyer_email: email, buyer_phone: $("fPhone").value.trim(),
-      offer: o.pay + (SOLD_OUT[o.id] ? " (WAITING LIST)" : ""), order_type: gift ? "Gift" : "For me",
+      offer: o.pay + (SOLD_OUT[o.id] ? " (WAITING LIST)" : ""), order_type: gift ? "Gift" : "For me", quantity: String(qty), reply_by: reply,
       recipient_name: gift ? gn : "", recipient_email: gift ? ge : "", recipient_phone: gift ? $("gPhone").value.trim() : "",
       gift_message: gift ? $("gMsg").value.trim() : "", send_on: gift ? $("gDate").value : "",
       order_notes: $("fNotes").value.trim() + ($("fNotes").value.trim() ? "\n\n" : "") + "Consent given: " + new Date().toISOString() + (utm() ? " | " + utm() : "") + " | " + location.origin + location.pathname
@@ -507,7 +519,7 @@ body.over .live{display:none}
   });
   function done(o, sub){
     if (window.fbq){ try{ fbq("track","Lead",{content_name:o.name}); }catch(e){} }
-    $("sum").textContent = o.name + " · was " + o.was + ", now " + o.price + " (" + o.save + ") · " + (gift ? "gift for " + sub.recipient_name : "for you");
+    $("sum").textContent = (sub.quantity && sub.quantity !== "1" ? sub.quantity + " × " : "") + o.name + " · was " + o.was + ", now " + o.price + " (" + o.save + ") · " + (gift ? "gift for " + sub.recipient_name : "for you");
     $("nextLast").textContent = gift
       ? "After payment, your personalised voucher is sent on the day you chose, and your recipient is added to the offer."
       : "Your sessions, reports and My Space are set up, and you receive a confirmation.";
