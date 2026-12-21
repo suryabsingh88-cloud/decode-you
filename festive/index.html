@@ -379,6 +379,11 @@ body.over .live{display:none}
   var WA = "447748424018", EMAIL = "surya@staynatural.world";
 
   var OFFERS = [
+    { id:"t0", name:"Decode You Workshop", pay:"Decode You Workshop (£19)", places:"Live · Thu 11 Feb, 7 PM UK", was:"", price:"£19", save:"", fp:"90 minutes live on Zoom", giftline:"A simple gift: send them a place for £19.",
+      tag:"Nine planets · five elements · one you",
+      best:"anyone curious about their own nature who wants a first, easy step with Surya.",
+      inc:[["90-minute live Decode You workshop","Thursday 11 February 2027, 7:00 PM UK (8:00 PM CET)"],["Understand your nature and what works for you",""]],
+      me:"Book my place", gift:"Send as a gift", href:"https://decode.staynatural.world/workshop" },
     { id:"t1", name:"Written Life Report", pay:"Written Life Report (£49)", places:"Only 10 places", was:"£74", price:"£49", save:"Save £25", fp:"Festive price", giftline:"A thoughtful gift from £49.",
       tag:"Your 2027 blueprint on paper",
       best:"returning clients and thoughtful gift-givers who want clear, personal guidance with no calendar scheduling.",
@@ -423,15 +428,15 @@ body.over .live{display:none}
     a.className = "tier"+(o.feat?" feat":"")+(full?" full":"");
     a.id = o.id;
     a.innerHTML = '<span class="badge">'+(full?"Fully booked":o.places)+'</span><h3>'+o.name+'</h3><p class="tag">'+o.tag+'</p>'
-      +'<div class="price"><s>'+o.was+'</s><strong>'+o.price+'</strong><span class="sv">'+o.save+'</span></div><p class="fp">Was '+o.was+', now '+o.price+'. '+o.fp+'</p>'
+      +'<div class="price">'+(o.was?'<s>'+o.was+'</s>':'')+'<strong>'+o.price+'</strong>'+(o.save?'<span class="sv">'+o.save+'</span>':'')+'</div><p class="fp">'+(o.was?'Was '+o.was+', now '+o.price+'. ':'')+o.fp+'</p>'
       +'<p class="best"><b>Best for:</b> '+o.best+'</p><ul>'+li+'</ul>'
-      +'<div class="two-b"><button type="button" class="btn btn-p" data-pick="'+o.id+'" data-mode="me">'+(full?"Join the waiting list":o.me)+'</button><button type="button" class="btn btn-o" data-pick="'+o.id+'" data-mode="gift">'+o.gift+'</button></div><p class="gl">'+o.giftline+'</p>';
+      +'<div class="two-b">'+(o.href&&!full?'<a class="btn btn-p" href="'+o.href+'">'+o.me+'</a>':'<button type="button" class="btn btn-p" data-pick="'+o.id+'" data-mode="me">'+(full?"Join the waiting list":o.me)+'</button>')+'<button type="button" class="btn btn-o" data-pick="'+o.id+'" data-mode="gift">'+o.gift+'</button></div><p class="gl">'+o.giftline+'</p>';
     wrap.appendChild(a);
     var opt = document.createElement("option");
-    opt.value = o.id; opt.textContent = o.name+" · "+o.was+" now "+o.price+" ("+o.save+")"+(full?" · waiting list":"");
+    opt.value = o.id; opt.textContent = o.name+" · "+(o.was?o.was+" now "+o.price+" ("+o.save+")":o.price)+(full?" · waiting list":"");
     sel.appendChild(opt);
   });
-  function byId(id){ for (var i=0;i<OFFERS.length;i++){ if (OFFERS[i].id===id) return OFFERS[i]; } return OFFERS[2]; }
+  function byId(id){ for (var i=0;i<OFFERS.length;i++){ if (OFFERS[i].id===id) return OFFERS[i]; } return OFFERS[3]; }
 
   function labels(){}
   function setMode(g){

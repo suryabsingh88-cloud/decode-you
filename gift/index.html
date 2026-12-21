@@ -135,6 +135,8 @@ section{padding:62px 0}
 footer{background:#222d1b;color:#CFC8B3;padding:34px 0 38px;font-size:15px;text-align:center}
 footer img{width:76px;margin:0 auto 10px}
 footer a{color:#E9E2CD;text-decoration:none;display:inline-block;padding:10px 12px;min-height:44px}
+footer .flinks{margin-top:8px;border-top:1px solid rgba(233,226,205,.18);padding-top:8px;font-size:14px}
+footer .flinks a{color:#CFC8B3}
 .bar{position:fixed;left:0;right:0;bottom:0;background:var(--deep);color:var(--paper);padding:10px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;z-index:20;border-top:2px solid var(--gold)}
 .bar span{font-size:14px;line-height:1.3}.bar b{color:var(--gold-s)}
 .bar .btn{min-height:44px;padding:8px 20px;white-space:nowrap}
@@ -419,7 +421,7 @@ footer a{color:#E9E2CD;text-decoration:none;display:inline-block;padding:10px 12
       <h3>Festive Life Alignment 2026–2027</h3>
       <p class="pl">Prices shown after your £30. Offers close on 14 January 2027.</p>
       <div class="tiles" id="tiles"></div>
-      <p class="pfoot">Tap an offer and send it to Surya on WhatsApp or email. He replies with your payment link, £30 already off.</p>
+      <p class="pfoot">Tap an offer and send it to Surya on WhatsApp or email. He replies with your payment link, £30 already off. <a href="https://decode.staynatural.world/festive/">See every festive offer in full</a></p>
     </div>
     <div class="code"><span class="c">GIFT30</span><button class="copy" type="button" data-copy="GIFT30">Copy code</button></div>
     <p class="hint">One £30 code per person. It can't be swapped for cash.</p>
@@ -436,7 +438,7 @@ footer a{color:#E9E2CD;text-decoration:none;display:inline-block;padding:10px 12
       <div class="gcta"><button type="button" class="btn btn-p" data-use="gift">Send a gift</button></div>
     </div>
     <div class="wheel">
-      <div class="wh"><div class="ic" aria-hidden="true">✦</div><b>Decode You workshop</b><span>A live evening to understand their nature</span><em>from £15</em></div>
+      <div class="wh"><div class="ic" aria-hidden="true">✦</div><b>Decode You workshop</b><span>A live evening to understand their nature</span><em>£19</em></div>
       <div class="wh"><div class="ic" aria-hidden="true">✦</div><b>Written Life Report</b><span>Their 2027 blueprint on paper</span><em>£49</em></div>
       <div class="wh"><div class="ic" aria-hidden="true">✦</div><b>Decode You Bundle</b><span>Live sessions and a seasonal reset</span><em>£150</em></div>
       <div class="wh"><div class="ic" aria-hidden="true">✦</div><b>Transform Together</b><span>For a couple, a shared rhythm</span><em>£408</em></div>
@@ -454,6 +456,7 @@ footer a{color:#E9E2CD;text-decoration:none;display:inline-block;padding:10px 12
 <footer>
   <img src="img/logo-light.png" alt="Stay Natural" width="76" height="40">
   <div><a data-wa="Hi Surya" href="#">WhatsApp +44 7748 424018</a><a href="mailto:surya@staynatural.world">surya@staynatural.world</a><a href="https://www.staynatural.world">staynatural.world</a></div>
+  <div class="flinks"><a href="https://www.staynatural.world">Home</a><a href="https://www.staynatural.world/sunday-reset">Membership and Sunday Reset</a><a href="https://decode.staynatural.world/workshop">Decode You workshop</a><a href="https://decode.staynatural.world/festive/">Festive offers</a><a href="https://www.staynatural.world/shop">Bookstore</a><a href="https://www.staynatural.world/blog">Blog</a></div>
 </footer>
 
 <div class="bar"><span>Christmas gift worth <b>£158.98</b><br>Claim by 14 Jan 2027</span><a class="btn btn-p" href="#" data-claim>Claim my gift</a></div>
@@ -476,6 +479,7 @@ footer a{color:#E9E2CD;text-decoration:none;display:inline-block;padding:10px 12
   var WA = "447748424018";
   var $ = function(id){ return document.getElementById(id); };
   var OFFERS = [
+    {name:"Decode You Workshop", tag:"Live on Zoom, Thu 11 Feb, 7 PM UK", was:"", fest:"£19", you:"Free", save:"£11 of your £30 left", bd:"90-minute live workshop", lbl:"Price", href:"https://decode.staynatural.world/workshop"},
     {name:"Written Life Report", tag:"Your 2027 blueprint on paper", was:"£74", fest:"£49", you:"£19", save:"You save £55", bd:"Only 10 places"},
     {name:"Decode You Personal Bundle", tag:"Clarity and a seasonal reset", was:"£367", fest:"£150", you:"£120", save:"You save £247", bd:"Only 5 places"},
     {name:"Transform in 2027", tag:"Decode You, then live by it", was:"£733+", fest:"£228", you:"£198", save:"You save £535+", bd:"Most loved", feat:true},
@@ -485,7 +489,7 @@ footer a{color:#E9E2CD;text-decoration:none;display:inline-block;padding:10px 12
   var h = "";
   OFFERS.forEach(function(o, i){
     h += '<div class="tile' + (o.feat ? ' feat' : '') + '"><span class="bd">' + o.bd + '</span><h4>' + o.name + '</h4><div class="tg">' + o.tag + '</div>' +
-      '<div class="pr"><span class="k">Worth</span><span class="w">' + o.was + '</span><span class="k">Festive price</span><span class="f">' + o.fest + '</span><span class="k">With your £30</span><span class="y">' + o.you + '</span></div>' +
+      '<div class="pr">' + (o.was ? '<span class="k">Worth</span><span class="w">' + o.was + '</span>' : '') + '<span class="k">' + (o.lbl || 'Festive price') + '</span><span class="f">' + o.fest + '</span><span class="k">With your £30</span><span class="y">' + o.you + '</span></div>' +
       '<span class="sv">' + o.save + '</span>' +
       '<div class="two-b"><button type="button" class="btn btn-p" data-use="me" data-offer="' + i + '">Use my £30</button><button type="button" class="btn btn-o" data-use="gift" data-offer="' + i + '">Gift it</button></div></div>';
   });
