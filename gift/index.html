@@ -177,7 +177,7 @@ footer a{color:#E9E2CD;text-decoration:none;display:inline-block;padding:10px 12
     <p class="lead">It takes about two minutes. You only need your name and email.</p>
     <ol class="steps">
       <li><b>Tap Claim my gift</b><p>Sign up with your name and email, or log in if you already have an account.</p></li>
-      <li><b>Enter your code</b><p>Type GIFTMONTH in the promo code box. The total becomes £0. No card needed.</p></li>
+      <li><b>Your code is already added</b><p>GIFTMONTH is applied for you and the total shows £0. Tap Place order. No card needed.</p></li>
       <li><b>Open My Space</b><p>Your month, both challenges and both books are waiting for you there.</p></li>
     </ol>
     <div class="code"><span class="c" id="c1">GIFTMONTH</span><button class="copy" type="button" data-copy="GIFTMONTH">Copy code</button></div>
@@ -236,7 +236,7 @@ footer a{color:#E9E2CD;text-decoration:none;display:inline-block;padding:10px 12
 <script>
 (function(){
   /* ---- settings ---- */
-  var CLAIM_URL = "";   /* direct link to the hidden gift plan; until it is set, Claim opens WhatsApp */
+  var CLAIM_URL = "https://www.wixapis.com/ecom/v1/checkout-templates/91539720-b99b-4f92-b229-dd3b08c9631f/create-and-redirect-to-checkout?siteId=b034fdd2-8e4a-4db5-92b7-e796ed63f1a5";   /* opens checkout for the hidden gift plan with GIFTMONTH applied (£0) */
   var WA = "447748424018";
   var OFFERS = [
     {name:"Written Life Report", tag:"Your 2027 blueprint on paper", was:"£74", fest:"£49", you:"£19", save:"You save £55", bd:"Only 10 places"},
