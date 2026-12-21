@@ -142,10 +142,22 @@ footer a{color:#E9E2CD;text-decoration:none;display:inline-block;padding:10px 12
 .toast.on{opacity:1}
 @media(prefers-reduced-motion:reduce){.lights i,.spark i{animation:none}.spark{display:none}*{scroll-behavior:auto!important}}
 /* feature sections */
+.art{max-width:420px;margin:0 auto;background:#FFFBF2;padding:12px;border-radius:6px;box-shadow:0 26px 50px -24px rgba(45,58,36,.55);position:relative}
+.art::before{content:"";position:absolute;inset:6px;border:1.5px solid var(--gold);border-radius:3px;pointer-events:none}
+.art img{width:100%!important;aspect-ratio:1/1;object-fit:cover;border-radius:2px!important;display:block;margin:0!important;max-width:none!important;box-shadow:none!important}
+.give30 .art{background:#F6E9D2}
+.covers.one{grid-template-columns:1fr;max-width:340px}
+.covers img{cursor:zoom-in}
+.bq{max-width:640px;margin:26px auto 0;background:linear-gradient(170deg,#2D3A24,#1F2A18);color:#EDE5D2;border-radius:18px;padding:24px 22px}
+.bq span{display:block;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold-s);margin-bottom:8px}
+.bq h4{font:600 22px/1.25 Fraunces,Georgia,serif;color:var(--gold-s);margin:0 0 10px}
+.bq p{font-size:16px;color:#DCD4C0;margin:0 0 10px}.bq b{color:#fff}
+.zoom{position:fixed;inset:0;background:rgba(20,16,10,.88);display:flex;align-items:center;justify-content:center;z-index:70;padding:16px;cursor:zoom-out}
+.zoom[hidden]{display:none}.zoom img{max-height:92vh;max-width:96vw;width:auto;border-radius:8px}
 .feat-sec{padding:58px 0}
 .fs{display:grid;gap:30px;align-items:center;grid-template-columns:1fr}
 @media(min-width:820px){.fs{grid-template-columns:1fr 1.1fr}.fs.rev .fs-media{order:2}}
-.fs-media img{width:100%;max-width:460px;margin:0 auto;border-radius:22px;box-shadow:0 26px 50px -24px rgba(45,58,36,.55)}
+.fs-media img{width:100%;height:auto;max-width:420px;margin:0 auto;border-radius:22px;box-shadow:0 26px 50px -24px rgba(45,58,36,.55)}
 .kick{display:inline-block;font-size:12.5px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--ember-d);margin-bottom:8px}
 .kick.c{display:block;text-align:center}
 .fs-body h2{font-size:clamp(27px,4.6vw,38px);margin-bottom:6px}
@@ -175,7 +187,7 @@ footer a{color:#E9E2CD;text-decoration:none;display:inline-block;padding:10px 12
 .give30{background:linear-gradient(160deg,#7A1F2B 0,#5E1520 100%);color:#F6E9D2;padding:60px 0}
 .g30-grid{display:grid;gap:28px;align-items:center}
 @media(min-width:820px){.g30-grid{grid-template-columns:1fr 1.15fr}}
-.g30-poster img{width:100%;max-width:460px;margin:0 auto;border-radius:22px;box-shadow:0 26px 50px -20px rgba(0,0,0,.6)}
+.g30-poster img{width:100%;height:auto;max-width:420px;margin:0 auto;border-radius:22px;box-shadow:0 26px 50px -20px rgba(0,0,0,.6)}
 .g30-body h2{color:var(--gold-s);font-size:clamp(28px,4.8vw,40px);margin-bottom:18px}
 .g30-two{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
 .g30-c{background:rgba(255,251,242,.08);border:1.5px solid rgba(230,184,76,.55);border-radius:18px;padding:20px 18px;display:flex;flex-direction:column}
@@ -259,7 +271,7 @@ footer a{color:#E9E2CD;text-decoration:none;display:inline-block;padding:10px 12
 <!-- feature sections: one per gift item -->
 <section class="feat-sec" id="membership">
   <div class="wrap fs">
-    <div class="fs-media"><img src="img/thumb-membership.jpg" alt="Stay Natural Membership card, a Christmas gift" width="600" height="600" loading="lazy"></div>
+    <div class="fs-media"><div class="art"><img src="img/art-membership.jpg" alt="A calm Christmas moment by the window with tea and a journal" width="800" height="800" loading="lazy"></div></div>
     <div class="fs-body">
       <span class="kick">Your Christmas gift · 1 of 5</span>
       <h2>Stay Natural Membership</h2>
@@ -279,7 +291,7 @@ footer a{color:#E9E2CD;text-decoration:none;display:inline-block;padding:10px 12
 
 <section class="feat-sec alt" id="winter-fire">
   <div class="wrap fs rev">
-    <div class="fs-media"><img src="img/thumb-winter-fire.jpg" alt="The Winter Fire 30-Day Challenge" width="600" height="600" loading="lazy"></div>
+    <div class="fs-media"><div class="art"><img src="img/art-winter-fire.jpg" alt="A warm diya and golden spiced milk by a frosted winter window" width="800" height="800" loading="lazy"></div></div>
     <div class="fs-body">
       <span class="kick">Your Christmas gift · 2 of 5 · Ready now</span>
       <h2>The Winter Fire 30-Day Challenge</h2>
@@ -303,8 +315,8 @@ footer a{color:#E9E2CD;text-decoration:none;display:inline-block;padding:10px 12
     <h2 class="sec-h">The Winter Fire</h2>
     <p class="lead">An Ayurvedic and Vedic guide to the UK and European winter, by Surya Singh.</p>
     <div class="covers">
-      <figure><img src="img/book-winter-fire-front.jpg" alt="The Winter Fire, front cover" width="508" height="813" loading="lazy"><figcaption>Front cover</figcaption></figure>
-      <figure><img src="img/book-winter-fire-back.jpg" alt="The Winter Fire, back cover: Stop pouring ice water on your internal fire this winter" width="508" height="813" loading="lazy"><figcaption>Back cover</figcaption></figure>
+      <figure><img src="img/book-winter-fire-front.jpg" alt="The Winter Fire, front cover" width="800" height="1280" loading="lazy"><figcaption>Front cover · tap to enlarge</figcaption></figure>
+      <figure><img src="img/book-winter-fire-back.jpg" alt="The Winter Fire, back cover: Stop pouring ice water on your internal fire this winter" width="800" height="1280" loading="lazy"><figcaption>Back cover · tap to enlarge</figcaption></figure>
     </div>
     <div class="inside-book">
       <h3>Inside this book</h3>
@@ -324,7 +336,7 @@ footer a{color:#E9E2CD;text-decoration:none;display:inline-block;padding:10px 12
 
 <section class="feat-sec alt" id="ageing-challenge">
   <div class="wrap fs">
-    <div class="fs-media"><img src="img/thumb-ageing.jpg" alt="Ageing in Reverse 30-Day Challenge, opens in January" width="600" height="600" loading="lazy"></div>
+    <div class="fs-media"><div class="art"><img src="img/art-ageing.jpg" alt="An old Pipal tree by a river at sunrise" width="800" height="800" loading="lazy"></div></div>
     <div class="fs-body">
       <span class="kick">Your Christmas gift · 4 of 5 · Opens in January</span>
       <h2>Ageing in Reverse 30-Day Challenge</h2>
@@ -347,10 +359,11 @@ footer a{color:#E9E2CD;text-decoration:none;display:inline-block;padding:10px 12
     <span class="kick c">Your Christmas gift · 5 of 5 · Ready now</span>
     <h2 class="sec-h">Ageing in Reverse</h2>
     <p class="lead">Five-minute rituals for joints, energy, skin and sleep, by Surya B Singh.</p>
-    <div class="covers">
-      <figure><img src="img/book-ageing-front.jpg" alt="Ageing in Reverse, front cover" width="600" height="800" loading="lazy"><figcaption>Front cover</figcaption></figure>
-      <figure class="back"><div class="backcover"><h4>Small daily rituals. A softer, steadier way to grow older.</h4><p>Most of us look in the mirror and see time as the enemy. Yet much of what we feel as getting older is simply a daily rhythm that has gone dry: rushed mornings, cold food on the go, shallow rest and no real stillness.</p><p><b>Ageing in Reverse</b> is a gentle Ayurvedic guide to bringing that rhythm back. Each ritual takes about five minutes. Together they help you care for your joints, energy, skin and sleep, one calm day at a time.</p><p class="bc-f">STAY NATURAL · ELEVATING LIVES, NATURALLY</p></div><figcaption>Back cover</figcaption></figure>
+    <div class="covers one">
+      <figure><img src="img/book-ageing-front.jpg" alt="Ageing in Reverse, front cover" width="800" height="1066" loading="lazy"><figcaption>Front cover · tap to enlarge</figcaption></figure>
+      
     </div>
+    
     <div class="inside-book">
       <h3>Inside this book</h3>
       <ul class="ticks">
@@ -370,7 +383,7 @@ footer a{color:#E9E2CD;text-decoration:none;display:inline-block;padding:10px 12
 <section class="give30" id="give">
   <div class="wrap">
     <div class="g30-grid">
-      <div class="g30-poster"><img src="img/poster-30.jpg" alt="£30 is yours: use it for yourself, or bring a smile to someone" width="600" height="600" loading="lazy"></div>
+      <div class="g30-poster"><div class="art"><img src="img/art-30.jpg" alt="Two hands passing a Christmas gift tied with a gold ribbon" width="800" height="800" loading="lazy"></div></div>
       <div class="g30-body">
         <span class="kick" style="color:var(--gold-s)">Your Christmas gift · plus £30</span>
         <h2>£30 is yours. You choose where it goes.</h2>
@@ -454,6 +467,7 @@ footer a{color:#E9E2CD;text-decoration:none;display:inline-block;padding:10px 12
     <p class="sh-n">Surya replies to you personally.</p>
   </div>
 </div>
+<div class="zoom" id="zoom" hidden role="dialog" aria-label="Book cover, tap to close"><img id="zoomImg" alt=""></div>
 <div class="toast" id="toast" role="status"></div>
 
 <script>
@@ -512,6 +526,9 @@ footer a{color:#E9E2CD;text-decoration:none;display:inline-block;padding:10px 12
     var b = e.target.closest("[data-claim],[data-use],a[data-wa]"); if (!b || sheet.contains(b)) return;
     e.preventDefault(); openSheet(msgFor(b), b);
   });
+  /* tap a book cover to see it full size */
+  document.querySelectorAll(".covers img").forEach(function(im){ im.addEventListener("click", function(){ $("zoomImg").src = im.src; $("zoomImg").alt = im.alt; $("zoom").hidden = false; }); });
+  $("zoom").addEventListener("click", function(){ $("zoom").hidden = true; });
 })();
 </script>
 </body>
