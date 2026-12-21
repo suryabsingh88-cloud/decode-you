@@ -37,12 +37,21 @@
     '#sn-cc .acc{background:#2D3A24;color:#FAF6EE}#sn-cc .rej{background:transparent;color:#2D3A24}'+
     '#sn-cs{position:fixed;left:12px;bottom:12px;z-index:2147483645;background:#FAF6EE;color:#2D3A24;border:1px solid #556B3E;border-radius:999px;padding:6px 12px;font:13px Jost,Arial,sans-serif;cursor:pointer;opacity:.85}';
 
+  /* Keep the banner and the Cookie settings button above a page's fixed bottom booking bar (.bar) */
+  function barOffset(){
+    var b=document.querySelector('.bar');
+    if(!b)return 0;
+    var cs=getComputedStyle(b);
+    if(cs.position!=='fixed'||cs.display==='none')return 0;
+    return b.offsetHeight||0;
+  }
   function showBanner(){
     if(document.getElementById('sn-cc'))return;
     var d=document.createElement('div');
     d.id='sn-cc'; d.setAttribute('role','dialog'); d.setAttribute('aria-label','Cookie choices');
     d.innerHTML='<p>We use essential cookies so this site works. With your OK, we also use marketing cookies (Meta Pixel) to see how our adverts perform. You can change your choice any time. <a href="https://www.staynatural.world/privacy-policy" target="_blank" rel="noopener">Privacy Policy</a></p>'+
       '<div class="b"><button type="button" class="rej">Reject</button><button type="button" class="acc">Accept</button></div>';
+    var o=barOffset(); if(o)d.style.bottom=(o+12)+'px';
     document.body.appendChild(d);
     d.querySelector('.acc').onclick=function(){ setChoice('yes'); d.remove(); loadPixel(); showSettings(); };
     d.querySelector('.rej').onclick=function(){ setChoice('no'); d.remove(); showSettings(); };
@@ -52,6 +61,7 @@
     var s=document.createElement('button');
     s.id='sn-cs'; s.type='button'; s.textContent='Cookie settings';
     s.onclick=function(){ s.remove(); showBanner(); };
+    var o=barOffset(); if(o)s.style.bottom=(o+8)+'px';
     document.body.appendChild(s);
   }
   function start(){
