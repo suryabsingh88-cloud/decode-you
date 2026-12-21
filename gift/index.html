@@ -99,6 +99,7 @@ section{padding:62px 0}
 .tiles{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));position:relative}
 .tile{background:#FFFBF2;color:var(--ink);border-radius:16px;padding:20px 18px;display:flex;flex-direction:column;border:2px solid transparent}
 .tile.feat{border-color:var(--gold)}
+.two-b{display:grid;grid-template-columns:1fr 1fr;gap:8px}.two-b .btn{padding:12px 10px;font-size:15px}
 .tile .bd{align-self:flex-start;background:var(--sand);color:var(--ember-d);font-size:11.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;border-radius:999px;padding:4px 10px;margin-bottom:10px}
 .tile.feat .bd{background:var(--deep);color:var(--gold-s)}
 .tile h4{margin:0 0 2px;font:600 20px Fraunces,Georgia,serif;color:var(--deep)}
@@ -140,6 +141,76 @@ footer a{color:#E9E2CD;text-decoration:none;display:inline-block;padding:10px 12
 .toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--deep);color:var(--gold-s);padding:10px 18px;border-radius:999px;font-weight:600;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:30}
 .toast.on{opacity:1}
 @media(prefers-reduced-motion:reduce){.lights i,.spark i{animation:none}.spark{display:none}*{scroll-behavior:auto!important}}
+/* feature sections */
+.feat-sec{padding:58px 0}
+.fs{display:grid;gap:30px;align-items:center;grid-template-columns:1fr}
+@media(min-width:820px){.fs{grid-template-columns:1fr 1.1fr}.fs.rev .fs-media{order:2}}
+.fs-media img{width:100%;max-width:460px;margin:0 auto;border-radius:22px;box-shadow:0 26px 50px -24px rgba(45,58,36,.55)}
+.kick{display:inline-block;font-size:12.5px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--ember-d);margin-bottom:8px}
+.kick.c{display:block;text-align:center}
+.fs-body h2{font-size:clamp(27px,4.6vw,38px);margin-bottom:6px}
+.fs-tag{font:italic 400 18px Fraunces,Georgia,serif;color:var(--moss);margin-bottom:16px}
+.ticks{list-style:none;padding:0;margin:0 0 18px}
+.ticks li{position:relative;padding-left:28px;margin-bottom:9px;font-size:16px;color:var(--mute)}
+.ticks li::before{content:"✦";position:absolute;left:0;top:1px;color:var(--gold);font-size:14px}
+.ticks b{color:var(--deep)}
+.worthline{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:6px 0 18px;padding:12px 16px;background:#fff;border:1.5px dashed var(--gold);border-radius:14px}
+.worthline span{font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
+.worthline s{font:600 22px Fraunces,Georgia,serif;color:#8A8778}
+.worthline b{font:700 20px Fraunces,Georgia,serif;color:var(--ember)}
+.covers{display:grid;grid-template-columns:1fr 1fr;gap:16px;max-width:640px;margin:30px auto 0}
+.covers figure{margin:0}
+.covers img{width:100%;height:auto;border-radius:6px 12px 12px 6px;box-shadow:0 22px 40px -20px rgba(20,20,20,.55)}
+.covers figcaption{text-align:center;font-size:13px;color:var(--mute);margin-top:8px}
+.backcover{aspect-ratio:3/4;background:linear-gradient(170deg,#2D3A24,#1F2A18);color:#EDE5D2;border-radius:6px 12px 12px 6px;padding:clamp(12px,3vw,24px);display:flex;flex-direction:column;box-shadow:0 22px 40px -20px rgba(20,20,20,.55);overflow:hidden}
+.backcover h4{font:600 clamp(13px,2.6vw,18px)/1.25 Fraunces,Georgia,serif;color:var(--gold-s);margin:0 0 10px}
+.backcover p{font-size:clamp(10px,1.9vw,13px);line-height:1.45;margin:0 0 8px;color:#DCD4C0}
+.backcover b{color:#fff}
+.backcover .bc-f{margin-top:auto;font-size:clamp(8px,1.5vw,10px);letter-spacing:.14em;color:var(--gold-s);text-align:center}
+.inside-book{max-width:640px;margin:28px auto 0}
+.inside-book h3{font-size:22px;margin-bottom:12px}
+.how{font-size:15.5px;color:var(--deep);background:var(--sand);border-radius:12px;padding:12px 14px}
+.alt .how{background:#fff}
+/* £30 section */
+.give30{background:linear-gradient(160deg,#7A1F2B 0,#5E1520 100%);color:#F6E9D2;padding:60px 0}
+.g30-grid{display:grid;gap:28px;align-items:center}
+@media(min-width:820px){.g30-grid{grid-template-columns:1fr 1.15fr}}
+.g30-poster img{width:100%;max-width:460px;margin:0 auto;border-radius:22px;box-shadow:0 26px 50px -20px rgba(0,0,0,.6)}
+.g30-body h2{color:var(--gold-s);font-size:clamp(28px,4.8vw,40px);margin-bottom:18px}
+.g30-two{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.g30-c{background:rgba(255,251,242,.08);border:1.5px solid rgba(230,184,76,.55);border-radius:18px;padding:20px 18px;display:flex;flex-direction:column}
+.g30-c h3{color:#FFF3DA;font-size:21px;margin-bottom:6px}
+.g30-c p{color:#EAD9BE;font-size:15.5px;margin-bottom:14px}
+.g30-c .btn{margin-top:auto}
+/* use £30 form */
+.u30{display:grid;gap:26px;margin-top:30px;align-items:start}
+@media(min-width:860px){.u30{grid-template-columns:1.1fr 1fr}}
+#u30f{background:#fff;border:1.5px solid var(--line);border-radius:18px;padding:22px 20px;display:flex;flex-direction:column;gap:6px}
+#u30f label{font-size:14.5px;font-weight:600;color:var(--deep);margin-top:8px}
+#u30f input[type=text],#u30f input[type=email],#u30f input[type=tel],#u30f select,#u30f textarea{width:100%;font:16px "DM Sans",sans-serif;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--paper);color:var(--ink);min-height:48px}
+#u30f textarea{min-height:80px;resize:vertical}
+.opt{font-weight:400;color:var(--mute)}
+.seg{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin-top:10px}
+.seg label{display:flex;gap:6px;align-items:center;margin:0!important;font-weight:500!important}
+.segl{font-size:14.5px;font-weight:600;color:var(--deep)}
+.consent{display:flex!important;gap:10px;align-items:flex-start;font-weight:400!important;font-size:13.5px!important;color:var(--mute)!important}
+.consent input{margin-top:3px;min-width:18px;min-height:18px}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.uerr{color:#A3261A;font-size:14.5px;min-height:1px;margin:6px 0 0}
+#uSend{margin-top:8px}
+.uthanks{background:#fff;border:2px solid var(--gold);border-radius:18px;padding:24px 20px}
+.uthanks h3{font-size:22px;margin-bottom:8px}
+.vcard{position:relative;background:#FFFBF2;border-radius:6px;padding:12px;box-shadow:0 30px 60px -28px rgba(45,58,36,.55);transform:rotate(-1.2deg)}
+.vin{border:1.5px solid var(--gold);padding:30px 22px 26px;text-align:center;position:relative;background:radial-gradient(120% 70% at 50% 0,rgba(230,184,76,.20),transparent 62%),#FFFBF2}
+.vin::before{content:"";position:absolute;left:6px;right:6px;top:6px;bottom:6px;border:1px solid rgba(217,155,38,.55);pointer-events:none}
+.vin img{width:96px;height:auto;margin:0 auto 12px}
+.vk{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--ember-d);font-weight:600;margin-bottom:14px}
+.vl{font-size:13px;color:var(--mute)}
+.vn{font:600 28px Fraunces,Georgia,serif;color:var(--deep);margin:2px 0 12px;word-break:break-word}
+.vm{font:italic 400 17px Fraunces,Georgia,serif;color:var(--ink);margin:2px auto 12px;max-width:26em;word-break:break-word}
+.vg{display:inline-block;background:var(--deep);color:var(--gold-s);border-radius:999px;padding:7px 16px;font-weight:600;font-size:14px;margin:4px 0 12px}
+.vf{font-size:12.5px;color:var(--mute);border-top:1px solid var(--line);padding-top:10px;margin-top:10px}
+.vcap{font-size:13.5px;color:var(--mute);text-align:center;margin-top:16px}
 </style>
 </head>
 <body>
@@ -175,6 +246,133 @@ footer a{color:#E9E2CD;text-decoration:none;display:inline-block;padding:10px 12
   </div>
 </section>
 
+<!-- feature sections: one per gift item -->
+<section class="feat-sec" id="membership">
+  <div class="wrap fs">
+    <div class="fs-media"><img src="img/thumb-membership.jpg" alt="Stay Natural Membership card, a Christmas gift" width="600" height="600" loading="lazy"></div>
+    <div class="fs-body">
+      <span class="kick">Your Christmas gift · 1 of 5</span>
+      <h2>Stay Natural Membership</h2>
+      <p class="fs-tag">A whole month inside Stay Natural, with your own My Space.</p>
+      <ul class="ticks">
+        <li><b>Your own My Space:</b> one calm home for your challenges, books and practices.</li>
+        <li><b>Sunday Reset, live:</b> every Sunday at 8:00 a.m. UK time with Surya.</li>
+        <li><b>Morning Reset:</b> a short live morning practice, joining in January.</li>
+        <li><b>Stay Natural Circle:</b> a warm community walking the same path.</li>
+        <li><b>Selected member gatherings</b> through the month.</li>
+      </ul>
+      <div class="worthline"><span>Worth</span><s>£19</s><b>Free with your gift</b></div>
+      <a class="btn btn-p" href="#" data-claim>Claim my Christmas gift</a>
+    </div>
+  </div>
+</section>
+
+<section class="feat-sec alt" id="winter-fire">
+  <div class="wrap fs rev">
+    <div class="fs-media"><img src="img/thumb-winter-fire.jpg" alt="The Winter Fire 30-Day Challenge" width="600" height="600" loading="lazy"></div>
+    <div class="fs-body">
+      <span class="kick">Your Christmas gift · 2 of 5 · Ready now</span>
+      <h2>The Winter Fire 30-Day Challenge</h2>
+      <p class="fs-tag">Keep your inner fire warm and steady through the cold months.</p>
+      <ul class="ticks">
+        <li><b>Week 1, Morning warmth:</b> wake gently and kindle your digestion.</li>
+        <li><b>Week 2, Joint ease:</b> warm oil and easy movement for stiff joints.</li>
+        <li><b>Week 3, Midday light:</b> lift the 4 p.m. slump with light and soft humming.</li>
+        <li><b>Week 4, Evening rest:</b> bank the fire for deep winter sleep.</li>
+        <li><b>Your Core 3:</b> the three habits you keep for life, plus a before and after snapshot.</li>
+      </ul>
+      <div class="worthline"><span>Worth</span><s>£49</s><b>Free with your gift</b></div>
+      <a class="btn btn-p" href="#" data-claim>Claim my Christmas gift</a>
+    </div>
+  </div>
+</section>
+
+<section class="feat-sec" id="winter-fire-book">
+  <div class="wrap">
+    <span class="kick c">Your Christmas gift · 3 of 5</span>
+    <h2 class="sec-h">The Winter Fire</h2>
+    <p class="lead">An Ayurvedic and Vedic guide to the UK and European winter, by Surya Singh.</p>
+    <div class="covers">
+      <figure><img src="https://static.wixstatic.com/media/309149_69fd9561383f4fa2baae6fec3f1918ce~mv2.jpg/v1/fit/w_640,h_1024,q_85/winter-fire-front.jpg" alt="The Winter Fire, front cover" width="640" height="1024" loading="lazy"><figcaption>Front cover</figcaption></figure>
+      <figure><img src="https://static.wixstatic.com/media/309149_6843be1dc54b4f80b3861692e43f18d6~mv2.jpg/v1/fit/w_640,h_1024,q_85/winter-fire-back.jpg" alt="The Winter Fire, back cover: Stop pouring ice water on your internal fire this winter" width="640" height="1024" loading="lazy"><figcaption>Back cover</figcaption></figure>
+    </div>
+    <div class="inside-book">
+      <h3>Inside this book</h3>
+      <ul class="ticks">
+        <li><b>The UK &amp; European Pantry Swap:</b> everyday roots, oats, ghee and warming spices as Ayurvedic food.</li>
+        <li><b>15 Warming Western Recipes:</b> breakfasts, one-pot stews, thermos recipes and evening moon milks.</li>
+        <li><b>The 15-Minute Morning Routine:</b> oil, warmth and digestion before you touch your phone.</li>
+        <li><b>The 14-Day Ritusandhi Weather Buffer</b> for sudden temperature drops.</li>
+        <li><b>The 7-Day Winter Reset Challenge</b> with a simple daily tracker.</li>
+      </ul>
+      <p class="how">Your free code for this book appears on the last day of the Winter Fire challenge.</p>
+      <div class="worthline"><span>Worth</span><s>£5.99</s><b>Free with your gift</b></div>
+      <a class="btn btn-p" href="#" data-claim>Claim my Christmas gift</a>
+    </div>
+  </div>
+</section>
+
+<section class="feat-sec alt" id="ageing-challenge">
+  <div class="wrap fs">
+    <div class="fs-media"><img src="img/thumb-ageing.jpg" alt="Ageing in Reverse 30-Day Challenge, opens in January" width="600" height="600" loading="lazy"></div>
+    <div class="fs-body">
+      <span class="kick">Your Christmas gift · 4 of 5 · Opens in January</span>
+      <h2>Ageing in Reverse 30-Day Challenge</h2>
+      <p class="fs-tag">January's special: five-minute daily rituals to feel lighter, clearer and younger.</p>
+      <ul class="ticks">
+        <li><b>The Longevity Loop:</b> a gentle day from waking to rest, with warm water, oil, breath and easy movement.</li>
+        <li><b>Joints, energy, skin and sleep:</b> one small ritual for each, a few minutes a day.</li>
+        <li><b>Eating by your nature:</b> simple food guidance for your own constitution.</li>
+        <li><b>Mirror care:</b> kind rituals for skin, scalp and eyes.</li>
+        <li><b>Made to pair with the book</b>, so each day has a page to go deeper.</li>
+      </ul>
+      <div class="worthline"><span>Worth</span><s>£49</s><b>Free with your gift</b></div>
+      <a class="btn btn-p" href="#" data-claim>Claim my Christmas gift</a>
+    </div>
+  </div>
+</section>
+
+<section class="feat-sec" id="ageing-book">
+  <div class="wrap">
+    <span class="kick c">Your Christmas gift · 5 of 5 · Ready now</span>
+    <h2 class="sec-h">Ageing in Reverse</h2>
+    <p class="lead">Five-minute rituals for joints, energy, skin and sleep, by Surya B Singh.</p>
+    <div class="covers">
+      <figure><img src="https://static.wixstatic.com/media/309149_3da6fc96d6224248869ba0f3823c8f62~mv2.jpg/v1/fit/w_640,h_854,q_85/ageing-front.jpg" alt="Ageing in Reverse, front cover" width="640" height="854" loading="lazy"><figcaption>Front cover</figcaption></figure>
+      <figure class="back"><div class="backcover"><h4>Small daily rituals. A softer, steadier way to grow older.</h4><p>Most of us look in the mirror and see time as the enemy. Yet much of what we feel as getting older is simply a daily rhythm that has gone dry: rushed mornings, cold food on the go, shallow rest and no real stillness.</p><p><b>Ageing in Reverse</b> is a gentle Ayurvedic guide to bringing that rhythm back. Each ritual takes about five minutes. Together they help you care for your joints, energy, skin and sleep, one calm day at a time.</p><p class="bc-f">STAY NATURAL · ELEVATING LIVES, NATURALLY</p></div><figcaption>Back cover</figcaption></figure>
+    </div>
+    <div class="inside-book">
+      <h3>Inside this book</h3>
+      <ul class="ticks">
+        <li><b>Decoding Ageing:</b> what classical Ayurveda and modern research agree on.</li>
+        <li><b>The Longevity Loop:</b> a simple day from waking to rest.</li>
+        <li><b>Eating by Your Nature:</b> food guidance for your own constitution.</li>
+        <li><b>Eight Single Herbs and 12 Warming Recipes</b> in metric and imperial.</li>
+        <li><b>Mirror Care:</b> gentle rituals for skin, scalp and eyes.</li>
+      </ul>
+      <p class="how">Ready now: open it in the bookstore and use code <b>AGEINGBOOK</b> at checkout. Your total is £0.</p>
+      <div class="worthline"><span>Worth</span><s>£5.99</s><b>Free with your gift</b></div>
+      <div class="cta" style="justify-content:flex-start"><a class="btn btn-p" href="https://www.staynatural.world/product-page/ageing-in-reverse" target="_blank" rel="noopener">Get my free book</a><a class="btn btn-o" href="#" data-claim>Claim my Christmas gift</a></div>
+    </div>
+  </div>
+</section>
+
+<section class="give30" id="give">
+  <div class="wrap">
+    <div class="g30-grid">
+      <div class="g30-poster"><img src="img/poster-30.jpg" alt="£30 is yours: use it for yourself, or bring a smile to someone" width="600" height="600" loading="lazy"></div>
+      <div class="g30-body">
+        <span class="kick" style="color:var(--gold-s)">Your Christmas gift · plus £30</span>
+        <h2>£30 is yours. You choose where it goes.</h2>
+        <div class="g30-two">
+          <div class="g30-c"><h3>Use it for yourself</h3><p>Take £30 off any festive offer. A Written Life Report becomes £19.</p><button type="button" class="btn btn-p" data-use="me">Use my £30</button></div>
+          <div class="g30-c"><h3>Bring a smile to someone</h3><p>Turn your £30 into a gift for someone you love. They get a beautiful card with their name and yours.</p><button type="button" class="btn btn-g" data-use="gift">Gift my £30</button></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
 <section id="claim" class="alt">
   <div class="wrap">
     <h2 class="sec-h">Claim your Christmas gift in 3 easy steps</h2>
@@ -186,6 +384,7 @@ footer a{color:#E9E2CD;text-decoration:none;display:inline-block;padding:10px 12
     </ol>
     <div class="code"><span class="c" id="c1">GIFTMONTH</span><button class="copy" type="button" data-copy="GIFTMONTH">Copy code</button></div>
     <div class="cta" style="margin-top:22px"><a class="btn btn-p" href="#" data-claim>Claim my Christmas gift</a><a class="btn btn-w" data-wa="Hi Surya, I'd love some help claiming my Christmas gift." href="#">Help on WhatsApp</a></div>
+    <p class="hint">No WhatsApp? <a href="#use30" data-use="me" data-offer="help">Ask Surya by email instead</a>.</p>
     <p class="hint">Claim by 31 January 2027. Your month starts on the day you claim and does not renew.</p>
   </div>
 </section>
@@ -199,12 +398,61 @@ footer a{color:#E9E2CD;text-decoration:none;display:inline-block;padding:10px 12
       <h3>Festive Life Alignment 2026–2027</h3>
       <p class="pl">Prices shown after your £30. Offers close on 14 January 2027.</p>
       <div class="tiles" id="tiles"></div>
-      <p class="pfoot">Tap an offer and mention code <b>GIFT30</b>. Surya sends your payment link with £30 off. Prefer email? <a href="mailto:surya@staynatural.world">surya@staynatural.world</a></p>
+      <p class="pfoot">Tap an offer: code <b>GIFT30</b> is added for you, and Surya replies by email or WhatsApp with your payment link, £30 already off.</p>
     </div>
     <div class="code"><span class="c">GIFT30</span><button class="copy" type="button" data-copy="GIFT30">Copy code</button></div>
     <p class="hint">One £30 code per person. It can't be swapped for cash.</p>
   </div>
 </section>
+<section id="use30" class="alt">
+  <div class="wrap">
+    <div class="stars" aria-hidden="true">✦ ✦ ✦</div>
+    <h2 class="sec-h">Use your £30</h2>
+    <p class="lead">Choose an offer, for you or as a gift. Surya replies by email or WhatsApp, whichever you prefer, with your payment link and £30 already taken off.</p>
+    <div class="u30">
+      <form id="u30f" novalidate>
+        <label for="uOffer">Offer</label>
+        <select id="uOffer"></select>
+        <div class="seg" role="radiogroup" aria-label="Who is it for?">
+          <label><input type="radio" name="umode" value="me" checked> For me</label>
+          <label><input type="radio" name="umode" value="gift"> As a gift</label>
+        </div>
+        <label for="uName">Your name</label><input id="uName" type="text" autocomplete="name" maxlength="80">
+        <label for="uEmail">Your email</label><input id="uEmail" type="email" autocomplete="email" maxlength="120">
+        <label for="uPhone">Your phone or WhatsApp <span class="opt">(optional)</span></label><input id="uPhone" type="tel" autocomplete="tel" maxlength="40">
+        <div class="seg" role="radiogroup" aria-label="How should Surya reply?">
+          <span class="segl">Reply by</span>
+          <label><input type="radio" name="ureply" value="Email" checked> Email</label>
+          <label><input type="radio" name="ureply" value="WhatsApp"> WhatsApp</label>
+        </div>
+        <div id="uGift" hidden>
+          <label for="uGName">Their name</label><input id="uGName" type="text" maxlength="60" autocomplete="off">
+          <label for="uGEmail">Their email</label><input id="uGEmail" type="email" maxlength="120" autocomplete="off">
+          <label for="uGMsg">Your message to them <span class="opt">(optional)</span></label><textarea id="uGMsg" maxlength="160" placeholder="Wishing you a calm, clear 2027."></textarea>
+        </div>
+        <div class="hp" aria-hidden="true"><label>Company<input id="uCo" type="text" tabindex="-1" autocomplete="off"></label></div>
+        <label class="consent"><input type="checkbox" id="uConsent"><span>Stay Natural may use these details to reply and process this request. For a gift, I confirm I may share the recipient's name and email.</span></label>
+        <p class="uerr" id="uErr" role="alert"></p>
+        <button class="btn btn-p" id="uSend" type="submit">Send my request</button>
+        <p class="hint" style="text-align:left">Code <b>GIFT30</b> is added for you. Prefer WhatsApp? <a href="#" data-wa="Hi Surya, I'd like to use my £30 Christmas gift code GIFT30.">Message Surya on WhatsApp</a>.</p>
+      </form>
+      <div id="uThanks" class="uthanks" tabindex="-1" hidden><h3>Thank you, your request is with Surya.</h3><p id="uSum"></p><p>Surya replies with your payment link and £30 already taken off. For a gift, your card goes to them once it's paid.</p></div>
+      <div class="ucard-wrap" id="uCardWrap">
+        <div class="vcard" aria-live="polite"><div class="vin">
+          <img src="img/logo.png" alt="Stay Natural" width="96" height="40">
+          <div class="vk">A Christmas gift</div>
+          <div class="vl">For</div><div class="vn" id="uvTo">Their name</div>
+          <div class="vm" id="uvMsg">“Your warm message will appear here.”</div>
+          <div class="vg" id="uvGift">Written Life Report</div>
+          <div class="vl">With love from <b id="uvFrom">you</b></div>
+          <div class="vf">Stay Natural · Elevating lives, naturally</div>
+        </div></div>
+        <p class="vcap">This is the card they receive. It updates as you type.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
 
 <section class="alt">
   <div class="wrap gs">
@@ -250,11 +498,11 @@ footer a{color:#E9E2CD;text-decoration:none;display:inline-block;padding:10px 12
   ];
   function wa(t){ return "https://wa.me/" + WA + "?text=" + encodeURIComponent(t); }
   var h = "";
-  OFFERS.forEach(function(o){
+  OFFERS.forEach(function(o, i){
     h += '<div class="tile' + (o.feat ? ' feat' : '') + '"><span class="bd">' + o.bd + '</span><h4>' + o.name + '</h4><div class="tg">' + o.tag + '</div>' +
       '<div class="pr"><span class="k">Worth</span><span class="w">' + o.was + '</span><span class="k">Festive price</span><span class="f">' + o.fest + '</span><span class="k">With your £30</span><span class="y">' + o.you + '</span></div>' +
       '<span class="sv">' + o.save + '</span>' +
-      '<a class="btn btn-p" href="' + wa("Hi Surya, I'd like the " + o.name + " with my £30 gift code GIFT30.") + '">Use my £30</a></div>';
+      '<div class="two-b"><button type="button" class="btn btn-p" data-use="me" data-offer="' + i + '">Use my £30</button><button type="button" class="btn btn-o" data-use="gift" data-offer="' + i + '">Gift it</button></div></div>';
   });
   document.getElementById("tiles").innerHTML = h;
   document.querySelectorAll("[data-wa]").forEach(function(a){ a.href = wa(a.getAttribute("data-wa")); a.target = "_blank"; a.rel = "noopener"; });
@@ -270,6 +518,58 @@ footer a{color:#E9E2CD;text-decoration:none;display:inline-block;padding:10px 12
       if (navigator.clipboard) navigator.clipboard.writeText(v).then(done, done); else done();
     });
   });
+  /* ---- use £30 form: no WhatsApp needed, alerts Surya by email via Wix Forms ---- */
+  var WIX_CLIENT_ID = "7c0ad3aa-775a-4c97-bb58-bf6c039a78e9", WIX_FORM_ID = "16c6a6b3-c6ca-49ec-8144-711bfd30df6e";
+  var $ = function(id){ return document.getElementById(id); };
+  var usel = $("uOffer");
+  OFFERS.forEach(function(o, i){ var op = document.createElement("option"); op.value = i; op.textContent = o.name + " · " + o.you + " with your £30"; usel.appendChild(op); });
+  var hop = document.createElement("option"); hop.value = "help"; hop.textContent = "Help me claim my Christmas gift"; usel.appendChild(hop);
+  var ugift = false;
+  function uMode(g){ ugift = g; document.querySelector('input[name=umode][value=' + (g ? 'gift' : 'me') + ']').checked = true; $("uGift").hidden = !g; $("uCardWrap").style.opacity = g ? "1" : ".55"; uCard(); }
+  function uOfferName(){ return usel.value === "help" ? "Christmas gift" : OFFERS[+usel.value].name; }
+  function uCard(){ $("uvTo").textContent = $("uGName").value.trim() || "Their name"; $("uvFrom").textContent = $("uName").value.trim() || "you"; var m = $("uGMsg").value.trim(); $("uvMsg").textContent = m ? "“" + m + "”" : "“Your warm message will appear here.”"; $("uvGift").textContent = uOfferName(); }
+  document.querySelectorAll("input[name=umode]").forEach(function(r){ r.addEventListener("change", function(){ uMode(r.value === "gift"); }); });
+  ["uName","uGName","uGMsg"].forEach(function(id){ $(id).addEventListener("input", uCard); });
+  usel.addEventListener("change", uCard);
+  function goUse(i, g){ if (i !== null && i !== undefined) usel.value = i; uMode(!!g); $("u30f").hidden = false; $("uThanks").hidden = true; $("use30").scrollIntoView({behavior:"smooth", block:"start"}); setTimeout(function(){ try{ $("uName").focus({preventScroll:true}); }catch(e){} }, 500); }
+  document.addEventListener("click", function(e){
+    var b = e.target.closest("[data-use]"); if (!b) return; e.preventDefault();
+    goUse(b.getAttribute("data-offer"), b.getAttribute("data-use") === "gift");
+  });
+  $("u30f").addEventListener("submit", function(ev){
+    ev.preventDefault(); var err = $("uErr"); err.textContent = "";
+    if ($("uCo").value) return;
+    var ok = /^[^@\s]+@[^@\s]+\.[^@\s]+$/, name = $("uName").value.trim(), email = $("uEmail").value.trim();
+    if (!name){ err.textContent = "Please add your name."; $("uName").focus(); return; }
+    if (!ok.test(email)){ err.textContent = "Please add a valid email so Surya can reply."; $("uEmail").focus(); return; }
+    var gn = $("uGName").value.trim(), ge = $("uGEmail").value.trim();
+    if (ugift){
+      if (!gn){ err.textContent = "Please add the name of the person receiving the gift."; $("uGName").focus(); return; }
+      if (!ok.test(ge)){ err.textContent = "Please add a valid email for the person receiving the gift."; $("uGEmail").focus(); return; }
+    }
+    var reply = (document.querySelector('input[name=ureply]:checked') || {}).value || "Email";
+    if (reply === "WhatsApp" && !$("uPhone").value.trim()){ err.textContent = "Please add your WhatsApp number, or choose Email."; $("uPhone").focus(); return; }
+    if (!$("uConsent").checked){ err.textContent = "Please tick the box so we may use your details to reply."; $("uConsent").focus(); return; }
+    var help = usel.value === "help", o = help ? null : OFFERS[+usel.value];
+    var sub = {
+      buyer_name: name, buyer_email: email, buyer_phone: $("uPhone").value.trim(),
+      offer: help ? "Christmas gift: help claiming" : "Christmas gift £30 (GIFT30): " + o.name + " · " + o.you + " after £30",
+      order_type: help ? "Christmas gift help" : (ugift ? "Gift" : "For me"), quantity: "1", reply_by: reply,
+      recipient_name: ugift ? gn : "", recipient_email: ugift ? ge : "", gift_message: ugift ? $("uGMsg").value.trim() : "",
+      order_notes: "From the Christmas gift page. Code GIFT30 (£30 off)." + (ugift ? " Gift card: to " + gn + ", from " + name + "." : "") + " Consent given: " + new Date().toISOString()
+    };
+    Object.keys(sub).forEach(function(k){ if (sub[k] === "") delete sub[k]; });
+    var btn = $("uSend"); btn.disabled = true; btn.textContent = "Sending...";
+    fetch("https://www.wixapis.com/oauth2/token", { method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({ clientId: WIX_CLIENT_ID, grantType:"anonymous" }) })
+      .then(function(r){ if (!r.ok) throw 0; return r.json(); })
+      .then(function(t){ return fetch("https://www.wixapis.com/form-submission-service/v4/submissions", { method:"POST", headers:{"Content-Type":"application/json","Authorization":t.access_token}, body: JSON.stringify({ submission:{ formId: WIX_FORM_ID, submissions: sub } }) }); })
+      .then(function(r){ if (!r.ok) throw 0;
+        $("uSum").textContent = help ? "Surya will help you claim your Christmas gift." : o.name + " · " + o.you + " with your £30" + (ugift ? " · a gift for " + gn : " · for you");
+        $("u30f").hidden = true; var t = $("uThanks"); t.hidden = false; t.focus(); })
+      .catch(function(){ btn.disabled = false; btn.textContent = "Send my request";
+        err.innerHTML = 'Something went wrong and your request was not sent. Please email <a href="mailto:surya@staynatural.world?subject=' + encodeURIComponent("My Christmas gift £30 (GIFT30)") + '">surya@staynatural.world</a>.'; });
+  });
+  uMode(false);
 })();
 </script>
 </body>
