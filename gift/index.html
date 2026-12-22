@@ -526,12 +526,12 @@ footer .flinks a{color:#CFC8B3}
     var name = cf.name.value.trim(), email = cf.email.value.trim();
     msg.className = "msg";
     if (!name || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { msg.className = "msg err"; msg.textContent = "Please add your name and a working email."; return; }
-    btn.disabled = true; btn.textContent = "Setting up your gift…";
+    btn.disabled = true; btn.textContent = "Setting up your gift… (about 10 seconds)";
     fetch(CLAIM_API, {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({name:name, email:email, website:cf.website.value})})
       .then(function(r){ return r.json().catch(function(){ return {ok:false}; }); })
       .then(function(d){
         if (d && d.ok) {
-          cf.querySelectorAll("label").forEach(function(l){ l.hidden = true; }); btn.hidden = true;
+          cf.querySelectorAll("label").forEach(function(l){ l.style.display = "none"; }); btn.style.display = "none";
           msg.textContent = d.isNew === false
             ? "Your Christmas gift is added to your account. Log in at staynatural.world with " + email + " to open My Space."
             : "Your Christmas gift is ready. Check your email (" + email + ") and tap the link to choose your password.";
