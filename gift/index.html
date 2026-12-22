@@ -90,6 +90,14 @@ section{padding:62px 0}
 .code{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;margin:30px auto 0}
 .code .c{font:700 26px Fraunces,Georgia,serif;letter-spacing:.12em;color:var(--deep);border:2px dashed var(--ember);border-radius:12px;padding:10px 22px;background:#fff}
 .copy{border:0;background:var(--deep);color:var(--gold-s);font:600 14px "DM Sans";border-radius:999px;padding:12px 18px;cursor:pointer;min-height:44px}
+.claim{max-width:440px;margin:28px auto 0;display:grid;gap:14px;text-align:left}
+.claim label{display:grid;gap:6px;font:600 15px/1.2 inherit;color:var(--deep)}
+.claim input{font:400 17px/1.3 inherit;padding:14px 16px;border:1.5px solid var(--line);border-radius:12px;background:#fff;width:100%;box-sizing:border-box}
+.claim input:focus{outline:2px solid var(--ember);border-color:var(--ember)}
+.claim .hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+.claim .btn{width:100%;justify-content:center}
+.claim .msg{margin:2px 0 0;font-size:15.5px;text-align:center;color:var(--deep);min-height:1.2em}
+.claim .msg.err{color:#a3301f}
 .hint{text-align:center;font-size:14px;color:var(--mute);margin-top:12px}
 /* poster offers */
 .poster{margin-top:34px;background:linear-gradient(160deg,#7A1F2B 0,#5E1520 100%);border-radius:26px;padding:34px 22px 30px;color:#F6E9D2;position:relative;overflow:hidden;box-shadow:0 30px 60px -30px rgba(94,21,32,.7)}
@@ -286,7 +294,7 @@ footer .flinks a{color:#CFC8B3}
         <li><b>Selected member gatherings</b> through the month.</li>
       </ul>
       <div class="worthline"><span>Worth</span><s>£19</s><b>Free with your gift</b></div>
-      <a class="btn btn-p" href="#" data-claim>Claim my Christmas gift</a>
+      <a class="btn btn-p" href="#claim" data-claim>Claim my Christmas gift</a>
     </div>
   </div>
 </section>
@@ -306,7 +314,7 @@ footer .flinks a{color:#CFC8B3}
         <li><b>Your Core 3:</b> the three habits you keep for life, plus a before and after snapshot.</li>
       </ul>
       <div class="worthline"><span>Worth</span><s>£49</s><b>Free with your gift</b></div>
-      <a class="btn btn-p" href="#" data-claim>Claim my Christmas gift</a>
+      <a class="btn btn-p" href="#claim" data-claim>Claim my Christmas gift</a>
     </div>
   </div>
 </section>
@@ -331,7 +339,7 @@ footer .flinks a{color:#CFC8B3}
       </ul>
       <p class="how">Your free code for this book is waiting on Day 1 of the Winter Fire challenge.</p>
       <div class="worthline"><span>Worth</span><s>£5.99</s><b>Free with your gift</b></div>
-      <a class="btn btn-p" href="#" data-claim>Claim my Christmas gift</a>
+      <a class="btn btn-p" href="#claim" data-claim>Claim my Christmas gift</a>
     </div>
   </div>
 </section>
@@ -351,7 +359,7 @@ footer .flinks a{color:#CFC8B3}
         <li><b>Made to pair with the book</b>, so each day has a page to go deeper.</li>
       </ul>
       <div class="worthline"><span>Worth</span><s>£49</s><b>Free with your gift</b></div>
-      <a class="btn btn-p" href="#" data-claim>Claim my Christmas gift</a>
+      <a class="btn btn-p" href="#claim" data-claim>Claim my Christmas gift</a>
     </div>
   </div>
 </section>
@@ -377,7 +385,7 @@ footer .flinks a{color:#CFC8B3}
       </ul>
       <p class="how">Ready in your My Space from 25 December, to read there.</p>
       <div class="worthline"><span>Worth</span><s>£5.99</s><b>Free with your gift</b></div>
-      <a class="btn btn-p" href="#" data-claim>Claim my Christmas gift</a>
+      <a class="btn btn-p" href="#claim" data-claim>Claim my Christmas gift</a>
     </div>
   </div>
 </section>
@@ -401,14 +409,20 @@ footer .flinks a{color:#CFC8B3}
 <section id="claim" class="alt">
   <div class="wrap">
     <h2 class="sec-h">Claim your Christmas gift in 3 easy steps</h2>
-    <p class="lead">No forms and no checkout. Just send Surya your name and email.</p>
+    <p class="lead">Just your name and email. No login, no card, nothing to pay.</p>
+    <form class="claim" id="claimForm" novalidate>
+      <label>Your name<input name="name" autocomplete="name" required maxlength="80"></label>
+      <label>Your email<input name="email" type="email" autocomplete="email" inputmode="email" required maxlength="120"></label>
+      <input name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <button class="btn btn-p" type="submit" id="claimBtn">Claim my Christmas gift</button>
+      <p class="msg" id="claimMsg" role="status" aria-live="polite"></p>
+    </form>
     <ol class="steps">
-      <li><b>Tap Claim my Christmas gift</b><p>Choose WhatsApp or email, add your name and email to the message, and send it.</p></li>
-      <li><b>Surya sets everything up</b><p>Your January membership, both challenges and both books are added for you, free.</p></li>
-      <li><b>Choose your password</b><p>You get an email from Stay Natural with a link to choose your password. Tap it, and you're in My Space.</p></li>
+      <li><b>Type your name and email</b><p>Then tap Claim my Christmas gift.</p></li>
+      <li><b>Your gift is set up for you</b><p>Membership, both challenges and both books are added straight away.</p></li>
+      <li><b>Open your email</b><p>Tap the link to choose a password, and you're in My Space.</p></li>
     </ol>
-    <div class="cta" style="margin-top:26px"><a class="btn btn-p" href="#" data-claim>Claim my Christmas gift</a></div>
-    <p class="hint">Claim by 14 January 2027. Winter Fire and both books open on 25 December. Your membership runs from 1 January to 1 February and does not renew.</p>
+    <p class="hint">Claim by 14 January 2027. Winter Fire and both books open on 25 December. Your gift runs from 25 December to 25 January and does not renew.</p>
   </div>
 </section>
 
@@ -459,7 +473,7 @@ footer .flinks a{color:#CFC8B3}
   <div class="flinks"><a href="https://www.staynatural.world">Home</a><a href="https://www.staynatural.world/sunday-reset">Membership and Sunday Reset</a><a href="https://decode.staynatural.world/workshop">Decode You workshop</a><a href="https://decode.staynatural.world/festive/">Festive offers</a><a href="https://www.staynatural.world/shop">Bookstore</a><a href="https://www.staynatural.world/blog">Blog</a></div>
 </footer>
 
-<div class="bar"><span>Christmas gift worth <b>£158.98</b><br>Claim by 14 Jan 2027</span><a class="btn btn-p" href="#" data-claim>Claim my gift</a></div>
+<div class="bar"><span>Christmas gift worth <b>£158.98</b><br>Claim by 14 Jan 2027</span><a class="btn btn-p" href="#claim" data-claim>Claim my gift</a></div>
 <div class="sheet" id="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="shT">
   <div class="sh-in">
     <button type="button" class="sh-x" id="shX" aria-label="Close">×</button>
@@ -503,14 +517,39 @@ footer .flinks a{color:#CFC8B3}
       if (navigator.clipboard) navigator.clipboard.writeText(v).then(done, done); else done();
     });
   });
-  /* ---- every button: send to Surya on WhatsApp or email (no forms, no checkout) ---- */
+  /* ---- claim form: name + email, gift set up automatically ---- */
+  var CLAIM_API = "https://www.staynatural.world/_functions/giftClaim";
+  var cf = $("claimForm");
+  if (cf) cf.addEventListener("submit", function(e){
+    e.preventDefault();
+    var msg = $("claimMsg"), btn = $("claimBtn");
+    var name = cf.name.value.trim(), email = cf.email.value.trim();
+    msg.className = "msg";
+    if (!name || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { msg.className = "msg err"; msg.textContent = "Please add your name and a working email."; return; }
+    btn.disabled = true; btn.textContent = "Setting up your gift…";
+    fetch(CLAIM_API, {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({name:name, email:email, website:cf.website.value})})
+      .then(function(r){ return r.json().catch(function(){ return {ok:false}; }); })
+      .then(function(d){
+        if (d && d.ok) {
+          cf.querySelectorAll("label").forEach(function(l){ l.hidden = true; }); btn.hidden = true;
+          msg.textContent = d.isNew === false
+            ? "Your Christmas gift is added to your account. Log in at staynatural.world with " + email + " to open My Space."
+            : "Your Christmas gift is ready. Check your email (" + email + ") and tap the link to choose your password.";
+        } else {
+          msg.className = "msg err";
+          msg.textContent = (d && d.reason === "closed") ? "Sorry, the Christmas gift closed on 14 January." : "Something went wrong. Please try again, or message Surya on WhatsApp.";
+          btn.disabled = false; btn.textContent = "Claim my Christmas gift";
+        }
+      })
+      .catch(function(){ msg.className = "msg err"; msg.textContent = "Something went wrong. Please try again, or message Surya on WhatsApp."; btn.disabled = false; btn.textContent = "Claim my Christmas gift"; });
+  });
+  /* ---- £30 and contact buttons send to Surya on WhatsApp or email ---- */
   var EMAIL = "surya@staynatural.world", NL = "\n";
   var ME = NL + NL + "My name: " + NL + "My email: ";
   var GIFT = ME + NL + "Their name: " + NL + "Their email: " + NL + "My message to them: ";
   function msgFor(el){
     var use = el.getAttribute("data-use"), off = el.getAttribute("data-offer"), o = (off !== null && off !== "" && OFFERS[+off]) ? OFFERS[+off] : null;
-    if (el.hasAttribute("data-claim")) return {t:"Claim your Christmas gift", s:"My Christmas gift", b:"Hi Surya, I'd like to claim my Christmas gift." + ME};
-    if (use === "gift") return {t:"Gift your £30", s:"Gifting my £30 Christmas gift", b:"Hi Surya, I'd like to gift my £30 Christmas gift (GIFT30) to someone" + (o ? ": the " + o.name + " (" + o.you + " after my £30)." : ".") + GIFT};
+        if (use === "gift") return {t:"Gift your £30", s:"Gifting my £30 Christmas gift", b:"Hi Surya, I'd like to gift my £30 Christmas gift (GIFT30) to someone" + (o ? ": the " + o.name + " (" + o.you + " after my £30)." : ".") + GIFT};
     if (use === "me") return {t:"Use your £30", s:"Using my £30 Christmas gift", b:"Hi Surya, I'd like to use my £30 Christmas gift (GIFT30)" + (o ? " for the " + o.name + " (" + o.you + " after my £30)." : ".") + ME};
     return {t:"Message Surya", s:"Hello Surya", b:(el.getAttribute("data-wa") || "Hi Surya,") + ME};
   }
@@ -527,7 +566,7 @@ footer .flinks a{color:#CFC8B3}
   document.addEventListener("keydown", function(e){ if (e.key === "Escape" && !sheet.hidden) closeSheet(); });
   ["shWA","shEM"].forEach(function(id){ $(id).addEventListener("click", function(){ setTimeout(closeSheet, 400); }); });
   document.addEventListener("click", function(e){
-    var b = e.target.closest("[data-claim],[data-use],a[data-wa]"); if (!b || sheet.contains(b)) return;
+    var b = e.target.closest("[data-use],a[data-wa]"); if (!b || sheet.contains(b)) return;
     e.preventDefault(); openSheet(msgFor(b), b);
   });
   /* tap a book cover to see it full size */
