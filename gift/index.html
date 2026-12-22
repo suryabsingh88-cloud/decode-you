@@ -413,14 +413,13 @@ footer .flinks a{color:#CFC8B3}
     <form class="claim" id="claimForm" novalidate>
       <label>Your name<input name="name" autocomplete="name" required maxlength="80"></label>
       <label>Your email<input name="email" type="email" autocomplete="email" inputmode="email" required maxlength="120"></label>
-      <input name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
       <button class="btn btn-p" type="submit" id="claimBtn">Claim my Christmas gift</button>
       <p class="msg" id="claimMsg" role="status" aria-live="polite"></p>
     </form>
     <ol class="steps">
       <li><b>Type your name and email</b><p>Then tap Claim my Christmas gift.</p></li>
       <li><b>Your gift is set up for you</b><p>Membership, both challenges and both books are added straight away.</p></li>
-      <li><b>Open your email</b><p>Tap the link to choose a password, and you're in My Space.</p></li>
+      <li><b>Open your email</b><p>Tap the link to choose a password (check Promotions or Spam too). Already have a Stay Natural login? Just log in.</p></li>
     </ol>
     <p class="hint">Claim by 14 January 2027. Winter Fire and both books open on 25 December. Your gift runs from 25 December to 25 January and does not renew.</p>
   </div>
@@ -527,14 +526,14 @@ footer .flinks a{color:#CFC8B3}
     msg.className = "msg";
     if (!name || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { msg.className = "msg err"; msg.textContent = "Please add your name and a working email."; return; }
     btn.disabled = true; btn.textContent = "Setting up your gift… (about 10 seconds)";
-    fetch(CLAIM_API, {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({name:name, email:email, website:cf.website.value})})
+    fetch(CLAIM_API, {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({name:name, email:email})})
       .then(function(r){ return r.json().catch(function(){ return {ok:false}; }); })
       .then(function(d){
-        if (d && d.ok) {
+        if (d && d.ok && typeof d.isNew === "boolean") {
           cf.querySelectorAll("label").forEach(function(l){ l.style.display = "none"; }); btn.style.display = "none";
           msg.textContent = d.isNew === false
-            ? "Your Christmas gift is added to your account. Log in at staynatural.world with " + email + " to open My Space."
-            : "Your Christmas gift is ready. Check your email (" + email + ") and tap the link to choose your password.";
+            ? "Your Christmas gift is added to your account. Log in at staynatural.world with " + email + " to open My Space. Can't log in? Message Surya on WhatsApp."
+            : "Your Christmas gift is ready. We've emailed a link to choose your password to " + email + ". It can take a few minutes and may land in Promotions or Spam. No email after 10 minutes? Message Surya on WhatsApp.";
         } else {
           msg.className = "msg err";
           msg.textContent = (d && d.reason === "closed") ? "Sorry, the Christmas gift closed on 14 January." : "Something went wrong. Please try again, or message Surya on WhatsApp.";
