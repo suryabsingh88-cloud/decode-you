@@ -415,6 +415,7 @@ footer .flinks a{color:#CFC8B3}
       <label>Your email<input name="email" type="email" autocomplete="email" inputmode="email" required maxlength="120"></label>
       <button class="btn btn-p" type="submit" id="claimBtn">Claim my Christmas gift</button>
       <p class="msg" id="claimMsg" role="status" aria-live="polite"></p>
+      <div class="claim-next" id="claimNext" style="display:none;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:12px"><a class="btn btn-p" href="https://www.staynatural.world/my-space">Open My Space</a><a class="btn btn-w" href="https://wa.me/447748424018" target="_blank" rel="noopener">WhatsApp Surya</a></div>
     </form>
     <ol class="steps">
       <li><b>Type your name and email</b><p>Then tap Claim my Christmas gift.</p></li>
@@ -532,8 +533,9 @@ footer .flinks a{color:#CFC8B3}
         if (d && d.ok && typeof d.isNew === "boolean") {
           cf.querySelectorAll("label").forEach(function(l){ l.style.display = "none"; }); btn.style.display = "none";
           msg.textContent = d.isNew === false
-            ? "Your Christmas gift is added to your account. Log in at staynatural.world with " + email + " to open My Space. Can't log in? Message Surya on WhatsApp."
-            : "Your Christmas gift is ready. We've emailed a link to choose your password to " + email + ". It can take a few minutes and may land in Promotions or Spam. No email after 10 minutes? Message Surya on WhatsApp.";
+            ? "Your gift is added to your account. Tap Open My Space, then Log In with " + email + ". Forgot your password? Tap Forgot Password there."
+            : "Your gift is ready. 1. Open the email “Create Your New Password” from STAY NATURAL WORLD (check Promotions or Spam) and choose a password. 2. Tap Open My Space, then Log In.";
+          $("claimNext").style.display = "flex";
         } else {
           msg.className = "msg err";
           msg.textContent = (d && d.reason === "closed") ? "Sorry, the Christmas gift closed on 14 January." : "Something went wrong. Please try again, or message Surya on WhatsApp.";
