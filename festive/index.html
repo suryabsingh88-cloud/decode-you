@@ -436,6 +436,9 @@ body.over .live{display:none}
     opt.value = o.id; opt.textContent = o.name+" · "+(o.was?o.was+" now "+o.price+" ("+o.save+")":o.price)+(full?" · waiting list":"");
     sel.appendChild(opt);
   });
+  /* open a card directly from a link such as /festive/#t1 (cards are built here, so the browser can't jump by itself) */
+  function openCard(){ var m = /^#(t[0-4])$/.exec(location.hash), el = m && $(m[1]); if (el) el.scrollIntoView({block:"start"}); }
+  openCard(); window.addEventListener("load", openCard); window.addEventListener("hashchange", openCard);
   function byId(id){ for (var i=0;i<OFFERS.length;i++){ if (OFFERS[i].id===id) return OFFERS[i]; } return OFFERS[3]; }
 
   function labels(){}
