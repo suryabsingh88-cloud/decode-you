@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en-GB" data-link="off">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>My Space Tour | Stay Natural</title>
+<meta name="claude:search" content="A welcome and tour page for My Space, the Stay Natural member app. It shows how to get in, then walks through every area with screenshots of a made-up member, and ends with help by WhatsApp. Cream, olive and terracotta, like the app.">
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="img/logo.png">
+<style>
+@font-face{font-family:Cormorant;font-weight:600;font-display:swap;src:url(fonts/cormorant-garamond-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:Cormorant;font-weight:500;font-style:italic;font-display:swap;src:url(fonts/cormorant-garamond-latin-500-italic.woff2) format("woff2")}
+@font-face{font-family:"DM Sans";font-weight:400;font-display:swap;src:url(fonts/dm-sans-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"DM Sans";font-weight:500;font-display:swap;src:url(fonts/dm-sans-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"DM Sans";font-weight:600;font-display:swap;src:url(fonts/dm-sans-latin-600-normal.woff2) format("woff2")}
+:root{--paper:#FAF6EE;--sand:#F2EAD9;--card:#FFFDF8;--deep:#2D3A24;--moss:#56673F;--ember:#AD4E30;--gold:#D99B26;--ink:#3B2F2A;--mute:#655C52;--line:#E8DFCF}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:12px}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 17px/1.55 "DM Sans",system-ui,sans-serif;padding-bottom:96px}
+h1,h2,h3{font-family:Cormorant,Georgia,serif;font-weight:600;color:var(--deep);line-height:1.1;margin:0 0 .35em;text-wrap:balance}
+h1{font-size:clamp(46px,9vw,78px)}h2{font-size:clamp(34px,6vw,50px)}h3{font-size:30px}em{font-style:italic;font-weight:500;color:var(--ember)}
+p{margin:0 0 .8em}a{color:var(--ember)}img{max-width:100%;display:block}[hidden]{display:none!important}
+.wrap{max-width:1040px;margin:0 auto;padding:0 20px}.center{text-align:center}
+.ico,.badge,.big{display:inline-flex;font-style:normal;color:var(--ember)}
+.badge,.big{width:58px;height:58px;border-radius:50%;background:var(--sand);align-items:center;justify-content:center;margin-bottom:14px}
+.big{width:70px;height:70px}
+.eb{font-size:13px;font-weight:600;letter-spacing:.22em;text-transform:uppercase;color:var(--ember)}
+.hero{background:radial-gradient(circle at 85% 0,#F6E3BF 0,transparent 55%),linear-gradient(180deg,var(--sand),var(--paper));padding:30px 0 50px;overflow:hidden}
+.hero .wrap{display:grid;gap:36px;align-items:center}.logo{width:110px;margin-bottom:28px}
+.cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:12px 26px;border-radius:999px;background:var(--ember);color:#fff;font-weight:600;text-decoration:none}
+.btn.ghost{background:transparent;color:var(--deep);border:1.5px solid var(--moss)}.btn.wa{background:var(--moss)}
+.num{display:block;margin-top:8px;color:var(--mute);font-size:15px}
+.shot{padding:0;border:1px solid var(--line);background:var(--card);border-radius:22px;overflow:hidden;cursor:zoom-in;display:block;width:100%;max-width:340px;box-shadow:0 18px 40px -24px rgba(60,40,20,.35)}
+.shot.phone{border:9px solid var(--deep);border-radius:40px;max-width:264px;background:var(--paper)}
+.shot.phone img{width:100%;max-height:520px;object-fit:cover;object-position:top}
+.hero .shot{justify-self:center}.float{animation:f 6s ease-in-out infinite}@keyframes f{50%{transform:translateY(-10px)}}
+section{padding:56px 0}.sh{text-align:center;margin-bottom:34px}.sh p{color:var(--mute)}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:16px}
+.steps li{position:relative;background:var(--card);border:1px solid var(--line);border-radius:26px;padding:26px 22px 16px}
+.steps li>b{position:absolute;right:20px;top:8px;font:600 64px/1 Cormorant,Georgia,serif;color:#D9C9A6}
+.steps .ico{margin-bottom:12px}
+.alt{text-align:center;margin:40px 0 20px}
+html[data-link="off"] .linkway{display:none}
+.loginrow{display:flex;flex-wrap:wrap;gap:26px;align-items:center;justify-content:center;margin-top:30px}.loginrow p{max-width:300px}.loginrow .shot{max-width:230px}
+.map{background:var(--deep);color:#F5EEDC;text-align:center}.map h2{color:#FAF6EE}
+.four{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:520px;margin:24px auto}
+.four a{display:flex;flex-direction:column;align-items:center;gap:8px;padding:18px 4px;border-radius:20px;background:#FAF6EE;color:var(--deep);text-decoration:none;font-weight:600;font-size:14px}
+.small{font-size:14px;opacity:.85;max-width:520px;margin:0 auto}
+.tour:nth-of-type(odd){background:var(--sand)}
+.area{display:grid;gap:22px;padding:30px 0;border-top:1px solid #DDD0B5}.area:first-of-type{border-top:0}
+.copy h3{margin-bottom:.3em}.copy p{max-width:44ch}
+.tag{display:inline-block;background:#F4E2B8;color:#5C4210;border-radius:999px;padding:3px 12px;font-size:13px;font-weight:600;margin:0 0 10px}
+.pics{display:flex;gap:14px;justify-content:center;align-items:flex-start}.pics .shot{min-width:0}
+.faq{max-width:640px;margin:34px auto}.faq details{background:var(--card);border:1px solid var(--line);border-radius:16px;margin-bottom:8px;padding:0 18px}
+.faq summary{cursor:pointer;padding:15px 0;font-weight:600}
+.bye{text-align:center;font:500 italic 27px/1.4 Cormorant,Georgia,serif;margin:46px 0 22px}
+nav{position:fixed;left:50%;transform:translateX(-50%);bottom:max(10px,env(safe-area-inset-bottom));display:flex;width:min(440px,calc(100% - 20px));background:rgba(255,253,248,.96);border:1px solid var(--line);border-radius:999px;padding:6px;box-shadow:0 10px 30px -10px rgba(40,30,10,.35);z-index:5}
+nav a{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 0;border-radius:999px;text-decoration:none;color:var(--ink);font-size:11px;font-weight:600}
+nav a.on{background:var(--moss);color:#fff}nav a.on .ico{color:#fff}nav .ico{color:inherit}
+#zoom{position:fixed;inset:0;z-index:20;background:rgba(30,36,22,.94);overflow:auto;padding:70px 16px 30px}
+#zoom img{margin:0 auto;width:min(420px,100%);border-radius:18px}
+#zoom button{position:fixed;top:14px;right:16px;width:46px;height:46px;border-radius:50%;border:0;background:#FAF6EE;font-size:28px;cursor:pointer;color:var(--deep)}
+.js .rv{opacity:0;transform:translateY(22px);transition:opacity .6s,transform .6s}.js .rv.in{opacity:1;transform:none}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+@media(min-width:800px){.hero .wrap{grid-template-columns:1.3fr 1fr}.steps{grid-template-columns:repeat(3,1fr)}
+.area{grid-template-columns:1fr 1.15fr;align-items:center;gap:50px}.area:nth-of-type(even) .copy{order:2}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.float{animation:none}.js .rv{opacity:1;transform:none;transition:none}}
+
+</style>
+</head>
+<body>
+<header class="hero">
+ <div class="wrap">
+  <div class="hcopy">
+   <img class="logo" src="img/logo.png" alt="Stay Natural" width="110">
+   <p class="eb">The My Space Tour</p>
+   <h1>Welcome.<br>This space is <em>yours.</em></h1>
+   <p>I made My Space so your practice, your books and your guidance live in one quiet place. Take five minutes with me. Then you will know every corner of it.</p>
+   <div class="cta"><a class="btn" href="#getin">Show me how to get in</a><a class="btn ghost" href="#home">Take the tour</a></div>
+  </div>
+  <button class="shot phone float" type="button" aria-label="Make bigger: My Space home screen"><img src="img/home.webp" alt="My Space home screen for a made-up member called Sam"></button>
+ </div>
+</header>
+
+<section id="getin">
+ <div class="wrap">
+  <header class="sh rv"><i class="big" data-i="lock" aria-hidden="true"></i><h2>Get in, in 3 steps</h2></header>
+
+  <div class="linkway">
+   <ol class="steps">
+    <li class="rv"><b>1</b><i class="ico" data-i="chat" aria-hidden="true"></i><h3>Find my email</h3><p>Your private link is inside it. Check Spam and Promotions too.</p></li>
+    <li class="rv"><b>2</b><i class="ico" data-i="link" aria-hidden="true"></i><h3>Tap your link</h3><p>My Space opens with no password. Keep the link to yourself, because it works like a key.</p></li>
+    <li class="rv"><b>3</b><i class="ico" data-i="phone" aria-hidden="true"></i><h3>Save it to your phone</h3><p>Add it to your home screen, and next time it is one tap. <a href="#more">Here is how.</a></p></li>
+   </ol>
+   <h3 class="alt rv">The other way in: your password</h3>
+  </div>
+
+  <div class="pw">
+   <ol class="steps">
+    <li class="rv"><b>1</b><i class="ico" data-i="lock" aria-hidden="true"></i><h3>Choose a password</h3><p>First time only. Open the email from STAY NATURAL WORLD called “Create Your New Password”. Check Spam and Promotions too.</p></li>
+    <li class="rv"><b>2</b><i class="ico" data-i="link" aria-hidden="true"></i><h3>Open My Space</h3><p>Go to <a href="https://www.staynatural.world/my-space">www.staynatural.world/my-space</a> and wait a few seconds for the button.</p></li>
+    <li class="rv"><b>3</b><i class="ico" data-i="user" aria-hidden="true"></i><h3>Tap Log in</h3><p>Type your email and password. When your name appears at the top, you are in.</p></li>
+   </ol>
+   <div class="loginrow rv"><button class="shot phone" type="button" aria-label="Make bigger: the Log in screen"><img src="img/login.webp" alt="The My Space Log in screen" loading="lazy"></button><p><b>Forgot your password?</b><br>Tap the forgotten password link in the Log In box, and set a new one by email.</p></div>
+  </div>
+ </div>
+</section>
+
+<section class="map">
+ <div class="wrap rv">
+  <h2>Four buttons. That is the whole map.</h2>
+  <p>They sit at the bottom of your screen.</p>
+  <div class="four"><a href="#home"><i class="ico" data-i="home" aria-hidden="true"></i><span>Home</span></a><a href="#library"><i class="ico" data-i="book" aria-hidden="true"></i><span>Library</span></a><a href="#guidance"><i class="ico" data-i="doc" aria-hidden="true"></i><span>Guidance</span></a><a href="#more"><i class="ico" data-i="user" aria-hidden="true"></i><span>More</span></a></div>
+  <p class="small">The screens here show a made-up member called Sam. Yours shows your own name, plan and dates. Tap any screen to see it bigger.</p>
+ </div>
+</section>
+
+<section id="home" class="tour"><div class="wrap"><header class="sh rv"><i class="big" data-i="home" aria-hidden="true"></i><h2>Home</h2><p>Everything for today, on one calm screen.</p></header><article class="area rv">
+<div class="copy"><i class="badge" data-i="home" aria-hidden="true"></i><h3>Your welcome</h3><p>Your name, today’s date and one gentle line to start the day.</p></div>
+<div class="pics n1"><button class="shot phone" type="button" aria-label="Make bigger: The top of the Home screen"><img src="img/home.webp" alt="The top of the Home screen" loading="lazy"></button></div></article><article class="area rv">
+<div class="copy"><i class="badge" data-i="video" aria-hidden="true"></i><h3>Sunday Reset</h3><p>One tap to join us on Sunday at 8 AM UK. The calendar button saves it for you every week.</p></div>
+<div class="pics n1"><button class="shot" type="button" aria-label="Make bigger: Sunday Reset card with the Join button"><img src="img/sunday.webp" alt="Sunday Reset card with the Join button" loading="lazy"></button></div></article><article class="area rv">
+<div class="copy"><i class="badge" data-i="sun" aria-hidden="true"></i><h3>Morning Reset</h3><p>A calm start with me, Monday to Saturday at 8 AM UK, 9 AM CET, from 1 January.</p></div>
+<div class="pics n1"><button class="shot" type="button" aria-label="Make bigger: Morning Reset card"><img src="img/morning.webp" alt="Morning Reset card" loading="lazy"></button></div></article><article class="area rv">
+<div class="copy"><i class="badge" data-i="play" aria-hidden="true"></i><h3>Past sessions</h3><p>Missed a Sunday? When this month’s recordings are up, you find them here.</p></div>
+<div class="pics n1"><button class="shot" type="button" aria-label="Make bigger: Past Sunday sessions"><img src="img/replays.webp" alt="Past Sunday sessions" loading="lazy"></button></div></article><article class="area rv">
+<div class="copy"><i class="badge" data-i="doc" aria-hidden="true"></i><h3>This month’s material</h3><p>When there is a sheet or a short audio for the month, it waits for you here.</p></div>
+<div class="pics n1"><button class="shot" type="button" aria-label="Make bigger: This month’s material"><img src="img/practice.webp" alt="This month’s material" loading="lazy"></button></div></article><article class="area rv">
+<div class="copy"><i class="badge" data-i="check" aria-hidden="true"></i><h3>Daily check-in</h3><p>Did you practise? How do you feel? Twenty seconds, and only you and I can see it. Watch your steady days add up.</p></div>
+<div class="pics n2"><button class="shot" type="button" aria-label="Make bigger: Daily check-in with five faces"><img src="img/checkin.webp" alt="Daily check-in with five faces" loading="lazy"></button><button class="shot" type="button" aria-label="Make bigger: Checked in today, with the progress ring"><img src="img/checked.webp" alt="Checked in today, with the progress ring" loading="lazy"></button></div></article><article class="area rv">
+<div class="copy"><i class="badge" data-i="leaf" aria-hidden="true"></i><h3>Theme of the month</h3><p>One theme, a few small practices, and no rush.</p></div>
+<div class="pics n1"><button class="shot" type="button" aria-label="Make bigger: The theme of the month"><img src="img/theme.webp" alt="The theme of the month" loading="lazy"></button></div></article><article class="area rv">
+<div class="copy"><i class="badge" data-i="lotus" aria-hidden="true"></i><h3>Next month, a peek</h3><p>See what we are growing into next.</p></div>
+<div class="pics n1"><button class="shot" type="button" aria-label="Make bigger: Coming in January card"><img src="img/teaser.webp" alt="Coming in January card" loading="lazy"></button></div></article><article class="area rv">
+<div class="copy"><i class="badge" data-i="clock" aria-hidden="true"></i><h3>Your membership</h3><p>See the date your membership runs until. Gift month members see their gift date here.</p></div>
+<div class="pics n1"><button class="shot" type="button" aria-label="Make bigger: Membership date card"><img src="img/membership.webp" alt="Membership date card" loading="lazy"></button></div></article><article class="area rv">
+<div class="copy"><i class="badge" data-i="bag" aria-hidden="true"></i><h3>The Winter Fire, your free copy</h3><span class="tag">Yearly and gift members</span><p>Tap once for your own code, then take the ebook from the store at no cost.</p></div>
+<div class="pics n1"><button class="shot" type="button" aria-label="Make bigger: The Winter Fire free copy card"><img src="img/winterfire.webp" alt="The Winter Fire free copy card" loading="lazy"></button></div></article><article class="area rv">
+<div class="copy"><i class="badge" data-i="spark" aria-hidden="true"></i><h3>Your included sessions</h3><span class="tag">Yearly members</span><p>See how many Life Counselling sessions and Decode You places you have left, and book in one tap.</p></div>
+<div class="pics n1"><button class="shot" type="button" aria-label="Make bigger: Included sessions with Book now buttons"><img src="img/benefits.webp" alt="Included sessions with Book now buttons" loading="lazy"></button></div></article><article class="area rv">
+<div class="copy"><i class="badge" data-i="bell" aria-hidden="true"></i><h3>Workshops</h3><p>The next live workshop, with its date, time and price.</p></div>
+<div class="pics n1"><button class="shot" type="button" aria-label="Make bigger: Upcoming Decode You workshop card"><img src="img/workshop.webp" alt="Upcoming Decode You workshop card" loading="lazy"></button></div></article></div></section><section id="library" class="tour"><div class="wrap"><header class="sh rv"><i class="big" data-i="book" aria-hidden="true"></i><h2>Library</h2><p>Your shelf to read, listen and watch.</p></header><article class="area rv">
+<div class="copy"><i class="badge" data-i="book" aria-hidden="true"></i><h3>Your Library</h3><p>Tap <b>Library</b> to read, listen and watch. Tap <b>Close</b> to come back.</p></div>
+<div class="pics n2"><button class="shot" type="button" aria-label="Make bigger: Open my library button"><img src="img/libbtn.webp" alt="Open my library button" loading="lazy"></button><button class="shot phone" type="button" aria-label="Make bigger: Inside the Library: videos and e-magazine"><img src="img/library.webp" alt="Inside the Library: videos and e-magazine" loading="lazy"></button></div></article><article class="area rv">
+<div class="copy"><i class="badge" data-i="video" aria-hidden="true"></i><h3>Video corner</h3><p>Short clips for a spare minute, such as “Which nostril is open?”.</p></div>
+<div class="pics n1"><button class="shot" type="button" aria-label="Make bigger: Video corner with two short clips"><img src="img/videos.webp" alt="Video corner with two short clips" loading="lazy"></button></div></article><article class="area rv">
+<div class="copy"><i class="badge" data-i="doc" aria-hidden="true"></i><h3>The e-magazine</h3><p>A new issue each month. Open it and scroll through, page by page.</p></div>
+<div class="pics n1"><button class="shot phone" type="button" aria-label="Make bigger: The December e-magazine open"><img src="img/mag.webp" alt="The December e-magazine open" loading="lazy"></button></div></article><article class="area rv">
+<div class="copy"><i class="badge" data-i="head" aria-hidden="true"></i><h3>Podcasts</h3><p>Gentle listening for tired days. Tap one and press play.</p></div>
+<div class="pics n2"><button class="shot phone" type="button" aria-label="Make bigger: The podcasts row"><img src="img/podcasts.webp" alt="The podcasts row" loading="lazy"></button><button class="shot phone" type="button" aria-label="Make bigger: A podcast ready to play"><img src="img/listen.webp" alt="A podcast ready to play" loading="lazy"></button></div></article><article class="area rv">
+<div class="copy"><i class="badge" data-i="book" aria-hidden="true"></i><h3>Books, inside My Space</h3><p>Read every book here. I keep your place, so you carry on where you stopped. Tap the right side to turn the page, the left side to go back, and <b>Aa</b> to change the text size or page colour.</p></div>
+<div class="pics n2"><button class="shot" type="button" aria-label="Make bigger: Read Surya’s books card"><img src="img/books.webp" alt="Read Surya’s books card" loading="lazy"></button><button class="shot phone" type="button" aria-label="Make bigger: The book reader"><img src="img/reader.webp" alt="The book reader" loading="lazy"></button></div></article><article class="area rv">
+<div class="copy"><i class="badge" data-i="check" aria-hidden="true"></i><h3>Journals</h3><p>One small page at a time. What you write stays only on the phone or computer you write it on.</p></div>
+<div class="pics n2"><button class="shot phone" type="button" aria-label="Make bigger: The journals row"><img src="img/journals.webp" alt="The journals row" loading="lazy"></button><button class="shot phone" type="button" aria-label="Make bigger: The Ageing in Reverse journal"><img src="img/journal.webp" alt="The Ageing in Reverse journal" loading="lazy"></button></div></article><article class="area rv">
+<div class="copy"><i class="badge" data-i="chat" aria-hidden="true"></i><h3>Newsletters</h3><p>My monthly letter to you.</p></div>
+<div class="pics n1"><button class="shot phone" type="button" aria-label="Make bigger: The newsletters row"><img src="img/newsletters.webp" alt="The newsletters row" loading="lazy"></button></div></article></div></section><section id="guidance" class="tour"><div class="wrap"><header class="sh rv"><i class="big" data-i="doc" aria-hidden="true"></i><h2>Guidance</h2><p>The part that is only about you.</p></header><article class="area rv">
+<div class="copy"><i class="badge" data-i="star" aria-hidden="true"></i><h3>Your reports</h3><p>Your Life Report and Wellness Report sit here as PDFs, when they are part of your journey. If you have none yet, you may see an offer to get them. Nothing is wrong.</p></div>
+<div class="pics n1"><button class="shot" type="button" aria-label="Make bigger: Life Report and Wellness Report"><img src="img/reports.webp" alt="Life Report and Wellness Report" loading="lazy"></button></div></article><article class="area rv">
+<div class="copy"><i class="badge" data-i="head" aria-hidden="true"></i><h3>Mantras</h3><p>Gayatri, Om Namah Shivaya and Mahamrityunjay, in my own voice, once they are added to your Guidance. Press play and sit quietly.</p></div>
+<div class="pics n1"><button class="shot" type="button" aria-label="Make bigger: Three mantras with play buttons"><img src="img/mantras.webp" alt="Three mantras with play buttons" loading="lazy"></button></div></article><article class="area rv">
+<div class="copy"><i class="badge" data-i="heart" aria-hidden="true"></i><h3>Personal practice</h3><p>A note from me, written for you. A red dot on Guidance tells you something new has arrived.</p></div>
+<div class="pics n1"><button class="shot" type="button" aria-label="Make bigger: Your evening practice note"><img src="img/note.webp" alt="Your evening practice note" loading="lazy"></button></div></article><article class="area rv">
+<div class="copy"><i class="badge" data-i="chat" aria-hidden="true"></i><h3>Message me</h3><p>One tap opens a WhatsApp chat.</p></div>
+<div class="pics n1"><button class="shot" type="button" aria-label="Make bigger: Message Surya on WhatsApp button"><img src="img/whatsapp.webp" alt="Message Surya on WhatsApp button" loading="lazy"></button></div></article></div></section><section id="more" class="tour"><div class="wrap"><header class="sh rv"><i class="big" data-i="user" aria-hidden="true"></i><h2>More</h2><p>Your account and a few handy things.</p></header><article class="area rv">
+<div class="copy"><i class="badge" data-i="phone" aria-hidden="true"></i><h3>Keep it like an app</h3><p>Save My Space to your home screen once. Then it opens with one tap.</p></div>
+<div class="pics n1"><button class="shot" type="button" aria-label="Make bigger: Add to your phone instructions"><img src="img/install.webp" alt="Add to your phone instructions" loading="lazy"></button></div></article><article class="area rv">
+<div class="copy"><i class="badge" data-i="user" aria-hidden="true"></i><h3>Your own corner</h3><p><b>My programs</b> holds your challenges. <b>Bookings</b>, <b>Points</b>, <b>Orders</b> and <b>Profile</b> are your account. <b>Blogs</b> are short reads. Tap <b>← My Space</b> to come back. <b>Log out</b> only on a shared device.</p></div>
+<div class="pics n1"><button class="shot" type="button" aria-label="Make bigger: My programs, Bookings, Points, Blogs, Orders and Profile"><img src="img/tiles.webp" alt="My programs, Bookings, Points, Blogs, Orders and Profile" loading="lazy"></button></div></article></div></section>
+
+<section id="help">
+ <div class="wrap">
+  <header class="sh rv"><i class="ico" data-i="chat" aria-hidden="true"></i><h2>Stuck? Message us</h2><p>No question is too small. A screenshot helps.</p></header>
+  <p class="rv center"><a class="btn wa" href="https://wa.me/447748424018" target="_blank" rel="noopener">Message us on WhatsApp</a><span class="num">+44 7748 424018</span></p>
+  <div class="faq rv">
+   <details><summary>I only see the logo, and nothing moves</summary><p>Wait 30 seconds, then tap <b>Try again</b>.</p></details>
+   <details><summary>It says “My Space is for members”</summary><p>Tap nothing else. Message us with the email you used, and we will put it right.</p></details>
+   <details><summary>It asks me to sign up</summary><p>Choose <b>Log In</b> instead, and use your password.</p></details>
+   <details><summary>The address bar shows only staynatural.world</summary><p>That is normal on some browsers. If you see My Space, you are in the right place.</p></details>
+   <details><summary>I have the Christmas gift month</summary><p>Your books are open from 25 December. Sunday Reset and Morning Reset begin in January.</p></details>
+  </div>
+  <p class="bye rv">Go slowly. One thing at a time is enough.<br><em>With warmth, Surya</em></p>
+  <p class="center"><a class="btn" href="https://www.staynatural.world/my-space">Open My Space</a></p>
+ </div>
+</section>
+
+<nav aria-label="Tour"><a href="#getin"><i class="ico" data-i="lock" aria-hidden="true"></i><span>Get in</span></a><a href="#home"><i class="ico" data-i="home" aria-hidden="true"></i><span>Home</span></a><a href="#library"><i class="ico" data-i="book" aria-hidden="true"></i><span>Library</span></a><a href="#guidance"><i class="ico" data-i="doc" aria-hidden="true"></i><span>Guidance</span></a><a href="#more"><i class="ico" data-i="user" aria-hidden="true"></i><span>More</span></a></nav>
+<div id="zoom" role="dialog" aria-modal="true" aria-label="Bigger screen" hidden><button type="button" aria-label="Close">×</button><img alt=""></div>
+
+<script>
+var P={sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>',noon:'<circle cx="12" cy="12" r="5"/><path d="M12 1v3M12 20v3M1 12h3M20 12h3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M19.8 4.2l-2.1 2.1M6.3 17.7l-2.1 2.1"/>',moon:'<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>',cal:'<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/>',video:'<rect x="3" y="6" width="13" height="12" rx="3"/><path d="M16 10l5-3v10l-5-3"/>',play:'<path d="M8 5v14l11-7z" fill="currentColor"/>',wave:'<path d="M4 11v2M8 8v8M12 5v14M16 8v8M20 11v2"/>',head:'<path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4" height="6" rx="2"/><rect x="17" y="14" width="4" height="6" rx="2"/>',doc:'<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h4"/>',leaf:'<path d="M5 19c0-9 5-14 14-14 0 9-5 14-14 14z"/><path d="M5 19l8-8"/>',lotus:'<path d="M12 20c-4 0-7-3-8-7 3 0 5 1 8 4 3-3 5-4 8-4-1 4-4 7-8 7zM12 17c-2-2-3-5 0-12 3 7 2 10 0 12z"/>',breath:'<path d="M3 9h11a3 3 0 1 0-3-3M3 14h15a3 3 0 1 1-3 3M3 19h7"/>',spark:'<path d="M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/>',bell:'<path d="M6 17V11a6 6 0 0 1 12 0v6l2 2H4zM10 21h4"/>',star:'<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',bag:'<path d="M5 8h14l-1 12H6zM9 8a3 3 0 0 1 6 0"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 20c1-4 4-6 8-6s7 2 8 6"/>',book:'<path d="M4 5c3-1 6-1 8 1 2-2 5-2 8-1v14c-3-1-6-1-8 1-2-2-5-2-8-1z"/><path d="M12 6v14"/>',prog:'<rect x="4" y="5" width="16" height="14" rx="3"/><path d="M8 15l3-3 2 2 3-4"/>',check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',link:'<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3A4 4 0 0 0 11 18.7l1-1"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',home:'<path d="M4 11l8-7 8 7v9H4zM10 20v-6h4v6"/>',heart:'<path d="M12 21s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.5-7 10-7 10z"/>',lock:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',out:'<path d="M9 4H5v16h4M16 8l4 4-4 4M20 12H9"/>',add:'<path d="M12 5v14M5 12h14"/>',arrow:'<path d="M5 12h14M13 6l6 6-6 6"/>',chat:'<path d="M4 5h16v11H9l-5 4z"/>',phone:'<rect x="7" y="2" width="10" height="20" rx="3"/><path d="M11 18h2"/>'};
+document.querySelectorAll('[data-i]').forEach(function(e){e.innerHTML='<svg width="'+(e.classList.contains('big')?32:26)+'" height="'+(e.classList.contains('big')?32:26)+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+P[e.getAttribute('data-i')]+'</svg>';});
+if('IntersectionObserver' in window){
+  document.documentElement.classList.add('js');
+  var seen=new IntersectionObserver(function(es){es.forEach(function(x){if(x.isIntersecting){x.target.classList.add('in');seen.unobserve(x.target);}});},{rootMargin:'0px 0px -5% 0px'});
+  document.querySelectorAll('.rv').forEach(function(e){seen.observe(e);});
+  var links={};document.querySelectorAll('nav a').forEach(function(a){links[a.getAttribute('href').slice(1)]=a;});
+  var spy=new IntersectionObserver(function(es){es.forEach(function(x){if(x.isIntersecting){for(var k in links)links[k].classList.toggle('on',k===x.target.id);}});},{rootMargin:'-40% 0px -55% 0px'});
+  Object.keys(links).forEach(function(k){spy.observe(document.getElementById(k));});
+}
+var zoom=document.getElementById('zoom'),zi=zoom.querySelector('img'),from=null;
+function shut(){zoom.hidden=true;document.body.style.overflow='';if(from)from.focus();}
+document.querySelectorAll('.shot').forEach(function(b){b.onclick=function(){var i=b.querySelector('img');from=b;zi.src=i.src;zi.alt=i.alt;zoom.hidden=false;document.body.style.overflow='hidden';zoom.scrollTop=0;zoom.querySelector('button').focus();};});
+zoom.onclick=function(e){if(e.target!==zi)shut();};
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!zoom.hidden)shut();});
+
+</script>
+</body>
+</html>
