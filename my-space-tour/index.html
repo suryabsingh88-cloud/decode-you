@@ -41,6 +41,12 @@ section{padding:56px 0}.sh{text-align:center;margin-bottom:34px}.sh p{color:var(
 .steps .ico{margin-bottom:12px}
 .alt{text-align:center;margin:40px 0 20px}
 html[data-link="off"] .linkway{display:none}
+.choose{display:grid;gap:10px;max-width:760px;margin:0 auto 28px}
+.choose button{display:flex;align-items:center;gap:12px;min-height:58px;padding:10px 20px;border-radius:18px;border:1.5px solid var(--line);background:var(--card);color:var(--deep);font:600 16px "DM Sans",system-ui,sans-serif;cursor:pointer;text-align:left}
+.choose button[aria-selected="true"]{background:var(--moss);border-color:var(--moss);color:#fff}.choose button[aria-selected="true"] .ico{color:#fff}
+@media(min-width:700px){.choose{grid-template-columns:repeat(3,1fr)}}
+.note{max-width:640px;margin:22px auto 0;text-align:center;color:var(--mute)}.season{margin:0 auto 20px;background:#F4E2B8;color:#5C4210;border-radius:16px;padding:14px 18px}
+.btns{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:24px}
 .loginrow{display:flex;flex-wrap:wrap;gap:26px;align-items:center;justify-content:center;margin-top:30px}.loginrow p{max-width:300px}.loginrow .shot{max-width:230px}
 .map{background:var(--deep);color:#F5EEDC;text-align:center}.map h2{color:#FAF6EE}
 .four{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:520px;margin:24px auto}
@@ -75,7 +81,7 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var
    <img class="logo" src="img/logo.png" alt="Stay Natural" width="110">
    <p class="eb">The My Space Tour</p>
    <h1>Welcome.<br>This space is <em>yours.</em></h1>
-   <p>I made My Space so your practice, your books and your guidance live in one quiet place. Take five minutes with me. Then you will know every corner of it.</p>
+   <p>I made My Space so your practice, your books and your guidance live in one quiet place. Already a member, or just looking? Take five minutes with me, and you will know every corner of it.</p>
    <div class="cta"><a class="btn" href="#getin">Show me how to get in</a><a class="btn ghost" href="#home">Take the tour</a></div>
   </div>
   <button class="shot phone float" type="button" aria-label="Make bigger: My Space home screen"><img src="img/home.webp" alt="My Space home screen for a made-up member called Sam"></button>
@@ -84,25 +90,9 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var
 
 <section id="getin">
  <div class="wrap">
-  <header class="sh rv"><i class="big" data-i="lock" aria-hidden="true"></i><h2>Get in, in 3 steps</h2></header>
-
-  <div class="linkway">
-   <ol class="steps">
-    <li class="rv"><b>1</b><i class="ico" data-i="chat" aria-hidden="true"></i><h3>Find my email</h3><p>Your private link is inside it. Check Spam and Promotions too.</p></li>
-    <li class="rv"><b>2</b><i class="ico" data-i="link" aria-hidden="true"></i><h3>Tap your link</h3><p>My Space opens with no password. Keep the link to yourself, because it works like a key.</p></li>
-    <li class="rv"><b>3</b><i class="ico" data-i="phone" aria-hidden="true"></i><h3>Save it to your phone</h3><p>Add it to your home screen, and next time it is one tap. <a href="#more">Here is how.</a></p></li>
-   </ol>
-   <h3 class="alt rv">The other way in: your password</h3>
-  </div>
-
-  <div class="pw">
-   <ol class="steps">
-    <li class="rv"><b>1</b><i class="ico" data-i="lock" aria-hidden="true"></i><h3>Choose a password</h3><p>First time only. Open the email from STAY NATURAL WORLD called “Create Your New Password”. Check Spam and Promotions too.</p></li>
-    <li class="rv"><b>2</b><i class="ico" data-i="link" aria-hidden="true"></i><h3>Open My Space</h3><p>Go to <a href="https://www.staynatural.world/my-space">www.staynatural.world/my-space</a> and wait a few seconds for the button.</p></li>
-    <li class="rv"><b>3</b><i class="ico" data-i="user" aria-hidden="true"></i><h3>Tap Log in</h3><p>Type your email and password. When your name appears at the top, you are in.</p></li>
-   </ol>
-   <div class="loginrow rv"><button class="shot phone" type="button" aria-label="Make bigger: the Log in screen"><img src="img/login.webp" alt="The My Space Log in screen" loading="lazy"></button><p><b>Forgot your password?</b><br>Tap the forgotten password link in the Log In box, and set a new one by email.</p></div>
-  </div>
+  <header class="sh rv"><i class="big" data-i="lock" aria-hidden="true"></i><h2>Get in, in 3 steps</h2><p>Which one is you?</p></header>
+<div class="choose" role="tablist" aria-label="Which one is you?"><button type="button" role="tab" id="tab-member" data-way="member" aria-controls="way-member" aria-selected="false"><i class="ico" data-i="home" aria-hidden="true"></i><span>I’m a member</span></button><button type="button" role="tab" id="tab-new" data-way="new" aria-controls="way-new" aria-selected="false"><i class="ico" data-i="spark" aria-hidden="true"></i><span>I’m new and want to join</span></button><button type="button" role="tab" id="tab-gift" data-way="gift" aria-controls="way-gift" aria-selected="false"><i class="ico" data-i="bag" aria-hidden="true"></i><span>I’m claiming a gift</span></button></div>
+<div class="way" id="way-member" role="tabpanel" aria-labelledby="tab-member"><div class="linkway"><ol class="steps"><li class="rv"><b>1</b><i class="ico" data-i="chat" aria-hidden="true"></i><h3>Find my email</h3><p>Your private link is inside it. Check Spam and Promotions too.</p></li><li class="rv"><b>2</b><i class="ico" data-i="link" aria-hidden="true"></i><h3>Tap your link</h3><p>My Space opens with no password. Keep the link to yourself, because it works like a key.</p></li><li class="rv"><b>3</b><i class="ico" data-i="phone" aria-hidden="true"></i><h3>Save it to your phone</h3><p>Add it to your home screen, and next time it is one tap. <a href="#more">Here is how.</a></p></li></ol><h3 class="alt">The other way in: your password</h3></div><ol class="steps"><li class="rv"><b>1</b><i class="ico" data-i="link" aria-hidden="true"></i><h3>Open My Space</h3><p>Go to <a href="https://www.staynatural.world/my-space">www.staynatural.world/my-space</a> and wait a few seconds for the button.</p></li><li class="rv"><b>2</b><i class="ico" data-i="user" aria-hidden="true"></i><h3>Tap Log in</h3><p>Type your email and password. When your name appears at the top, you are in.</p></li><li class="rv"><b>3</b><i class="ico" data-i="phone" aria-hidden="true"></i><h3>Save it to your phone</h3><p>Add it to your home screen, and next time it is one tap. <a href="#more">Here is how.</a></p></li></ol><p class="note rv">Never chosen a password? Open the email from STAY NATURAL WORLD called “Create Your New Password”. Check Spam and Promotions too.</p><div class="loginrow rv"><button class="shot phone" type="button" aria-label="Make bigger: the Log in screen"><img src="img/login.webp" alt="The My Space Log in screen" loading="lazy"></button><p><b>Forgot your password?</b><br>Tap the forgotten password link in the Log In box, and set a new one by email.</p></div></div><div class="way" id="way-new" role="tabpanel" aria-labelledby="tab-new"><ol class="steps"><li class="rv"><b>1</b><i class="ico" data-i="heart" aria-hidden="true"></i><h3>Choose your plan</h3><p><b>Monthly</b>, £19 a month. Or <b>Yearly</b>, £228 for 12 months, with 3 Life Counselling sessions and 1 Decode You workshop.</p></li><li class="rv"><b>2</b><i class="ico" data-i="user" aria-hidden="true"></i><h3>Join with your email</h3><p>Sign up and pay online. Set your password, and keep it safe.</p></li><li class="rv"><b>3</b><i class="ico" data-i="link" aria-hidden="true"></i><h3>Open My Space</h3><p>Go to <a href="https://www.staynatural.world/my-space">www.staynatural.world/my-space</a>, tap Log in, and use the same email.</p></li></ol><p class="center rv btns"><a class="btn" href="https://www.staynatural.world/join">Join monthly</a><a class="btn ghost" href="https://www.staynatural.world/yearly-membership">See the yearly plan</a></p><p class="note rv">Not sure yet? Take the tour below first, then decide.</p></div><div class="way" id="way-gift" role="tabpanel" aria-labelledby="tab-gift"><p class="note season" data-until="2027-01-25">Christmas 2026 gift: claim by 31 December on your <a href="https://decode.staynatural.world/gift/">gift page</a>. Your books open from 25 December, and your month starts on 1 January.</p><ol class="steps"><li class="rv"><b>1</b><i class="ico" data-i="bag" aria-hidden="true"></i><h3>Claim your gift</h3><p>Use the button in my message. There is nothing to pay.</p></li><li class="rv"><b>2</b><i class="ico" data-i="lock" aria-hidden="true"></i><h3>Choose your password</h3><p>Open the email from STAY NATURAL WORLD called “Create Your New Password”. Check Spam and Promotions too.</p></li><li class="rv"><b>3</b><i class="ico" data-i="user" aria-hidden="true"></i><h3>Open and log in</h3><p>Go to <a href="https://www.staynatural.world/my-space">www.staynatural.world/my-space</a>, tap Log in, and use the email you claimed with.</p></li></ol><p class="note rv">Your Home screen shows the date your gift runs until, and your free copy of The Winter Fire.</p><div class="loginrow rv"><button class="shot phone" type="button" aria-label="Make bigger: the Log in screen"><img src="img/login.webp" alt="The My Space Log in screen" loading="lazy"></button><p><b>Forgot your password?</b><br>Tap the forgotten password link in the Log In box, and set a new one by email.</p></div></div>
  </div>
 </section>
 
@@ -111,7 +101,7 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var
   <h2>Four buttons. That is the whole map.</h2>
   <p>They sit at the bottom of your screen.</p>
   <div class="four"><a href="#home"><i class="ico" data-i="home" aria-hidden="true"></i><span>Home</span></a><a href="#library"><i class="ico" data-i="book" aria-hidden="true"></i><span>Library</span></a><a href="#guidance"><i class="ico" data-i="doc" aria-hidden="true"></i><span>Guidance</span></a><a href="#more"><i class="ico" data-i="user" aria-hidden="true"></i><span>More</span></a></div>
-  <p class="small">The screens here show a made-up member called Sam. Yours shows your own name, plan and dates. Tap any screen to see it bigger.</p>
+  <p class="small">The screens here show a made-up member called Sam. Yours shows your own name, plan and dates, and the themes change with the months. Tap any screen to see it bigger.</p>
  </div>
 </section>
 
@@ -120,7 +110,7 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var
 <div class="pics n1"><button class="shot phone" type="button" aria-label="Make bigger: The top of the Home screen"><img src="img/home.webp" alt="The top of the Home screen" loading="lazy"></button></div></article><article class="area rv">
 <div class="copy"><i class="badge" data-i="video" aria-hidden="true"></i><h3>Sunday Reset</h3><p>One tap to join us on Sunday at 8 AM UK. The calendar button saves it for you every week.</p></div>
 <div class="pics n1"><button class="shot" type="button" aria-label="Make bigger: Sunday Reset card with the Join button"><img src="img/sunday.webp" alt="Sunday Reset card with the Join button" loading="lazy"></button></div></article><article class="area rv">
-<div class="copy"><i class="badge" data-i="sun" aria-hidden="true"></i><h3>Morning Reset</h3><p>A calm start with me, Monday to Saturday at 8 AM UK, 9 AM CET, from 1 January.</p></div>
+<div class="copy"><i class="badge" data-i="sun" aria-hidden="true"></i><h3>Morning Reset</h3><p>A calm start with me, Monday to Saturday at 8 AM UK, 9 AM CET.</p></div>
 <div class="pics n1"><button class="shot" type="button" aria-label="Make bigger: Morning Reset card"><img src="img/morning.webp" alt="Morning Reset card" loading="lazy"></button></div></article><article class="area rv">
 <div class="copy"><i class="badge" data-i="play" aria-hidden="true"></i><h3>Past sessions</h3><p>Missed a Sunday? When this month’s recordings are up, you find them here.</p></div>
 <div class="pics n1"><button class="shot" type="button" aria-label="Make bigger: Past Sunday sessions"><img src="img/replays.webp" alt="Past Sunday sessions" loading="lazy"></button></div></article><article class="area rv">
@@ -131,14 +121,14 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var
 <div class="copy"><i class="badge" data-i="leaf" aria-hidden="true"></i><h3>Theme of the month</h3><p>One theme, a few small practices, and no rush.</p></div>
 <div class="pics n1"><button class="shot" type="button" aria-label="Make bigger: The theme of the month"><img src="img/theme.webp" alt="The theme of the month" loading="lazy"></button></div></article><article class="area rv">
 <div class="copy"><i class="badge" data-i="lotus" aria-hidden="true"></i><h3>Next month, a peek</h3><p>See what we are growing into next.</p></div>
-<div class="pics n1"><button class="shot" type="button" aria-label="Make bigger: Coming in January card"><img src="img/teaser.webp" alt="Coming in January card" loading="lazy"></button></div></article><article class="area rv">
-<div class="copy"><i class="badge" data-i="clock" aria-hidden="true"></i><h3>Your membership</h3><p>See the date your membership runs until. Gift month members see their gift date here.</p></div>
+<div class="pics n1"><button class="shot" type="button" aria-label="Make bigger: Coming next month card"><img src="img/teaser.webp" alt="Coming next month card" loading="lazy"></button></div></article><article class="area rv">
+<div class="copy"><i class="badge" data-i="clock" aria-hidden="true"></i><h3>Your membership</h3><p>See the date your membership runs until.</p></div>
 <div class="pics n1"><button class="shot" type="button" aria-label="Make bigger: Membership date card"><img src="img/membership.webp" alt="Membership date card" loading="lazy"></button></div></article><article class="area rv">
-<div class="copy"><i class="badge" data-i="bag" aria-hidden="true"></i><h3>The Winter Fire, your free copy</h3><span class="tag">Yearly and gift members</span><p>Tap once for your own code, then take the ebook from the store at no cost.</p></div>
+<div class="copy"><i class="badge" data-i="bag" aria-hidden="true"></i><h3>The Winter Fire, your free copy</h3><span class="tag">Yearly members</span><p>Tap once for your own code, then take the ebook from the store at no cost.</p></div>
 <div class="pics n1"><button class="shot" type="button" aria-label="Make bigger: The Winter Fire free copy card"><img src="img/winterfire.webp" alt="The Winter Fire free copy card" loading="lazy"></button></div></article><article class="area rv">
 <div class="copy"><i class="badge" data-i="spark" aria-hidden="true"></i><h3>Your included sessions</h3><span class="tag">Yearly members</span><p>See how many Life Counselling sessions and Decode You places you have left, and book in one tap.</p></div>
 <div class="pics n1"><button class="shot" type="button" aria-label="Make bigger: Included sessions with Book now buttons"><img src="img/benefits.webp" alt="Included sessions with Book now buttons" loading="lazy"></button></div></article><article class="area rv">
-<div class="copy"><i class="badge" data-i="bell" aria-hidden="true"></i><h3>Workshops</h3><p>The next live workshop, with its date, time and price.</p></div>
+<div class="copy"><i class="badge" data-i="bell" aria-hidden="true"></i><h3>Workshops</h3><p>When a live workshop is coming, you see its date, time and price. This one is an example.</p></div>
 <div class="pics n1"><button class="shot" type="button" aria-label="Make bigger: Upcoming Decode You workshop card"><img src="img/workshop.webp" alt="Upcoming Decode You workshop card" loading="lazy"></button></div></article></div></section><section id="library" class="tour"><div class="wrap"><header class="sh rv"><i class="big" data-i="book" aria-hidden="true"></i><h2>Library</h2><p>Your shelf to read, listen and watch.</p></header><article class="area rv">
 <div class="copy"><i class="badge" data-i="book" aria-hidden="true"></i><h3>Your Library</h3><p>Tap <b>Library</b> to read, listen and watch. Tap <b>Close</b> to come back.</p></div>
 <div class="pics n2"><button class="shot" type="button" aria-label="Make bigger: Open my library button"><img src="img/libbtn.webp" alt="Open my library button" loading="lazy"></button><button class="shot phone" type="button" aria-label="Make bigger: Inside the Library: videos and e-magazine"><img src="img/library.webp" alt="Inside the Library: videos and e-magazine" loading="lazy"></button></div></article><article class="area rv">
@@ -173,13 +163,13 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var
   <p class="rv center"><a class="btn wa" href="https://wa.me/447748424018" target="_blank" rel="noopener">Message us on WhatsApp</a><span class="num">+44 7748 424018</span></p>
   <div class="faq rv">
    <details><summary>I only see the logo, and nothing moves</summary><p>Wait 30 seconds, then tap <b>Try again</b>.</p></details>
-   <details><summary>It says “My Space is for members”</summary><p>Tap nothing else. Message us with the email you used, and we will put it right.</p></details>
+   <details><summary>It says “My Space is for members”</summary><p>If you have already joined or claimed a gift, tap nothing else. Message us with the email you used, and we will put it right.</p></details>
    <details><summary>It asks me to sign up</summary><p>Choose <b>Log In</b> instead, and use your password.</p></details>
    <details><summary>The address bar shows only staynatural.world</summary><p>That is normal on some browsers. If you see My Space, you are in the right place.</p></details>
-   <details><summary>I have the Christmas gift month</summary><p>Your books are open from 25 December. Sunday Reset and Morning Reset begin in January.</p></details>
+   <details><summary>I have not joined yet</summary><p><a href="#new">See how to join.</a> It takes a few minutes.</p></details>
   </div>
   <p class="bye rv">Go slowly. One thing at a time is enough.<br><em>With warmth, Surya</em></p>
-  <p class="center"><a class="btn" href="https://www.staynatural.world/my-space">Open My Space</a></p>
+  <p class="center"><a class="btn" href="https://www.staynatural.world/my-space">Open My Space</a> <a class="btn ghost" href="#new">Join My Space</a></p>
  </div>
 </section>
 
@@ -197,6 +187,12 @@ if('IntersectionObserver' in window){
   var spy=new IntersectionObserver(function(es){es.forEach(function(x){if(x.isIntersecting){for(var k in links)links[k].classList.toggle('on',k===x.target.id);}});},{rootMargin:'-40% 0px -55% 0px'});
   Object.keys(links).forEach(function(k){spy.observe(document.getElementById(k));});
 }
+var tabs=[].slice.call(document.querySelectorAll('.choose button'));
+function way(n){tabs.forEach(function(t){var on=t.dataset.way===n;t.setAttribute('aria-selected',on);document.getElementById('way-'+t.dataset.way).hidden=!on;});}
+tabs.forEach(function(t){t.onclick=function(){way(t.dataset.way);};});
+function fromHash(){var h=location.hash.slice(1);if(h==='member'||h==='new'||h==='gift'){way(h);document.getElementById('getin').scrollIntoView();}}
+way('member');fromHash();window.addEventListener('hashchange',fromHash);
+document.querySelectorAll('[data-until]').forEach(function(e){if(new Date()>new Date(e.getAttribute('data-until')+'T23:59:59Z'))e.hidden=true;});
 var zoom=document.getElementById('zoom'),zi=zoom.querySelector('img'),from=null;
 function shut(){zoom.hidden=true;document.body.style.overflow='';if(from)from.focus();}
 document.querySelectorAll('.shot').forEach(function(b){b.onclick=function(){var i=b.querySelector('img');from=b;zi.src=i.src;zi.alt=i.alt;zoom.hidden=false;document.body.style.overflow='hidden';zoom.scrollTop=0;zoom.querySelector('button').focus();};});
