@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>Your Personal Report | Stay Natural</title>
+<meta name="description" content="A Life Report and Wellness Report written for you by Surya, ready in My Space within 72 hours.">
+<style>
+@font-face{font-family:Cormorant;font-weight:600;font-display:swap;src:url(fonts/cormorant-garamond-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:Cormorant;font-weight:500;font-style:italic;font-display:swap;src:url(fonts/cormorant-garamond-latin-500-italic.woff2) format("woff2")}
+@font-face{font-family:"DM Sans";font-weight:400;font-display:swap;src:url(fonts/dm-sans-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"DM Sans";font-weight:500;font-display:swap;src:url(fonts/dm-sans-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"DM Sans";font-weight:600;font-display:swap;src:url(fonts/dm-sans-latin-600-normal.woff2) format("woff2")}
+:root{--paper:#FAF6EE;--sand:#F2EAD9;--card:#FFFDF8;--deep:#2D3A24;--moss:#556B3E;--ember:#A8460E;--gold:#E6B84C;--ink:#3B2F2A;--mute:#655C52;--line:#E3D8C3}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 17px/1.55 "DM Sans",system-ui,sans-serif}
+h1,h2,h3{font-family:Cormorant,Georgia,serif;font-weight:600;color:var(--deep);line-height:1.1;margin:0 0 .4em;text-wrap:balance}
+h1{font-size:clamp(42px,8vw,70px)}h2{font-size:clamp(33px,6vw,48px)}h3{font-size:28px}em{font-weight:500}
+p{margin:0 0 .8em}a{color:var(--ember)}img{max-width:100%;display:block}[hidden]{display:none!important}
+.wrap{max-width:1000px;margin:0 auto;padding:0 20px}.narrow{max-width:720px}.center{text-align:center}
+section{padding:58px 0}.alt{background:var(--sand)}
+.eb{font-size:13px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:var(--ember);margin-bottom:10px}
+.night{position:relative;background:radial-gradient(circle at 80% 20%,#46582F 0,transparent 55%),var(--deep);color:#F5EEDC;overflow:hidden}
+.night h1,.night h2{color:#FAF6EE}.night em,.night .eb{color:var(--gold)}
+.sky{position:absolute;inset:0;width:100%;height:100%;fill:#F5E6B8;pointer-events:none}
+.night .wrap{position:relative}
+.hero{padding:26px 0 56px}.hero .wrap{display:grid;gap:26px;align-items:center}
+.logo{width:128px;height:auto}
+.orbits{width:100%;max-width:340px;justify-self:center}
+.orbits .p{transform-origin:170px 170px;animation:spin 60s linear infinite}.orbits .p2{animation-duration:95s}.orbits .p3{animation-duration:140s}
+@keyframes spin{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){.orbits .p{animation:none}html{scroll-behavior:auto}}
+.price{font:600 46px/1 Cormorant,Georgia,serif;color:var(--gold);margin:14px 0 4px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:54px;padding:12px 28px;border:0;border-radius:999px;background:var(--ember);color:#fff;font:600 17px "DM Sans",system-ui,sans-serif;text-decoration:none;text-align:center;cursor:pointer}
+.btn:hover{background:#8F3B0B}.btn[disabled]{opacity:.6;cursor:wait}.wide-btn{width:100%}
+.cards{display:grid;gap:18px}.card{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:24px}
+.ico{color:var(--ember);margin-bottom:10px}
+ol,ul{padding-left:22px;margin:0}li{margin:.25em 0}li::marker{color:var(--ember)}
+.steps{display:grid;gap:14px;counter-reset:s;list-style:none;padding:0}
+.steps li{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px;counter-increment:s}
+.steps li::before{content:counter(s);display:block;font:600 40px/1 Cormorant,Georgia,serif;color:var(--ember)}
+.step{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:22px 18px;margin-bottom:16px}
+.step h3 b{display:inline-flex;width:34px;height:34px;border-radius:50%;background:var(--deep);color:var(--gold);align-items:center;justify-content:center;font:600 16px "DM Sans",sans-serif;margin-right:8px;vertical-align:middle}
+.grid{display:grid;gap:0 14px}.f{margin-bottom:12px;min-width:0}.f>label,legend{display:block;font-weight:600;font-size:15px;margin-bottom:6px;color:var(--deep);padding:0}
+input[type=text],input[type=email],input[type=tel],input[type=date],input[type=time],textarea{width:100%;min-width:0;min-height:50px;padding:11px 14px;border:1.5px solid #CDBF9F;border-radius:14px;background:#fff;color:var(--ink);font:400 17px "DM Sans",system-ui,sans-serif;-webkit-appearance:none;appearance:none}
+input:disabled{opacity:.45}textarea{resize:vertical}
+input:focus-visible,textarea:focus-visible,.chip input:focus-visible+span,.btn:focus-visible,.agree input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+small{display:block;color:var(--mute);margin-top:4px;font-size:14px}
+fieldset{border:0;margin:0 0 14px;padding:0;min-width:0}.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{position:relative;cursor:pointer}.chip input{position:absolute;opacity:0;width:1px;height:1px}
+.chip span{display:inline-flex;align-items:center;min-height:46px;padding:8px 16px;border:1.5px solid #CDBF9F;border-radius:999px;background:#fff;font-size:15px}
+.chip input:checked+span{background:var(--moss);border-color:var(--moss);color:#fff}
+.agree label{display:flex;gap:12px;font-size:15px;cursor:pointer}.agree input{width:24px;height:24px;flex:none;accent-color:var(--moss)}
+.err{color:#A32613;font-size:14px;font-weight:500;margin:4px 0 0}.err:empty{display:none}
+.bad input[type=text],.bad input[type=email],.bad input[type=date],.bad input[type=time],.bad textarea,.bad .chip span{border-color:#A32613}
+.hp{position:absolute;left:-9999px}.small{font-size:14px;color:var(--mute);margin-top:12px}
+#done{background:var(--card);border:2px solid var(--gold);border-radius:24px;padding:30px 22px;text-align:center}
+details{background:var(--card);border:1px solid var(--line);border-radius:16px;margin-bottom:8px;padding:0 18px}summary{cursor:pointer;font-weight:600;padding:16px 0;color:var(--deep)}
+footer{padding:34px 0;text-align:center;font-size:14px}footer .logo{margin:0 auto 14px}footer a{color:var(--gold)}footer p:last-child{margin:0}
+@media(min-width:640px){.grid{grid-template-columns:1fr 1fr}.wide{grid-column:1/-1}.steps{grid-template-columns:repeat(3,1fr)}.step{padding:28px}}
+@media(min-width:800px){.hero .wrap{grid-template-columns:1.25fr 1fr}.cards.three{grid-template-columns:repeat(3,1fr)}}
+</style></head><body>
+
+<header class="night hero"><svg class="sky" viewBox="0 0 800 500" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><circle cx="335" cy="489" r="0.8" opacity="0.3"/><circle cx="670" cy="28" r="0.6" opacity="0.45"/><circle cx="100" cy="191" r="0.6" opacity="0.45"/><circle cx="223" cy="23" r="0.6" opacity="0.3"/><circle cx="432" cy="39" r="0.8" opacity="0.2"/><circle cx="568" cy="221" r="0.6" opacity="0.45"/><circle cx="130" cy="489" r="0.8" opacity="0.45"/><circle cx="646" cy="302" r="0.6" opacity="0.45"/><circle cx="603" cy="207" r="0.6" opacity="0.2"/><circle cx="51" cy="289" r="0.8" opacity="0.3"/><circle cx="433" cy="77" r="0.6" opacity="0.45"/><circle cx="319" cy="290" r="0.8" opacity="0.2"/><circle cx="599" cy="296" r="0.8" opacity="0.3"/><circle cx="103" cy="284" r="0.6" opacity="0.45"/><circle cx="65" cy="320" r="0.8" opacity="0.3"/><circle cx="700" cy="276" r="1.3" opacity="0.3"/><circle cx="480" cy="303" r="1.3" opacity="0.3"/><circle cx="310" cy="131" r="0.8" opacity="0.45"/><circle cx="253" cy="45" r="1" opacity="0.45"/><circle cx="510" cy="452" r="1" opacity="0.45"/><circle cx="463" cy="151" r="0.6" opacity="0.2"/><circle cx="528" cy="218" r="0.8" opacity="0.3"/><circle cx="159" cy="481" r="1.3" opacity="0.3"/><circle cx="44" cy="496" r="0.6" opacity="0.45"/><circle cx="590" cy="408" r="1" opacity="0.3"/><circle cx="715" cy="183" r="1.3" opacity="0.45"/><circle cx="471" cy="39" r="0.6" opacity="0.3"/><circle cx="489" cy="360" r="0.6" opacity="0.2"/><circle cx="752" cy="363" r="1" opacity="0.45"/><circle cx="595" cy="352" r="1.3" opacity="0.3"/><circle cx="737" cy="201" r="1" opacity="0.2"/><circle cx="476" cy="185" r="0.8" opacity="0.45"/><circle cx="123" cy="256" r="0.6" opacity="0.2"/><circle cx="790" cy="151" r="0.8" opacity="0.45"/><circle cx="257" cy="207" r="1.3" opacity="0.3"/><circle cx="86" cy="89" r="1.3" opacity="0.3"/><circle cx="566" cy="146" r="0.8" opacity="0.3"/><circle cx="567" cy="146" r="1.3" opacity="0.3"/><circle cx="703" cy="456" r="1.3" opacity="0.2"/><circle cx="158" cy="46" r="0.8" opacity="0.2"/><circle cx="241" cy="341" r="0.8" opacity="0.2"/><circle cx="500" cy="429" r="0.8" opacity="0.3"/><circle cx="292" cy="6" r="0.8" opacity="0.3"/><circle cx="551" cy="193" r="1" opacity="0.2"/><circle cx="711" cy="443" r="0.6" opacity="0.3"/><circle cx="700" cy="412" r="1.3" opacity="0.3"/><circle cx="412" cy="205" r="0.6" opacity="0.3"/><circle cx="653" cy="209" r="0.6" opacity="0.2"/><circle cx="72" cy="110" r="1.3" opacity="0.2"/><circle cx="116" cy="178" r="0.6" opacity="0.2"/><circle cx="4" cy="294" r="0.8" opacity="0.45"/><circle cx="107" cy="489" r="1" opacity="0.45"/><circle cx="30" cy="40" r="0.8" opacity="0.45"/><circle cx="389" cy="80" r="1" opacity="0.3"/><circle cx="620" cy="190" r="1.3" opacity="0.2"/><circle cx="122" cy="438" r="1.3" opacity="0.3"/><circle cx="495" cy="251" r="1" opacity="0.2"/><circle cx="151" cy="56" r="1" opacity="0.45"/><circle cx="275" cy="249" r="0.8" opacity="0.45"/><circle cx="27" cy="109" r="1" opacity="0.2"/><circle cx="710" cy="282" r="0.6" opacity="0.45"/><circle cx="309" cy="333" r="0.6" opacity="0.45"/><circle cx="271" cy="269" r="1" opacity="0.2"/><circle cx="368" cy="399" r="0.8" opacity="0.45"/><circle cx="558" cy="402" r="1" opacity="0.45"/><circle cx="232" cy="317" r="0.8" opacity="0.2"/><circle cx="414" cy="382" r="0.8" opacity="0.2"/><circle cx="534" cy="256" r="1" opacity="0.45"/><circle cx="33" cy="18" r="1" opacity="0.3"/><circle cx="269" cy="103" r="1" opacity="0.3"/><circle cx="744" cy="182" r="1" opacity="0.2"/><circle cx="229" cy="56" r="0.8" opacity="0.3"/><circle cx="205" cy="176" r="0.8" opacity="0.3"/><circle cx="643" cy="464" r="0.6" opacity="0.3"/><circle cx="672" cy="180" r="0.6" opacity="0.45"/><circle cx="126" cy="469" r="1.3" opacity="0.45"/><circle cx="772" cy="106" r="1.3" opacity="0.2"/><circle cx="448" cy="408" r="1" opacity="0.2"/><circle cx="743" cy="206" r="1.3" opacity="0.3"/><circle cx="765" cy="488" r="0.6" opacity="0.45"/><circle cx="166" cy="91" r="0.8" opacity="0.2"/><circle cx="158" cy="306" r="1.3" opacity="0.45"/><circle cx="153" cy="317" r="1.3" opacity="0.45"/><circle cx="362" cy="83" r="0.8" opacity="0.2"/><circle cx="18" cy="413" r="0.6" opacity="0.45"/><circle cx="771" cy="482" r="0.8" opacity="0.3"/><circle cx="203" cy="426" r="0.8" opacity="0.2"/><circle cx="261" cy="112" r="1" opacity="0.45"/><circle cx="250" cy="395" r="1" opacity="0.3"/><circle cx="561" cy="218" r="0.8" opacity="0.2"/></svg>
+<div class="wrap"><div><a href="https://www.staynatural.world"><img class="logo" src="img/logo-light.png" width="292" height="153" alt="Stay Natural"></a>
+<p class="eb" style="margin-top:28px">Your Personal Report</p>
+<h1>Understand your nature. <em>Live in line with it.</em></h1>
+<p>Your Life Report and Wellness Report, written for you by Surya from your birth details and your daily life. Ready in your My Space within 72 hours.</p>
+<p class="price">£74</p><p style="font-size:15px">One payment. No call needed.</p>
+<a class="btn" href="#order-section">Order my report</a></div>
+<svg class="orbits" viewBox="0 0 340 340" aria-hidden="true">
+<g fill="none" stroke="#E6B84C" stroke-opacity=".45"><circle cx="170" cy="170" r="62"/><circle cx="170" cy="170" r="108"/><circle cx="170" cy="170" r="156" stroke-dasharray="2 7"/></g>
+<circle cx="170" cy="170" r="30" fill="#D99B26"/><circle cx="170" cy="170" r="40" fill="#D99B26" opacity=".22"/>
+<g class="p"><circle cx="232" cy="170" r="9" fill="#F5EEDC"/></g>
+<g class="p p2"><circle cx="94" cy="94" r="13" fill="#C85A17"/></g>
+<g class="p p3"><circle cx="170" cy="326" r="11" fill="#8AA26A"/><ellipse cx="170" cy="326" rx="21" ry="6" fill="none" stroke="#E6B84C" stroke-width="2"/></g>
+</svg></div></header>
+
+<main>
+<section><div class="wrap center"><p class="eb">What is inside</p><h2>Two reports, and your daily remedies</h2></div>
+<div class="wrap cards three">
+<div class="card"><svg class="ico" width="34" height="34" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="24" cy="24" r="8"/><path d="M24 4v7M24 37v7M4 24h7M37 24h7M10 10l5 5M33 33l5 5M38 10l-5 5M15 33l-5 5"/></svg><h3>Life Report</h3><p>Your birth chart, explained in plain, warm language.</p><ol><li>Who you are</li><li>Why you are here</li><li>Why life feels this way now</li><li>Love, heart and creativity</li><li>Work and money</li><li>Home and where you live</li><li>The road ahead, chapter by chapter</li><li>Your own power</li><li>Five things to do from today</li><li>Your essence and your next 30 to 60 days</li></ol></div>
+<div class="card"><svg class="ico" width="34" height="34" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M10 38C8 20 20 8 40 8c0 20-12 32-30 30zM10 38L28 20"/></svg><h3>Wellness Report</h3><p>A plan that suits your body, your season and your week.</p><ul><li>Your natural constitution and what is out of balance now</li><li>Three priorities for each week and five daily rules</li><li>A 7-day seasonal meal plan</li><li>A daily routine</li><li>Gentle stretching and breathing</li><li>A day 7 self-check</li></ul></div>
+<div class="card"><svg class="ico" width="34" height="34" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M31 7a18 18 0 1 0 10 26A15 15 0 0 1 31 7z"/><circle cx="38" cy="13" r="1.6"/></svg><h3>Daily remedies</h3><p>Small practices you can really keep.</p><ul><li>Your mantras, with how to say them and what they mean</li><li>Simple home practices</li><li>A weekly way of giving</li><li>A one-page summary of your day</li></ul></div>
+</div></section>
+
+<section class="alt"><div class="wrap narrow center"><p class="eb">My Space</p><h2>Your report waits for you in My Space</h2>
+<p>You open your report in My Space, your private place on Stay Natural. We will guide you on how to open it.</p>
+<p><strong>Have a My Space membership too?</strong> Then you also receive your daily card there.</p></div></section>
+
+<section><div class="wrap center"><p class="eb">How it works</p><h2>Three simple steps</h2>
+<ol class="steps"><li><strong>Tell us about you</strong><br>Your birth details and a few questions about daily life.</li><li><strong>Pay £74</strong><br>On the secure Stay Natural payment page. Coupon codes go there.</li><li><strong>Open it in My Space</strong><br>Your report will be there within 72 hours.</li></ol></div></section>
+
+<section class="alt" id="order-section"><div class="wrap narrow">
+<div class="center"><p class="eb">Your order</p><h2>Tell us about you</h2><p>It takes about five minutes.</p></div>
+
+<form id="order" novalidate>
+<div class="step"><h3><b>1</b> About you</h3><div class="grid">
+<div class="f" data-group="first_name"><label for="first_name">First name</label><input id="first_name" name="first_name" type="text" maxlength="120" required autocomplete="given-name"><p class="err" id="e_first_name"></p></div>
+<div class="f" data-group="last_name"><label for="last_name">Last name</label><input id="last_name" name="last_name" type="text" maxlength="120" autocomplete="family-name"><p class="err" id="e_last_name"></p></div>
+<div class="f" data-group="email"><label for="email">Email</label><input id="email" name="email" type="email" maxlength="120" required autocomplete="email"><p class="err" id="e_email"></p></div>
+<div class="f" data-group="whatsapp"><label for="whatsapp">WhatsApp number (optional)</label><input id="whatsapp" name="whatsapp" type="tel" maxlength="120" autocomplete="tel"><p class="err" id="e_whatsapp"></p></div>
+</div></div>
+<div class="step"><h3><b>2</b> Your birth details</h3><div class="grid">
+<div class="f" data-group="birth_date"><label for="birth_date">Date of birth</label><input id="birth_date" name="birth_date" type="date" maxlength="120" required ><p class="err" id="e_birth_date"></p></div>
+<div class="f" data-group="birth_time"><label for="birth_time">Time of birth</label><input id="birth_time" name="birth_time" type="time" maxlength="120" ><small>As on your birth record, if you have it.</small><p class="err" id="e_birth_time"></p></div>
+</div>
+<fieldset data-group="birth_time_sure"><legend>How sure are you about the time?</legend><div class="chips"><label class="chip"><input type="radio" name="birth_time_sure" value="Exact" required><span>Exact</span></label><label class="chip"><input type="radio" name="birth_time_sure" value="Roughly" required><span>Roughly</span></label><label class="chip"><input type="radio" name="birth_time_sure" value="I don't know" required><span>I don't know</span></label></div><p class="err" id="e_birth_time_sure"></p></fieldset>
+<div class="grid">
+<div class="f" data-group="birth_town"><label for="birth_town">Town or city of birth</label><input id="birth_town" name="birth_town" type="text" maxlength="120" required ><p class="err" id="e_birth_town"></p></div>
+<div class="f" data-group="birth_country"><label for="birth_country">Country of birth</label><input id="birth_country" name="birth_country" type="text" maxlength="120" required ><p class="err" id="e_birth_country"></p></div>
+<div class="f" data-group="live_now"><label for="live_now">Town and country where you live now</label><input id="live_now" name="live_now" type="text" maxlength="120" required ><p class="err" id="e_live_now"></p></div>
+</div>
+<fieldset data-group="sex"><legend>Sex</legend><div class="chips"><label class="chip"><input type="radio" name="sex" value="Female" required><span>Female</span></label><label class="chip"><input type="radio" name="sex" value="Male" required><span>Male</span></label><label class="chip"><input type="radio" name="sex" value="Prefer not to say" required><span>Prefer not to say</span></label></div><p class="err" id="e_sex"></p></fieldset>
+</div>
+<div class="step"><h3><b>3</b> What you would like help with</h3>
+<fieldset data-group="help_with" data-multi="1"><legend>Choose all that fit</legend><div class="chips"><label class="chip"><input type="checkbox" name="help_with" value="Understanding myself"><span>Understanding myself</span></label><label class="chip"><input type="checkbox" name="help_with" value="Health and energy"><span>Health and energy</span></label><label class="chip"><input type="checkbox" name="help_with" value="Work and money"><span>Work and money</span></label><label class="chip"><input type="checkbox" name="help_with" value="Love and relationships"><span>Love and relationships</span></label><label class="chip"><input type="checkbox" name="help_with" value="Home and family"><span>Home and family</span></label><label class="chip"><input type="checkbox" name="help_with" value="The road ahead"><span>The road ahead</span></label></div><p class="err" id="e_help_with"></p></fieldset>
+<div class="grid"><div class="f wide" data-group="concerns"><label for="concerns">What is on your mind just now?</label><textarea id="concerns" name="concerns" rows="3" maxlength="900" required></textarea><small>A few lines in your own words.</small><p class="err" id="e_concerns"></p></div></div>
+</div>
+<div class="step"><h3><b>4</b> Your wellness</h3>
+<fieldset data-group="health_flags" data-multi="1"><legend>Does any of this apply to you?</legend><div class="chips"><label class="chip"><input type="checkbox" name="health_flags" value="None of these"><span>None of these</span></label><label class="chip"><input type="checkbox" name="health_flags" value="Pregnant or breastfeeding"><span>Pregnant or breastfeeding</span></label><label class="chip"><input type="checkbox" name="health_flags" value="Diabetes"><span>Diabetes</span></label><label class="chip"><input type="checkbox" name="health_flags" value="High blood pressure"><span>High blood pressure</span></label><label class="chip"><input type="checkbox" name="health_flags" value="Heart condition"><span>Heart condition</span></label><label class="chip"><input type="checkbox" name="health_flags" value="Thyroid condition"><span>Thyroid condition</span></label><label class="chip"><input type="checkbox" name="health_flags" value="Digestive condition"><span>Digestive condition</span></label><label class="chip"><input type="checkbox" name="health_flags" value="Recent surgery"><span>Recent surgery</span></label><label class="chip"><input type="checkbox" name="health_flags" value="Regular medicine"><span>Regular medicine</span></label></div><p class="err" id="e_health_flags"></p></fieldset>
+<div class="grid"><div class="f wide" data-group="health_details"><label for="health_details">Anything else about your health? (optional)</label><textarea id="health_details" name="health_details" rows="3" maxlength="900"></textarea><small>Medicines, allergies or anything a doctor has advised.</small><p class="err" id="e_health_details"></p></div></div>
+<fieldset data-group="body_frame"><legend>Your natural build</legend><div class="chips"><label class="chip"><input type="radio" name="body_frame" value="Slim and light" required><span>Slim and light</span></label><label class="chip"><input type="radio" name="body_frame" value="Medium" required><span>Medium</span></label><label class="chip"><input type="radio" name="body_frame" value="Broad and sturdy" required><span>Broad and sturdy</span></label><label class="chip"><input type="radio" name="body_frame" value="Mixed or not sure" required><span>Mixed or not sure</span></label></div><p class="err" id="e_body_frame"></p></fieldset>
+<fieldset data-group="appetite"><legend>Your appetite</legend><div class="chips"><label class="chip"><input type="radio" name="appetite" value="Irregular" required><span>Irregular</span></label><label class="chip"><input type="radio" name="appetite" value="Strong, hard to skip meals" required><span>Strong, hard to skip meals</span></label><label class="chip"><input type="radio" name="appetite" value="Slow and steady" required><span>Slow and steady</span></label><label class="chip"><input type="radio" name="appetite" value="Mixed or not sure" required><span>Mixed or not sure</span></label></div><p class="err" id="e_appetite"></p></fieldset>
+<fieldset data-group="bowel"><legend>Your digestion and bowels</legend><div class="chips"><label class="chip"><input type="radio" name="bowel" value="Often dry or irregular" required><span>Often dry or irregular</span></label><label class="chip"><input type="radio" name="bowel" value="Often loose or frequent" required><span>Often loose or frequent</span></label><label class="chip"><input type="radio" name="bowel" value="Regular and slow" required><span>Regular and slow</span></label><label class="chip"><input type="radio" name="bowel" value="Mixed or not sure" required><span>Mixed or not sure</span></label></div><p class="err" id="e_bowel"></p></fieldset>
+<fieldset data-group="sleep"><legend>Your sleep</legend><div class="chips"><label class="chip"><input type="radio" name="sleep" value="Light, I wake easily" required><span>Light, I wake easily</span></label><label class="chip"><input type="radio" name="sleep" value="Sound but short" required><span>Sound but short</span></label><label class="chip"><input type="radio" name="sleep" value="Deep and long" required><span>Deep and long</span></label><label class="chip"><input type="radio" name="sleep" value="Mixed or not sure" required><span>Mixed or not sure</span></label></div><p class="err" id="e_sleep"></p></fieldset>
+<fieldset data-group="comfort"><legend>Which weather troubles you most?</legend><div class="chips"><label class="chip"><input type="radio" name="comfort" value="Cold and wind" required><span>Cold and wind</span></label><label class="chip"><input type="radio" name="comfort" value="Heat" required><span>Heat</span></label><label class="chip"><input type="radio" name="comfort" value="Damp and cloudy" required><span>Damp and cloudy</span></label><label class="chip"><input type="radio" name="comfort" value="Not sure" required><span>Not sure</span></label></div><p class="err" id="e_comfort"></p></fieldset>
+</div>
+<div class="step"><h3><b>5</b> Food and daily rhythm</h3>
+<fieldset data-group="food_preference"><legend>How do you eat?</legend><div class="chips"><label class="chip"><input type="radio" name="food_preference" value="Vegetarian" required><span>Vegetarian</span></label><label class="chip"><input type="radio" name="food_preference" value="Vegan" required><span>Vegan</span></label><label class="chip"><input type="radio" name="food_preference" value="I eat eggs" required><span>I eat eggs</span></label><label class="chip"><input type="radio" name="food_preference" value="I eat fish and meat" required><span>I eat fish and meat</span></label></div><p class="err" id="e_food_preference"></p></fieldset>
+<div class="grid"><div class="f" data-group="food_avoid"><label for="food_avoid">Foods you avoid or cannot eat (optional)</label><input id="food_avoid" name="food_avoid" type="text" maxlength="120" ><p class="err" id="e_food_avoid"></p></div></div>
+<fieldset data-group="cooking_time"><legend>Time you have for cooking</legend><div class="chips"><label class="chip"><input type="radio" name="cooking_time" value="Under 15 minutes" required><span>Under 15 minutes</span></label><label class="chip"><input type="radio" name="cooking_time" value="15 to 30 minutes" required><span>15 to 30 minutes</span></label><label class="chip"><input type="radio" name="cooking_time" value="I have time to cook" required><span>I have time to cook</span></label><label class="chip"><input type="radio" name="cooking_time" value="I often eat out or travel" required><span>I often eat out or travel</span></label></div><p class="err" id="e_cooking_time"></p></fieldset>
+<fieldset data-group="daily_times" data-multi="1"><legend>When could you give a few minutes to yourself?</legend><div class="chips"><label class="chip"><input type="checkbox" name="daily_times" value="Early morning"><span>Early morning</span></label><label class="chip"><input type="checkbox" name="daily_times" value="Daytime"><span>Daytime</span></label><label class="chip"><input type="checkbox" name="daily_times" value="Evening"><span>Evening</span></label><label class="chip"><input type="checkbox" name="daily_times" value="Late night"><span>Late night</span></label></div><p class="err" id="e_daily_times"></p></fieldset>
+</div>
+<div class="hp" aria-hidden="true"><label>Company<input type="text" name="fCo" tabindex="-1" autocomplete="off"></label></div>
+<fieldset data-group="agree" class="agree">
+<label><input type="checkbox" id="agree"><span>I am 18 or over. I agree that Stay Natural may use my birth and health details to write my report. I understand it is wellness guidance, not medical advice. I accept the <a href="https://www.staynatural.world/terms-and-conditions" target="_blank" rel="noopener">terms</a>, <a href="https://www.staynatural.world/privacy-policy" target="_blank" rel="noopener">privacy policy</a> and <a href="https://www.staynatural.world/refund-policy" target="_blank" rel="noopener">refund policy</a>.</span></label>
+<p class="err" id="e_agree"></p></fieldset>
+<p class="err center" id="formErr" role="alert"></p>
+<button class="btn wide-btn" id="send" type="submit">Save my details and go to payment</button>
+<p class="small center">£74, one payment. Have a coupon code? You can enter it on the secure payment page.</p>
+</form>
+
+<div id="done" hidden tabindex="-1"><h2>Your details are saved</h2><p><strong>One last step: your payment of £74.</strong> Your order is not complete until you pay.</p>
+<p><a class="btn" id="pay" href="https://www.wixapis.com/ecom/v1/checkout-templates/a634c838-64e2-4b91-b768-79c2e58146ca/create-and-redirect-to-checkout?siteId=b034fdd2-8e4a-4db5-92b7-e796ed63f1a5">Pay £74 securely</a></p>
+<p class="small">Have a coupon code? Enter it on the payment page.</p>
+<p>After payment your order is received, and your Personal Report will appear in your My Space within 72 hours. We will soon guide you on how to open it.</p></div>
+</div></section>
+
+<section><div class="wrap narrow"><h2 class="center">Good to know</h2>
+<details><summary>What if I do not know my birth time?</summary><p>Choose "I don't know". Surya will write your report from your date and place of birth, and will tell you what cannot be read without the time.</p></details>
+<details><summary>Who writes my report?</summary><p>Surya writes and checks it for you. Surya has been guiding people since 2011.</p></details>
+<details><summary>Do I need a call?</summary><p>No. Your report is written, so you can read it in your own time.</p></details>
+<details><summary>Is this medical advice?</summary><p>No. It is wellness guidance that may support your daily life. Please speak to your doctor about any health concern, and before changing medicines or diet.</p></details>
+<details><summary>Where do I use a coupon code?</summary><p>On the secure payment page, after you fill in the form.</p></details>
+</div></section>
+</main>
+
+<footer class="night"><div class="wrap"><img class="logo" src="img/logo-light.png" width="292" height="153" alt="Stay Natural"><p><a href="https://www.staynatural.world">www.staynatural.world</a></p>
+<p><a href="https://www.staynatural.world/terms-and-conditions">Terms</a> · <a href="https://www.staynatural.world/privacy-policy">Privacy</a> · <a href="https://www.staynatural.world/refund-policy">Refunds</a></p></div></footer>
+
+<script>
+(function(){
+var CLIENT="7c0ad3aa-775a-4c97-bb58-bf6c039a78e9", FORM="a2dcef2a-75a1-4b05-b2b3-a537d529ae48";
+var f=document.getElementById("order"), btn=document.getElementById("send"), busy=false;
+var $=function(id){return document.getElementById(id)};
+var time=$("birth_time"), now=new Date();
+$("birth_date").max=now.getFullYear()-18+"-"+("0"+(now.getMonth()+1)).slice(-2)+"-"+("0"+now.getDate()).slice(-2);
+$("birth_date").min="1900-01-01";
+function val(n){var e=f.elements[n];return e&&e.value?String(e.value).trim():""}
+function picked(n){return [].slice.call(f.querySelectorAll('input[name="'+n+'"]:checked')).map(function(x){return x.value})}
+function age(d){var b=new Date(d+"T00:00:00"),a=now.getFullYear()-b.getFullYear(),m=now.getMonth()-b.getMonth();if(m<0||(m===0&&now.getDate()<b.getDate()))a--;return a}
+function set(name,msg){var g=f.querySelector('[data-group="'+name+'"]');$("e_"+name).textContent=msg;g.classList.toggle("bad",!!msg)}
+function check(name){
+  var g=f.querySelector('[data-group="'+name+'"]'), m="", el;
+  if(name==="agree") m=$("agree").checked?"":"Please tick the box to continue.";
+  else if(g.dataset.multi) m=picked(name).length?"":"Please choose at least one.";
+  else if((el=g.querySelector("input[type=radio]"))) m=!el.required||picked(name).length?"":"Please choose one.";
+  else{
+    el=g.querySelector("input,textarea");var v=el.value.trim();
+    if(el.required&&!v) m="Please fill this in.";
+    else if(name==="email"&&!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)) m="Please check your email address.";
+    else if(name==="birth_date"){var a=age(v);if(!(a>=18&&a<=120))m=a<18?"This report is for people aged 18 or over.":"Please check your date of birth."}
+    else if(name==="birth_time"){var s=picked("birth_time_sure")[0];if(el.validity.badInput)m="Please finish the time, or clear it.";else if(s&&s!=="I don't know"&&!v)m="Please add the time, or choose \"I don't know\"."}
+  }
+  set(name,m);return !m;
+}
+var groups=[].map.call(f.querySelectorAll("[data-group]"),function(g){return g.dataset.group});
+f.addEventListener("change",function(e){
+  var n=e.target.name||e.target.id;
+  if(n==="health_flags"&&e.target.checked){[].forEach.call(f.querySelectorAll('input[name="health_flags"]'),function(x){if(x!==e.target&&(x.value==="None of these"||e.target.value==="None of these"))x.checked=false})}
+  if(n==="birth_time_sure"){var no=e.target.value==="I don't know";time.disabled=no;if(no)time.value="";set("birth_time","")}
+  var g=e.target.closest("[data-group]");if(g&&g.classList.contains("bad"))check(g.dataset.group);
+});
+function done(){f.hidden=true;var d=$("done");d.hidden=false;d.focus();d.scrollIntoView({block:"start"})}
+f.addEventListener("submit",function(ev){
+  ev.preventDefault(); if(busy)return; $("formErr").textContent="";
+  var bad=groups.filter(function(n){return !check(n)});
+  if(bad.length){var g=f.querySelector('[data-group="'+bad[0]+'"]');g.scrollIntoView({block:"center"});var i=g.querySelector("input,textarea");if(i)i.focus({preventScroll:true});$("formErr").textContent="Please complete the "+(bad.length===1?"item":bad.length+" items")+" marked in red above.";return}
+  if(f.elements.fCo.value){done();return}
+  var a=age(val("birth_date"));
+  var s={first_name:val("first_name"),email:val("email"),birth_date:val("birth_date"),birth_time_sure:picked("birth_time_sure")[0],birth_town:val("birth_town"),birth_country:val("birth_country"),live_now:val("live_now"),age_group:a<=40?"18-40":a<=60?"41-60":a<=70?"61-70":"Over 70",sex:picked("sex")[0],concerns:val("concerns"),food_preference:picked("food_preference")[0],cooking_time:picked("cooking_time")[0],body_frame:picked("body_frame")[0],appetite:picked("appetite")[0],bowel:picked("bowel")[0],sleep:picked("sleep")[0],comfort:picked("comfort")[0],help_with:picked("help_with").join(", "),health_flags:picked("health_flags").join(", "),daily_times:picked("daily_times").join(", "),consent:"Agreed (18+, use of birth and health details, not medical advice, terms, privacy, refund) on "+new Date().toISOString()};
+  ["last_name","whatsapp","health_details","food_avoid"].forEach(function(n){if(val(n))s[n]=val(n)});
+  var t=val("birth_time");if(t)s.birth_time=t.length===5?t+":00":t;
+  busy=true;btn.disabled=true;btn.textContent="Saving your details...";
+  var ctl=new AbortController(), timer=setTimeout(function(){ctl.abort()},20000);
+  fetch("https://www.wixapis.com/oauth2/token",{method:"POST",signal:ctl.signal,headers:{"Content-Type":"application/json"},body:JSON.stringify({clientId:CLIENT,grantType:"anonymous"})})
+  .then(function(r){if(!r.ok)throw 0;return r.json()})
+  .then(function(k){return fetch("https://www.wixapis.com/form-submission-service/v4/submissions",{method:"POST",signal:ctl.signal,headers:{"Content-Type":"application/json",Authorization:k.access_token},body:JSON.stringify({submission:{formId:FORM,submissions:s}})})})
+  .then(function(r){if(!r.ok)throw 0;done()})
+  .catch(function(){$("formErr").innerHTML='Sorry, your details did not save. Please try again, or message us on <a href="https://wa.me/447748424018">WhatsApp</a> or at <a href="mailto:surya@staynatural.world">surya@staynatural.world</a>.'})
+  .finally(function(){clearTimeout(timer);busy=false;btn.disabled=false;btn.textContent="Save my details and go to payment"});
+});
+})();
+</script>
+</body></html>
