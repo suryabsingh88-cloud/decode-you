@@ -1,0 +1,128 @@
+
+/* Stay Natural living paintings — positioned in original artwork coordinates. */
+.living-scene,.living-water,.living-tree{isolation:isolate;position:relative;overflow:hidden;}
+.living-scene{max-width:1200px;aspect-ratio:1439/810;}
+.living-scene .native-art{position:relative;display:block;width:100%;height:100%;object-fit:contain;margin:0;}
+.living-tree>img,.living-water>img{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:contain;}
+.scene-layer{position:absolute;pointer-events:none;overflow:hidden;z-index:1;}
+.scene-layer svg{display:block;width:100%;height:100%;}
+.silk-layer{left:35.45%;top:45.8%;width:12.16%;height:38.27%;}
+.hair-layer{left:40%;top:35.9%;width:5.6%;height:10.37%;}
+.foliage-layer{left:69.50%;top:0;width:27.10%;height:37.04%;}
+.silk-stroke{transform-origin:644px 419px;animation:silk-breeze 6s ease-in-out infinite; }
+.hair-stroke{transform-origin:620px 321px;animation:hair-breeze 5.2s ease-in-out infinite;}
+.foliage-stroke{transform-origin:1375px 40px;animation:branch-breeze 7s ease-in-out infinite;}
+@keyframes silk-breeze{0%,100%{transform:rotate(0deg) translate(0,0)}48%{transform:rotate(1.35deg) translate(-2.4px,-1px)}72%{transform:rotate(-.55deg) translate(1.5px,0)}}
+@keyframes hair-breeze{0%,100%{transform:rotate(0deg)}43%{transform:rotate(-2.8deg) translate(-.8px,.3px)}76%{transform:rotate(.8deg)}}
+@keyframes branch-breeze{0%,100%{transform:rotate(0deg)}54%{transform:rotate(-.85deg) translate(-1px,1px)}}
+.breeze-petals{position:absolute;inset:0;pointer-events:none;z-index:2;width:100%;height:100%;}
+.breeze-petals .petal{animation:petal-wind var(--t,12s) linear infinite;animation-delay:var(--d,0s);transform-box:fill-box;transform-origin:center;opacity:0;}
+@keyframes petal-wind{0%,100%{opacity:0;transform:translate(0,0) rotate(0deg)}15%{opacity:.75}76%{opacity:.6}90%{opacity:0;transform:translate(var(--px,100px),var(--py,60px)) rotate(70deg)}}
+.living-scene .butterfly{z-index:3;opacity:.94;left:61%;top:43%;width:clamp(23px,3.5vw,43px);animation:philosophy-flight 15s cubic-bezier(.45,.1,.5,.9) infinite;filter:drop-shadow(0 1px 1px #54432933)}
+@keyframes philosophy-flight{0%,100%{left:61%;top:43%;transform:rotate(-12deg)}22%{left:70%;top:30%;transform:rotate(8deg)}43%{left:78%;top:38%;transform:rotate(-10deg)}65%{left:69%;top:58%;transform:rotate(18deg)}82%{left:57%;top:37%;transform:rotate(-12deg)}}
+.living-water .water-motion{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none;}
+.water-glints{fill:none;stroke:#fff4cb;stroke-width:2.1;stroke-linecap:round;opacity:.52;stroke-dasharray:12 22 5 34;animation:water-flow 7s linear infinite;}
+.water-glints.secondary{stroke:#d5a878;stroke-width:1.4;opacity:.33;animation-duration:11s;animation-direction:reverse;}
+@keyframes water-flow{0%{stroke-dashoffset:0;opacity:.18}50%{opacity:.61}100%{stroke-dashoffset:-73;opacity:.18}}
+.river-companion{position:absolute;pointer-events:none;left:72%;top:40%;width:clamp(16px,2.1vw,28px);height:auto;z-index:3;opacity:.85;transform:translate3d(var(--fly-x,0px),var(--fly-y,0px),0) rotate(var(--fly-r,0deg));transition:transform .55s ease-out;}
+.living-tree .river-companion{left:58%;top:25%;}
+.living-art:not(.is-view) *, .motion-paused .living-art *, .motion-paused .logo-butterfly,.motion-paused .logo-wing{animation-play-state:paused!important;}
+.living-art:not(.is-view) .river-companion{transition:none;}
+.living-art .motion-toggle{z-index:4;background:#faf6eeeb;color:#343d2e;font-size:.78rem;min-height:38px;}
+@media(max-width:600px){.living-art .motion-toggle{position:relative;bottom:auto;right:auto;margin:7px auto 0;display:block;min-height:44px}.living-scene{aspect-ratio:auto;overflow:visible}.living-scene .native-art{aspect-ratio:1439/810;height:auto}.living-scene .breeze-petals{height:auto;aspect-ratio:1439/810}.living-scene .silk-layer{top:calc((100% - 51px)*.458)}.living-scene .hair-layer{top:calc((100% - 51px)*.359)}.living-scene .foliage-layer{height:calc((100% - 51px)*.3704)}.living-scene .silk-layer{height:calc((100% - 51px)*.3827)}.living-scene .hair-layer{height:calc((100% - 51px)*.1037)}.living-scene .butterfly{animation:mobile-flight 13s ease-in-out infinite;top:29%}}
+@keyframes mobile-flight{0%,100%{left:60%;top:29%;transform:rotate(-12deg)}33%{left:75%;top:20%;transform:rotate(8deg)}66%{left:66%;top:40%;transform:rotate(-8deg)}}
+@media(prefers-reduced-motion:reduce){.living-art .scene-layer,.breeze-petals,.water-motion,.river-companion,.living-scene .butterfly{display:none!important}.living-art *{animation:none!important;transition:none!important}.living-art .motion-toggle{display:none!important}}
+
+/* The visual stage always follows the exact source image ratio. */
+.living-scene{aspect-ratio:auto;overflow:visible;background:transparent;margin-bottom:24px;}
+.living-scene .painting-stage{position:relative;width:100%;aspect-ratio:1439/810;overflow:hidden;border-radius:10px;isolation:isolate;}
+.living-scene .painting-stage .native-art{height:100%;aspect-ratio:1439/810;border-radius:0;box-shadow:none}
+.living-scene .motion-toggle{position:static;display:block;margin:9px 0 0 auto;font-size:.78rem;min-height:44px}
+.living-scene .silk-layer{top:45.8%;height:38.27%}
+.living-scene .hair-layer{top:35.9%;height:10.37%}
+.living-scene .foliage-layer{top:0;height:37.04%}
+.living-scene .breeze-petals{height:100%;aspect-ratio:auto}
+@media(max-width:600px){.living-scene .motion-toggle{margin:8px 0 0 auto}.living-scene .butterfly{animation:philosophy-flight 15s ease-in-out infinite}}
+
+
+/* Living paintings II: all motion is local to the painted scene; no additional bitmap/video downloads. */
+.paint-effects{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3;overflow:hidden;}
+.living-panel{position:relative;width:100%;aspect-ratio:var(--ratio);isolation:isolate;overflow:hidden;line-height:0;}
+.living-panel>img{display:block!important;width:100%!important;height:100%!important;aspect-ratio:var(--ratio)!important;object-fit:contain!important;margin:0!important;}
+.pathway .card figure:has(.living-panel){display:block!important;flex:0 0 auto;}
+.pathway .card figure:has(.annual-art){background:#eee4d2;}
+.pathway .card figure .annual-art{height:auto;aspect-ratio:3/2;}
+.pathway .card figure .path-live-art{height:auto;aspect-ratio:3/2;}
+.rhythm-lamp{flex:0 0 auto;}
+.living-art:not(.is-view) .paint-effects *, .motion-paused .paint-effects *, .motion-paused .header-fly, .motion-paused .header-fly *{animation-play-state:paused!important;}
+.paint-fly{animation-timing-function:cubic-bezier(.38,.06,.55,.96);animation-iteration-count:infinite;animation-fill-mode:both;opacity:.95}
+.paint-wing{transform-box:fill-box;animation:paint-flap .26s ease-in-out infinite alternate;}
+.paint-wing.left{transform-origin:100% 60%}
+.paint-wing.right{transform-origin:0% 60%;animation-delay:-.018s}
+@keyframes paint-flap{0%{transform:scaleX(.34) rotate(-4deg)}100%{transform:scaleX(1) rotate(3deg)}}
+.falling-leaf{opacity:0;animation:falling-leaf var(--duration,12s) linear infinite;animation-delay:var(--delay,0s);transform-box:fill-box;transform-origin:center;}
+@keyframes falling-leaf{0%{opacity:0;transform:translate(0,0) rotate(0)}12%{opacity:.86}45%{transform:translate(calc(var(--dx)*.35),calc(var(--dy)*.41)) rotate(95deg)}80%{opacity:.77}100%{transform:translate(var(--dx),var(--dy)) rotate(215deg);opacity:0}}
+.grass-sway{animation:grass-breeze 4.9s ease-in-out infinite}
+.plant-sway{animation:plant-breeze 6.5s ease-in-out infinite}
+@keyframes grass-breeze{0%,100%{transform:rotate(-.5deg)}40%{transform:rotate(1.8deg) skewX(.9deg)}72%{transform:rotate(-1deg)}}
+@keyframes plant-breeze{0%,100%{transform:rotate(0deg)}38%{transform:rotate(1.3deg) translate(-1px,1px)}78%{transform:rotate(-.9deg)}}
+.stream-shift{animation:stream-sway 4.4s ease-in-out infinite}
+@keyframes stream-sway{0%,100%{transform:translate(0,0)}50%{transform:translate(4px,2.7px) skewX(.2deg)}}
+.river-flow{fill:none;stroke:#fff0c7;stroke-width:3.6;stroke-linecap:round;stroke-dasharray:12 18 4 39 8 32;animation:river-current 6.5s linear infinite;opacity:.7}
+.river-flow.secondary{stroke:#d4dbca;stroke-width:2.4;stroke-dasharray:6 69 13 27;animation-duration:9.2s;opacity:.53}
+@keyframes river-current{0%{stroke-dashoffset:0;opacity:.38}40%{opacity:.72}100%{stroke-dashoffset:-113;opacity:.38}}
+.living-glow{mix-blend-mode:screen;animation:light-breathe 3.4s ease-in-out infinite;animation-delay:var(--delay,0s);opacity:var(--strength,.6)}
+@keyframes light-breathe{0%,100%{opacity:calc(var(--strength)*.45)}38%{opacity:var(--strength)}67%{opacity:calc(var(--strength)*.77)}}
+.fire-sway{animation:fire-breathe 1.35s ease-in-out infinite}
+@keyframes fire-breathe{0%,100%{transform:scaleX(1) rotate(-1deg)}34%{transform:scaleX(.91) scaleY(1.035) rotate(2.5deg)}67%{transform:scaleX(1.035) scaleY(.96) rotate(-2deg)}}
+.wind-drift{animation:wind-breathe 6s ease-in-out infinite}
+@keyframes wind-breathe{0%,100%{transform:translate(0,0)}48%{transform:translate(7px,-4px) skewY(-.25deg)}}
+.orbit-shimmer{opacity:.6;animation:orbit-flow 12s linear infinite}
+@keyframes orbit-flow{0%{stroke-dashoffset:0;opacity:.2}40%{opacity:.75}100%{stroke-dashoffset:-70;opacity:.2}}
+.star-twinkle{animation:star-fade 3.5s ease-in-out infinite;animation-delay:var(--delay);opacity:.4;}
+@keyframes star-fade{0%,100%{opacity:.08}45%{opacity:.92}65%{opacity:.35}}
+.lamp-tongue{transform-box:fill-box;transform-origin:50% 100%;animation:lamp-flicker 1.26s ease-in-out infinite;animation-delay:var(--delay)}
+@keyframes lamp-flicker{0%,100%{transform:scaleX(.88) rotate(-5deg);opacity:.56}38%{transform:scaleX(1.06) scaleY(1.1) rotate(4deg);opacity:.88}72%{transform:scaleY(.9) rotate(-2deg);opacity:.72}}
+.woodland-rabbit{transform-box:fill-box;transform-origin:50% 100%;animation:rabbit-breathe 4.6s ease-in-out infinite;animation-delay:var(--delay)}
+.rabbit-ears{transform-origin:10px -17px;animation:ears-listen 7.7s ease-in-out infinite;animation-delay:var(--delay)}
+@keyframes rabbit-breathe{0%,100%{transform:scaleY(1)}50%{transform:scaleY(1.035)}}
+@keyframes ears-listen{0%,76%,100%{transform:rotate(0)}82%{transform:rotate(-11deg)}90%{transform:rotate(4deg)}}
+.logo-flowers{width:46%!important;mask-image:radial-gradient(ellipse at 58% 63%,#000 38%,transparent 78%);opacity:1!important}
+.logo-flowers.top-corner{left:-20%!important;top:-23%!important}
+.logo-flowers.bottom-corner{right:-20%!important;bottom:-18%!important}
+.header-fly{position:absolute;z-index:5;width:19px;height:auto;pointer-events:none;animation:header-flight 9s ease-in-out infinite;left:8%;top:7%}
+.header-fly.two{width:14px;left:auto;right:4%;top:68%;animation:header-flight-two 12.5s ease-in-out infinite;animation-delay:-5s;opacity:.9}
+@keyframes header-flight{0%,100%{transform:translate(-9px,1px) rotate(-10deg)}20%{transform:translate(13px,-9px) rotate(20deg)}44%{transform:translate(39px,-5px) rotate(-12deg)}67%{transform:translate(59px,1px) rotate(15deg)}85%{transform:translate(13px,9px) rotate(-22deg)}}
+@keyframes header-flight-two{0%,100%{transform:translate(8px,3px) rotate(18deg)}23%{transform:translate(4px,-15px) rotate(-18deg)}46%{transform:translate(-36px,3px) rotate(18deg)}70%{transform:translate(-63px,7px) rotate(-14deg)}86%{transform:translate(-20px,-4px) rotate(20deg)}}
+@media(max-width:600px){.header-fly{width:15px}.header-fly.two{width:12px}.logo-flowers{width:39%!important}.logo-flowers.top-corner{left:-13%!important}.logo-flowers.bottom-corner{right:-12%!important}}
+@media(prefers-reduced-motion:reduce){.paint-effects,.header-fly{display:none!important}.living-panel *{animation:none!important}.logo-flowers{animation:none!important}}
+@keyframes flight1{0%{transform:translate(898px,353px) rotate(-6deg)}18%{transform:translate(817px,427px) rotate(30deg)}37%{transform:translate(742px,417px) rotate(-12deg)}60%{transform:translate(532px,373px) rotate(-22deg)}79%{transform:translate(482px,264px) rotate(12deg)}100%{transform:translate(898px,353px) rotate(-6deg)}}
+@keyframes flight2{0%{transform:translate(485px,347px) rotate(12deg)}22%{transform:translate(544px,244px) rotate(-16deg)}46%{transform:translate(680px,278px) rotate(20deg)}74%{transform:translate(786px,440px) rotate(-5deg)}100%{transform:translate(485px,347px) rotate(12deg)}}
+@keyframes flight3{0%{transform:translate(1110px,477px) rotate(-14deg)}28%{transform:translate(1180px,428px) rotate(20deg)}52%{transform:translate(1034px,449px) rotate(-20deg)}78%{transform:translate(1167px,611px) rotate(9deg)}100%{transform:translate(1110px,477px) rotate(-14deg)}}
+@keyframes flight4{0%{transform:translate(286px,182px) rotate(-18deg)}24%{transform:translate(433px,164px) rotate(20deg)}54%{transform:translate(510px,98px) rotate(-6deg)}79%{transform:translate(580px,208px) rotate(14deg)}100%{transform:translate(286px,182px) rotate(-18deg)}}
+@keyframes flight5{0%{transform:translate(195px,505px) rotate(-9deg)}25%{transform:translate(125px,465px) rotate(24deg)}52%{transform:translate(279px,382px) rotate(-12deg)}77%{transform:translate(338px,365px) rotate(20deg)}100%{transform:translate(195px,505px) rotate(-9deg)}}
+@keyframes flight6{0%{transform:translate(872px,182px) rotate(-20deg)}23%{transform:translate(813px,142px) rotate(20deg)}47%{transform:translate(872px,118px) rotate(-12deg)}76%{transform:translate(915px,208px) rotate(10deg)}100%{transform:translate(872px,182px) rotate(-20deg)}}
+@keyframes flight7{0%{transform:translate(421px,65px) rotate(15deg)}27%{transform:translate(298px,85px) rotate(-14deg)}51%{transform:translate(397px,232px) rotate(20deg)}78%{transform:translate(442px,121px) rotate(-10deg)}100%{transform:translate(421px,65px) rotate(15deg)}}
+@keyframes flight8{0%{transform:translate(228px,234px) rotate(8deg)}29%{transform:translate(253px,220px) rotate(-22deg)}54%{transform:translate(376px,285px) rotate(18deg)}79%{transform:translate(260px,172px) rotate(10deg)}100%{transform:translate(228px,234px) rotate(8deg)}}
+@keyframes flight9{0%{transform:translate(376px,338px) rotate(20deg)}29%{transform:translate(288px,246px) rotate(0deg)}58%{transform:translate(417px,270px) rotate(-14deg)}82%{transform:translate(444px,383px) rotate(20deg)}100%{transform:translate(376px,338px) rotate(20deg)}}
+/* Match the original responsive image framing instead of changing card sizes. */
+.pathway .card figure .annual-art,.pathway .card figure .path-live-art{aspect-ratio:1}
+.pathway .card figure .annual-art>img,.pathway .card figure .path-live-art>img{object-fit:cover!important}
+#benefits .rhythm-lamp{aspect-ratio:1.2}
+#benefits .rhythm-lamp>img{object-fit:cover!important}
+.logo-flowers{background-size:160%!important;background-position:bottom right!important}
+@media(max-width:600px){#benefits .rhythm-lamp{aspect-ratio:1.6}}
+
+.living-tree .river-flow{stroke-width:4.2;animation-duration:5.4s}.living-tree .river-flow.secondary{stroke-width:2.8;animation-duration:7.8s}.logo-flowers{mask-image:radial-gradient(ellipse at 58% 63%,#000 28%,transparent 72%);}
+
+/* 320px navigation: retain all header actions without horizontal scroll. */
+@media(max-width:360px){
+ header.top .navwrap{gap:6px;justify-content:space-between}
+ header.top .logo{width:84px}
+ header.top .member-btn{font-size:13px;padding:7px 6px;min-width:0;white-space:nowrap}
+ header.top .mobile-menu{flex-shrink:0}
+ header.top .header-fly.one{animation-name:header-flight-small}
+ header.top .header-fly.two{animation-name:header-flight-two-small}
+}
+@keyframes header-flight-small{0%,100%{transform:translate(-5px,1px) rotate(-10deg)}33%{transform:translate(19px,-6px) rotate(19deg)}66%{transform:translate(42px,6px) rotate(-12deg)}}
+@keyframes header-flight-two-small{0%,100%{transform:translate(5px,3px) rotate(18deg)}40%{transform:translate(-19px,-7px) rotate(-18deg)}75%{transform:translate(-40px,5px) rotate(14deg)}}
