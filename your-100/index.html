@@ -51,6 +51,11 @@ li::before{content:"";position:absolute;left:5px;top:3px;width:7px;height:13px;b
 .btn{display:flex;align-items:center;justify-content:center;min-height:56px;border-radius:999px;font-size:18px;font-weight:600;background:var(--deep);color:var(--amber)}
 .btn:hover{background:#2F3827}
 .dark .btn{background:var(--gold);color:#292B26}
+.share{background:var(--paper);border:2px solid var(--gold);border-radius:26px;padding:28px 22px;max-width:620px;margin:0 auto 22px;text-align:center;box-shadow:0 18px 40px rgba(47,56,39,.13)}
+.share h2{font-size:27px;color:var(--olive)}.share p{margin:10px 0 0;color:var(--mute)}
+.share input{width:100%;margin-top:18px;padding:13px 14px;border:1px solid var(--line);border-radius:12px;font:inherit;font-size:14px;background:var(--cream);color:var(--ink)}
+.share button{width:100%;margin-top:12px;border:0;cursor:pointer;font-family:inherit}
+.share .alt{background:none;color:var(--ember);text-decoration:underline;font:600 16px "DM Sans",system-ui,sans-serif;min-height:44px}
 .btn:focus-visible{outline:3px solid var(--ember);outline-offset:3px}
 .help{display:flex;gap:18px;align-items:center;max-width:620px;margin:56px auto 0;background:var(--paper);border:1px solid var(--line);border-radius:22px;padding:22px}
 .help img{width:84px;height:84px;border-radius:50%;object-fit:cover;flex:none}
@@ -73,6 +78,7 @@ footer img{height:40px;display:block;margin:0 auto 10px}
 <div class="note" id="test" hidden><b>This is a test.</b> Checkout will show £0, so nothing is paid.</div>
 <div class="note" id="nolink" hidden>Please open this page from the personal link you were sent. Need it again? <a href="https://wa.me/447748424018">WhatsApp Surya</a>.</div>
 <div class="note" id="how" hidden><b>Your £100 is ready. How it works:</b><br>It is not money in an account, so you will not see a balance anywhere. It is built into the buttons on this page. Press one, sign in, and £100 comes off at checkout.<br>It works once, on one of these four, until 31 December 2026. It cannot be exchanged for cash. Please keep this link to yourself.</div>
+<section class="share" id="share" hidden><h2>Your sharing link</h2><p>Send it to a friend. They get £100 off, and when they book, you get £100 off too. We email you as soon as it happens.</p><input id="link" readonly aria-label="Your sharing link"><button class="btn" id="copy" type="button">Copy my link</button><button class="alt" id="mine" type="button">A friend sent me this. Show my £100 offer</button></section>
 <div class="cards">
 <article class="card light">
 <span class="tag">3 sessions · 2 months</span>
@@ -120,6 +126,25 @@ footer img{height:40px;display:block;margin:0 auto 10px}
   if (q.get("reward") === "1") {
     document.getElementById("how").hidden = false;
     document.getElementById("title").textContent = "Your £100 is ready";
+  }
+  if (q.get("share") === "1" && !missing) {
+    var f = new URLSearchParams(q); f.delete("share"); f.delete("test");
+    var link = location.origin + location.pathname + "#" + f.toString();
+    var cards = document.querySelector(".cards"), box = document.getElementById("share");
+    var title = document.getElementById("title"), sub = title.nextElementSibling, help = sub.textContent;
+    box.hidden = false; cards.hidden = true;
+    title.textContent = "Share £100 with a friend";
+    sub.textContent = "Your friend gets £100 off. So do you, when they book.";
+    document.getElementById("link").value = link;
+    document.getElementById("copy").onclick = function(){
+      var b = this, i = document.getElementById("link");
+      function done(){ b.textContent = "Copied. Now send it to your friend"; }
+      function old(){ i.select(); document.execCommand("copy"); done(); }
+      if (navigator.clipboard) navigator.clipboard.writeText(link).then(done, old); else old();
+    };
+    document.getElementById("mine").onclick = function(){
+      box.hidden = true; cards.hidden = false; title.textContent = "£100 off, for you"; sub.textContent = help;
+    };
   }
   addEventListener("hashchange", function(){ location.reload(); });
 })();
