@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Your £100 | Stay Natural</title>
+<title>Your gift | Stay Natural</title>
 <meta name="robots" content="noindex,nofollow">
 <link rel="icon" href="/new/img/logo.png">
 <style>
@@ -70,42 +70,42 @@ footer img{height:40px;display:block;margin:0 auto 10px}
 <header class="top"><a href="https://www.staynatural.world/" aria-label="Stay Natural home"><img src="/new/img/logo-light.png" alt="Stay Natural" width="88" height="46"></a><a class="site" href="https://www.staynatural.world/">staynatural.world</a></header>
 <section class="hero">
 <div class="eyebrow">A thank you from Surya</div>
-<h1 id="title">£100 off, for you</h1>
-<p>Choose the one that fits you. The £100 comes off at checkout and works once.</p>
+<h1 id="title">£50 off, for you</h1>
+<p>Choose the one that fits you. The £50 comes off at checkout and works once.</p>
 <span class="end">Ends 31 December 2026</span>
 </section>
 <main class="wrap">
 <div class="note" id="test" hidden><b>This is a test.</b> Checkout will show £0, so nothing is paid.</div>
 <div class="note" id="nolink" hidden>Please open this page from the personal link you were sent. Need it again? <a href="https://wa.me/447748424018">WhatsApp Surya</a>.</div>
 <div class="note" id="how" hidden><b>Your £100 is ready. How it works:</b><br>It is not money in an account, so you will not see a balance anywhere. It is built into the buttons on this page. Press one, sign in, and £100 comes off at checkout.<br>It works once, on one of these four, until 31 December 2026. It cannot be exchanged for cash. Please keep this link to yourself.</div>
-<section class="share" id="share" hidden><h2>Your sharing link</h2><p>Send it to a friend. They get £100 off, and when they book, you get £100 off too. We email you as soon as it happens.</p><input id="link" readonly aria-label="Your sharing link"><button class="btn" id="copy" type="button">Copy my link</button><button class="alt" id="mine" type="button">A friend sent me this. Show my £100 offer</button></section>
+<section class="share" id="share" hidden><h2>Your sharing link</h2><p>Send it to a friend. They get £50 off, and when they book, you get £100 off. We email you as soon as it happens.</p><input id="link" readonly aria-label="Your sharing link"><button class="btn" id="copy" type="button">Copy my link</button><button class="alt" id="mine" type="button">A friend sent me this. Show my £50 offer</button></section>
 <div class="cards">
 <article class="card light">
 <span class="tag">3 sessions · 2 months</span>
 <h2>Decode You journey</h2>
 <p class="desc">A deeper understanding of your life journey, current direction and wellbeing, through Vedic Astrology and personalised wellness guidance.</p>
-<div class="price"><b>£80</b><s>£180</s><em>£100 off</em></div>
+<div class="price"><b>£130</b><s>£180</s><em>£50 off</em></div>
 <ul><li>In-depth personal life analysis</li><li>Comprehensive written report</li><li>Personalised Ayurvedic diet and wellness protocol</li><li>Tailored remedies and action plan</li><li>Continued guidance across three sessions</li></ul>
 <div class="cta"><a class="btn" data-k="j">Book the journey</a></div>
 </article><article class="card dark">
 <span class="tag">12 months · one payment</span>
 <h2>Yearly membership</h2>
 <p class="desc">A full year of Sunday Reset, with no automatic renewal.</p>
-<div class="price"><b>£128</b><s>£228</s><em>£100 off</em></div>
+<div class="price"><b>£178</b><s>£228</s><em>£50 off</em></div>
 <ul><li>A year of Sunday Reset</li><li>3 Life Counselling sessions</li><li>5 Personal Wellness Sessions</li><li>1 Decode You workshop</li></ul>
 <div class="cta"><a class="btn" data-k="y">Join for the year</a></div>
 </article><article class="card light">
 <span class="tag">For two · 12 months</span>
 <h2>Transform Together</h2>
 <p class="desc">A year of personal guidance that two people share.</p>
-<div class="price"><b>£308</b><s>£408</s><em>£100 off</em></div>
+<div class="price"><b>£358</b><s>£408</s><em>£50 off</em></div>
 <ul><li>6 Life Counselling sessions (two Decode You journeys)</li><li>5 joint Personal Wellness Sessions</li><li>12 months of My Space</li></ul>
 <div class="cta"><a class="btn" data-k="c">Book for two</a></div>
 </article><article class="card light">
 <span class="tag">6 months · starts in January</span>
 <h2>300-Hour Yoga Instructor Course</h2>
 <p class="desc">Six months online, with two live classes a week with Surya.</p>
-<div class="price"><b>£399</b><s>£499</s><em>£100 off</em></div>
+<div class="price"><b>£449</b><s>£499</s><em>£50 off</em></div>
 <ul><li>All six modules, recorded lessons and audio guides</li><li>One practical week (travel and stay are separate)</li><li>VYASA-affiliated certificate from Stay Natural Yoga Centre, after assessment</li></ul>
 <div class="cta"><a class="btn" data-k="g">Join the course</a></div>
 </article>
@@ -126,6 +126,11 @@ footer img{height:40px;display:block;margin:0 auto 10px}
   if (q.get("reward") === "1") {
     document.getElementById("how").hidden = false;
     document.getElementById("title").textContent = "Your £100 is ready";
+    var p = document.getElementById("title").nextElementSibling; p.textContent = p.textContent.replace("£50", "£100");
+    document.querySelectorAll(".price").forEach(function(row){
+      row.querySelector("b").textContent = "£" + (parseInt(row.querySelector("s").textContent.slice(1), 10) - 100);
+      row.querySelector("em").textContent = "£100 off";
+    });
   }
   if (q.get("share") === "1" && !missing) {
     var f = new URLSearchParams(q); f.delete("share"); f.delete("test");
@@ -133,8 +138,8 @@ footer img{height:40px;display:block;margin:0 auto 10px}
     var cards = document.querySelector(".cards"), box = document.getElementById("share");
     var title = document.getElementById("title"), sub = title.nextElementSibling, help = sub.textContent;
     box.hidden = false; cards.hidden = true;
-    title.textContent = "Share £100 with a friend";
-    sub.textContent = "Your friend gets £100 off. So do you, when they book.";
+    title.textContent = "Give £50, get £100";
+    sub.textContent = "Your friend gets £50 off. You get £100 off when they book.";
     document.getElementById("link").value = link;
     document.getElementById("copy").onclick = function(){
       var b = this, i = document.getElementById("link");
@@ -143,7 +148,7 @@ footer img{height:40px;display:block;margin:0 auto 10px}
       if (navigator.clipboard) navigator.clipboard.writeText(link).then(done, old); else old();
     };
     document.getElementById("mine").onclick = function(){
-      box.hidden = true; cards.hidden = false; title.textContent = "£100 off, for you"; sub.textContent = help;
+      box.hidden = true; cards.hidden = false; title.textContent = "£50 off, for you"; sub.textContent = help;
     };
   }
   if (Date.now() > Date.UTC(2026, 11, 31, 23, 59, 59)) {
