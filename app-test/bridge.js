@@ -1,0 +1,94 @@
+// Answers the My Space screens' messages (the job the Wix page code does on the live site).
+(function () {
+  const cfg = window.MYSPACE_CONFIG;
+  const store = window.store = cfg.supabaseUrl ? window.supabaseStore(cfg) : window.demoStore();
+  const REPORTS = ['81c2dab7-a679-469a-98a7-f79adb7d6cc0', '59a83f94-284b-46dc-acd5-313b48dd282e'], YEAR = REPORTS[1];
+  const $ = (id) => document.getElementById(id), frame = $('app');
+  const send = (m) => frame.contentWindow.postMessage(m, '*');
+  const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+  const month = (ym) => new Date(ym + '-01T12:00:00Z').toLocaleDateString('en-GB', { month: 'long', timeZone: 'UTC' });
+
+  async function memberSpace() {
+    if (!(await store.email())) return { visitor: true };
+    if (!(await store.hasAccess())) return { access: 'none' };
+    const day = today(), ym = day.slice(0, 7), now = Date.now();
+    const nd = new Date(ym + '-01T12:00:00Z'); nd.setUTCMonth(nd.getUTCMonth() + 1); const nym = nd.toISOString().slice(0, 7);
+    const [sessions, themes, mats, lines, guid, prof, checks, plans] = await Promise.all(['sunday_sessions', 'monthly_themes', 'practice_materials', 'daily_lines', 'client_guidance', 'client_profile', 'check_ins']
+      .map((n) => store.rows(n)).concat(store.rpc('my_plans')));
+    const nextS = sessions.filter((s) => Date.parse(s.session_date) >= now - 5400000).sort((a, b) => Date.parse(a.session_date) - Date.parse(b.session_date))[0];
+    const past = sessions.filter((s) => Date.parse(s.session_date) < now - 5400000 && s.replay_link && s.session_date.slice(0, 7) === ym)
+      .sort((a, b) => Date.parse(b.session_date) - Date.parse(a.session_date)).slice(0, 8).map((s) => ({ title: s.title || 'Sunday Reset', date: s.session_date, replay: s.replay_link, mins: s.minutes || 0 }));
+    const t = themes.find((x) => x.month === ym), n = themes.find((x) => x.month === nym);
+    const guidance = guid.map((g) => ({ type: g.kind, title: g.title || '', link: g.link || '', text: g.body || '', date: new Date(g.created_at || now).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }), fresh: now - Date.parse(g.created_at || 0) < 7 * 86400000 }));
+    const byDay = {}; checks.forEach((c) => { byDay[c.day] = c; });
+    const week = []; for (let i = 6; i >= 0; i--) { const d = new Date(day + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() - i); const r = byDay[d.toISOString().slice(0, 10)]; week.push(!!(r && r.practised)); }
+    const best = plans.filter((p) => p.ends_at).sort((a, b) => Date.parse(b.ends_at) - Date.parse(a.ends_at))[0];
+    return {
+      access: 'member', today: day, name: (prof[0] && prof[0].title) || 'Welcome', note: (prof[0] && prof[0].welcome_message) || '',
+      daily: lines.length ? lines[Number(day.slice(8)) % lines.length].body : '',
+      sunday: nextS ? { next: nextS.session_date, link: nextS.join_link || '' } : null,
+      theme: t ? { month: month(ym), title: t.title || '', text: t.body || '', practices: String(t.practices || '').split('\n').filter(Boolean).map((l) => { const p = l.split('|'); return [p[0].trim(), (p[1] || 'leaf').trim()]; }), question: t.question || '' } : null,
+      nextTheme: n ? { month: month(nym), title: n.title || '', teaser: n.teaser || n.body || '', starts: '' } : null,
+      sessions: past,
+      materials: mats.filter((m) => m.month === ym).map((m) => ({ title: m.title || '', sub: String(m.kind || '').toLowerCase() + (m.note ? ' · ' + m.note : ''), icon: /audio/i.test(m.kind) ? 'head' : /video/i.test(m.kind) ? 'video' : 'doc', link: m.link || '' })),
+      guidance, newGuidance: guidance.filter((g) => g.fresh).length,
+      checkin: { done: checks.filter((c) => String(c.day).startsWith(ym) && c.practised).length, total: Number(day.slice(8)), week, today: !!byDay[day], answers: byDay[day] ? { practised: byDay[day].practised, sleep: byDay[day].sleep || '', digestion: byDay[day].digestion || '', feel: byDay[day].feel || 0, habit: typeof byDay[day].habit_done === 'boolean' ? byDay[day].habit_done : null, note: byDay[day].note || '' } : null },
+      points: 0, plan: best ? { name: best.plan_name || '', end: best.ends_at, renew: best.plan_id === YEAR ? '/yearly-membership' : '/join' } : null,
+      reportBought: plans.some((p) => REPORTS.includes(p.plan_id)), manualPending: false
+    };
+  }
+  async function load() {
+    try { send({ type: 'memberSpace', ...(await memberSpace()) }); send({ type: 'benefits', benefits: [] }); }
+    catch (e) { console.error(e); send({ type: 'memberSpace', visitor: true }); }
+  }
+  async function library() {
+    if (!(await store.hasAccess())) return { on: false };
+    const [books, ch, prog] = await Promise.all([store.rows('books'), store.rows('book_chapters'), store.rows('reading_progress')]);
+    const progress = {}; prog.forEach((p) => { progress[p.book_id] = { ch: p.ch, pos: p.pos, pct: p.pct, at: Date.parse(p.updated_at || 0) || 0 }; });
+    return { on: true, progress, books: books.sort((a, b) => a.sort_order - b.sort_order).map((b) => ({ id: b.book_id, title: b.title, subtitle: b.subtitle || '', author: b.author || '', description: b.description || '', cover: b.cover || '', buyLabel: b.buy_label || '', buyUrl: b.buy_url || '',
+      chapters: ch.filter((c) => c.book_id === b.book_id).sort((a, b) => a.idx - b.idx).map((c) => ({ k: c.kicker || '', t: c.title || '', p: c.part || '', len: c.len })) })) };
+  }
+  const handlers = {
+    ready: load,
+    login: () => { $('login').hidden = false; $('email').focus(); },
+    logout: async () => { await store.logout(); frame.src = 'app.html'; },
+    go: (m) => { const u = String(m.url || ''); if (u[0] === '/' || u.startsWith('https://www.staynatural.world')) { const a = $('open'); a.href = u[0] === '/' ? 'https://www.staynatural.world' + u : u; a.textContent = 'Open on staynatural.world'; a.hidden = false; setTimeout(() => { a.hidden = true; }, 8000); } },
+    checkin: async (m) => {
+      try { const feel = Number(m.feel); if (!(feel >= 1 && feel <= 5)) throw new Error('feel');
+        await store.save('check_ins', { day: today(), practised: !!m.practised, feel, sleep: String(m.sleep || '').slice(0, 12), digestion: String(m.digestion || '').slice(0, 12), habit_done: !!m.habit, note: String(m.note || '').replace(/[<>]/g, '').slice(0, 300) }, ['day']); await load();
+      } catch (e) { console.error(e); send({ type: 'checkinFailed' }); }
+    },
+    manual: (m) => store.rpc('request_manual_check', { answer: m.answer }),
+    bookReq: async () => send({ type: 'book', ...((await store.rpc('my_book_card')) || { show: false }) }),
+    claimBook: async () => send({ type: 'bookCode', ...((await store.rpc('claim_book_code')) || { ok: false }) }),
+    libReq: async () => send({ type: 'lib', ...(await library()) }),
+    libChapter: async (m) => { const c = (await store.rows('book_chapters')).find((c) => c.book_id === m.book && c.idx === Number(m.idx)); send({ type: 'libChapterData', book: m.book, idx: m.idx, ok: !!c, html: c ? c.html : '' }); },
+    libSave: (m) => store.save('reading_progress', { book_id: String(m.book), ch: Number(m.ch) || 0, pos: Math.min(1, Math.max(0, Number(m.pos) || 0)), pct: Math.min(100, Math.max(0, Number(m.pct) || 0)), updated_at: new Date().toISOString() }, ['book_id']),
+    mslibReq: async () => send({ type: 'mslib', items: (await store.rows('library_items')).sort((a, b) => a.section_order - b.section_order || a.sort_order - b.sort_order).map((i) => [i.section, i.title, i.two_lines, i.status, i.kind || 'none', i.content || {}]) })
+  };
+  addEventListener('message', (e) => {
+    const m = e.data; if (e.source !== frame.contentWindow || !m || !Object.hasOwn(handlers, m.type)) return;
+    Promise.resolve(handlers[m.type](m)).catch((err) => console.error(m.type, err));
+  });
+
+  const say = (s) => { $('msg').textContent = s; };
+  $('login').addEventListener('submit', async (ev) => {
+    ev.preventDefault(); say('');
+    const email = $('email').value.trim().toLowerCase();
+    try {
+      if ($('codeRow').hidden) {
+        const r = await store.requestCode(email); if (!r.ok) return say(r.message);
+        if (r.link) return say('Check your email and tap the sign-in link.');
+        $('codeRow').hidden = false; $('email').readOnly = true; $('code').focus(); $('go').textContent = 'Sign in';
+        say(store.demo ? 'Demo: the code is 123456.' : 'We have emailed you a 6-digit code.');
+      } else {
+        const r = await store.verify(email, $('code').value.trim()); if (!r.ok) return say(r.message);
+        closeLogin(); frame.src = 'app.html';
+      }
+    } catch (e) { console.error(e); say('Something went wrong. Please try again.'); }
+  });
+  function closeLogin() { $('login').hidden = true; $('login').reset(); $('codeRow').hidden = true; $('email').readOnly = false; $('go').textContent = 'Email me a code'; say(''); }
+  $('cancel').addEventListener('click', () => { closeLogin(); load(); });
+  if (store.demo) $('demo').hidden = false;
+  frame.src = 'app.html';
+})();
