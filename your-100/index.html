@@ -146,6 +146,10 @@ footer img{height:40px;display:block;margin:0 auto 10px}
       box.hidden = true; cards.hidden = false; title.textContent = "£100 off, for you"; sub.textContent = help;
     };
   }
+  if (Date.now() > Date.UTC(2026, 11, 31, 23, 59, 59)) {
+    document.querySelectorAll(".cards, .share, #how, #test, #nolink").forEach(function(e){ e.hidden = true; });
+    var h = document.getElementById("title"); h.textContent = "This offer has ended"; h.nextElementSibling.textContent = "It closed on 31 December 2026. Thank you for sharing Stay Natural.";
+  }
   addEventListener("hashchange", function(){ location.reload(); });
 })();
 </script>
