@@ -1,1 +1,274 @@
 /* Design changes go here. This file wins over every other style in the app. */
+
+/* Dot — 26 Dec 2026. Phone-first visual refinement only; no access or behaviour changes. */
+@media (max-width: 600px) {
+  :root {
+    --cream: #FAF6EE;
+    --card: #FFFDF8;
+    --line: #E1D7C5;
+    --olive: #2D3A24;
+    --moss: #556B3E;
+    /* Darker terracotta for readable white text on small controls. */
+    --rust: #A94B27;
+    --gold: #D99B26;
+    --ink: #2D3A24;
+    --mute: #61594B;
+    --lite: #FAF6EE;
+    --wash: #F2EAD9;
+    --phone-gutter: clamp(12px, 4vw, 18px);
+    --phone-bottom: max(12px, env(safe-area-inset-bottom, 0px));
+  }
+
+  /* Member Home and the existing five-tab navigation. */
+  body:has(#app) {
+    background-color: var(--cream);
+  }
+  #app .wrap {
+    max-width: 100%;
+    padding-bottom: calc(98px + var(--phone-bottom));
+  }
+  #app .side {
+    background: radial-gradient(ellipse at 100% 0%, #E9D9B855, transparent 62%);
+  }
+  #app .hero {
+    background: linear-gradient(160deg, #F2EAD9, #FAF6EE) !important;
+    padding: 18px var(--phone-gutter) 10px !important;
+  }
+  #app .hero .logo { height: 38px !important; opacity: 1; max-width: 100%; }
+  #app .hello {
+    padding: 7px var(--phone-gutter) 8px;
+    gap: 8px;
+  }
+  #app .gr {
+    font-size: 12px !important;
+    letter-spacing: .10em !important;
+    color: var(--moss) !important;
+  }
+  #app .hello h1 {
+    font-size: clamp(34px, 9.7vw, 44px);
+    line-height: 1.1;
+    overflow-wrap: anywhere;
+  }
+  #app .daily { font-size: 20px; line-height: 1.42; max-width: 100%; }
+  #app .sn-date {
+    color: var(--mute);
+    border-color: var(--line);
+    background: var(--card);
+    font-size: 14px;
+    padding: 6px 12px;
+    margin: 2px 0 0;
+  }
+  #app .main {
+    padding: 12px var(--phone-gutter) 0;
+    gap: 16px;
+  }
+  #app .main > * { min-width: 0; }
+  #app .card {
+    padding: clamp(14px, 4.4vw, 18px);
+    border-radius: 19px;
+    gap: 14px;
+    box-shadow: 0 7px 20px -13px rgba(45, 58, 36, .24);
+    overflow-wrap: anywhere;
+  }
+  #app .card:has(.date) {
+    background: linear-gradient(125deg, var(--card) 30%, #F2EAD9);
+    border-top: 2px solid var(--gold);
+  }
+  #app h2 { font-size: clamp(26px, 7.3vw, 30px); line-height: 1.15; }
+  #app .eb, #app .sec {
+    font-size: 12px;
+    line-height: 1.45;
+    letter-spacing: .10em;
+  }
+  #app .eb::before { width: 18px; flex: none; }
+  #app .m, #app details.how ol { font-size: 16px; line-height: 1.55; }
+  #app .t { font-size: 17px; line-height: 1.35; }
+  #app .tag { font-size: 11px; letter-spacing: .04em; line-height: 1.4; }
+  #app .btn, #app .btn.go {
+    min-height: 50px;
+    padding: 10px 16px;
+    font: 600 16px/1.3 Jost, system-ui, sans-serif;
+    letter-spacing: 0;
+    text-transform: none;
+    border-radius: 14px;
+    background: var(--olive);
+    color: var(--lite);
+    box-shadow: none;
+    text-align: center;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  #app .btn.go { background: var(--rust); color: #FFFDF8; }
+  #app .date { gap: 12px; align-items: center; }
+  #app .date > :not(.dt) { min-width: 0; }
+  #app .dt {
+    width: 70px;
+    padding: 12px 4px;
+    border: 1px solid #DDC89F;
+    border-radius: 14px;
+    background: var(--wash);
+    color: var(--olive);
+  }
+  #app .dt b { font-size: 36px; line-height: 1.05; }
+  #app .dt span { font-size: 11px; letter-spacing: .07em; }
+  #app .row { gap: 10px; padding-top: 12px; }
+  #app .ib, #app .ic, #app .go-i {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  #app .ib, #app .ic {
+    background: var(--wash);
+    border-color: var(--line);
+    border-radius: 14px;
+  }
+  #app .chip { min-height: 44px; font-size: 15px; padding: 7px 12px; }
+  #app .faces {
+    grid-template-columns: repeat(5, minmax(44px, 1fr));
+    gap: clamp(4px, 1.5vw, 8px);
+  }
+  #app .faces .face {
+    width: 100%; max-width: 60px; height: auto; min-width: 44px; min-height: 44px;
+    aspect-ratio: 1; padding: 0;
+  }
+  #app .face[aria-pressed=true], #app .pill[aria-pressed=true] {
+    background: var(--olive); border-color: var(--olive); color: var(--lite);
+  }
+  #app .face[aria-pressed=true] { transform: none; box-shadow: 0 0 0 2px var(--gold); }
+  #app .pill { min-height: 48px; font-size: 16px; }
+  #app .prog { gap: 12px; flex-wrap: wrap; }
+  #app .ring { width: 96px; height: 96px; }
+  #app .renew { flex-wrap: wrap; gap: 12px; }
+  #app .renew .btn { width: 100%; }
+  #app .tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  #app .tile { min-height: 108px; padding: 13px 5px; border-radius: 16px; font-size: 14px; line-height: 1.3; }
+  #app .grid2 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  #app .thumb { border-radius: 15px; }
+  #app .thumb span { font-size: 15px; }
+  #app .thumb small { font-size: 13px; }
+  #app .bk { gap: 12px; }
+  #app .bk img { width: clamp(72px, 23vw, 92px); height: auto; aspect-ratio: 92/147; }
+  #app .bk-s, #app .bk-link { font-size: 15px; line-height: 1.45; }
+  #app .bk-link { min-height: 44px; display: flex; justify-content: center; align-items: center; }
+  #app .tease { background: linear-gradient(120deg, var(--olive), #465738); color: var(--lite); }
+  #app details.how summary { min-height: 44px; font-size: 16px; }
+  #app .center { padding: 22px var(--phone-gutter); min-height: 70vh; }
+  #app .center p { line-height: 1.55; }
+  #app .pvx { width: 44px; height: 44px; }
+  #app .nav {
+    left: max(10px, env(safe-area-inset-left, 0px));
+    right: max(10px, env(safe-area-inset-right, 0px));
+    bottom: var(--phone-bottom);
+    height: 72px;
+    max-width: 480px;
+    padding: 6px;
+    gap: 2px;
+    border-radius: 22px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    box-shadow: 0 8px 25px rgba(45, 58, 36, .16);
+  }
+  #app .nv {
+    min-width: 44px;
+    min-height: 44px;
+    border-radius: 16px;
+    color: var(--olive);
+    font: 600 clamp(11px, 3.15vw, 12px)/1.2 Jost, system-ui, sans-serif;
+    letter-spacing: 0 !important;
+    text-transform: none;
+    gap: 4px;
+    padding: 3px 2px;
+  }
+  #app .nv.on { background: var(--olive); color: var(--lite); }
+  #app .nv.lib:not(.on) { color: var(--rust) !important; }
+  #app .nv.lib.on { color: var(--lite) !important; }
+
+  /* The existing coming-up carousel retains its artwork and swipe behaviour. */
+  #app .hl-b { padding: 14px 16px 16px; gap: 6px; }
+  #app .hl-l { font-size: 12px; letter-spacing: .08em; }
+  #app .hl-b b { font-size: 26px; line-height: 1.16; }
+  #app .hl-x, #app .hl-go { font-size: 15px; line-height: 1.45; }
+  #app .hl-d { flex-wrap: wrap; gap: 0; margin-top: 2px; }
+  #app .hl-d button {
+    width: 44px; height: 44px; min-width: 44px; min-height: 44px;
+  }
+  #mslib button, #lbr button { min-height: 44px; min-width: 44px; }
+  #mslib button:focus-visible, #lbr button:focus-visible {
+    outline: 3px solid var(--rust); outline-offset: 3px;
+  }
+
+  /* Library: retain horizontal shelves; make titles and reader controls easier to use. */
+  body:has(#lib) { background: var(--cream); color: var(--ink); }
+  body:has(#lib) header { padding: 25px var(--phone-gutter) 16px; border-bottom: 1px solid var(--line); }
+  body:has(#lib) header h1 { font-size: 36px; line-height: 1.12; }
+  body:has(#lib) header p { font-size: 16px; line-height: 1.5; color: var(--mute); }
+  #lib section { padding-top: 22px; }
+  #lib h2 { margin-inline: var(--phone-gutter); font-size: 26px; line-height: 1.18; }
+  #lib .row { padding: 2px var(--phone-gutter) 16px; gap: 12px; scroll-padding-inline: var(--phone-gutter); }
+  #lib .card {
+    flex-basis: clamp(146px, 43vw, 184px);
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    box-shadow: 0 5px 16px rgba(45, 58, 36, .08);
+  }
+  #lib .card b { padding: 12px 12px 4px; font-size: 16px; line-height: 1.38; color: var(--olive); }
+  #lib .card span { padding: 0 12px 8px; font-size: 14px; line-height: 1.45; color: var(--mute); }
+  #lib .st { font-size: 12px; line-height: 1.4; color: var(--rust); padding: 0 12px 12px; }
+  #lib .play { width: 44px; height: 44px; }
+  #reader { background: var(--cream); }
+  #reader .rhead { gap: 8px; padding-inline: 12px; }
+  #reader .rhead button, #reels .bar button { min-height: 44px; min-width: 44px; font-size: 14px; padding: 6px 12px; }
+  #reels .bar { gap: 6px; flex-wrap: wrap; padding-top: max(12px, env(safe-area-inset-top, 0px)); }
+  #reels .cap { padding-bottom: calc(26px + env(safe-area-inset-bottom, 0px)); }
+  #reader #rbody { padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px)); }
+  #reader .txt { padding: 16px; font-size: 16px; line-height: 1.65; overflow-wrap: anywhere; }
+  #reader .pj .in { padding: 16px var(--phone-gutter) 26px; }
+  #reader .pj .hero { height: clamp(150px, 48vw, 220px); }
+  #reader .pj .wk { padding: 14px; }
+  #reader .pj .wk .h { flex-wrap: wrap; }
+  #reader .pj .wk .pr, #reader .pj textarea, #reader .day textarea { font-size: 16px; line-height: 1.5; }
+  #reader .pj .dots { gap: 8px; }
+  #reader .pj .dots button { width: 44px; height: 44px; }
+  #reader .pj table.sc input { min-height: 44px; font-size: 16px; max-width: 100%; }
+
+  /* Outer sign-in shell: keep controls visible in short phone viewports. */
+  body:has(#login) {
+    background: var(--cream);
+    color: var(--olive);
+    height: 100vh;
+    height: 100dvh;
+  }
+  #login {
+    width: min(360px, calc(100% - 2 * var(--phone-gutter)));
+    max-height: calc(100vh - 32px);
+    max-height: calc(100dvh - 32px);
+    overflow-y: auto;
+    padding: 20px;
+    border-radius: 20px;
+    background: var(--card);
+    border: 1px solid var(--line);
+  }
+  #login input, #login button { min-height: 48px; font-size: 16px; }
+  #login input { background: var(--cream); border-color: var(--line); }
+  #login button { background: var(--olive); color: var(--lite); }
+  #login #cancel { background: transparent; color: var(--olive); }
+  #open { min-height: 44px; bottom: var(--phone-bottom); background: var(--olive); }
+  #app button:focus-visible, #app a:focus-visible, #app summary:focus-visible,
+  #lib button:focus-visible, #reader button:focus-visible, #reader textarea:focus-visible,
+  #reels button:focus-visible, #login :is(input, button):focus-visible {
+    outline: 3px solid var(--rust);
+    outline-offset: 3px;
+  }
+}
+@media (max-width: 350px) {
+  #app .main { gap: 14px; }
+  #app .card { gap: 12px; }
+  #app .nav { padding: 5px; }
+  #app .nv { font-size: 11px; }
+  #app .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #app .thumb { padding: 9px; }
+  #reader .rhead button, #reels .bar button { padding-inline: 10px; font-size: 13px; }
+}
+@media (max-width: 600px) and (prefers-reduced-motion: reduce) {
+  #app .face, #app .pill, #app .nv, #lib .card { transition: none; }
+}
