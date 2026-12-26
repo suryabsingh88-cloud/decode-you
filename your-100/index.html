@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Your £100 | Stay Natural</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="../gift/img/logo.png">
+<style>
+@font-face{font-family:Fraunces;font-weight:600;font-display:swap;src:url(../gift/fonts/fraunces-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"DM Sans";font-weight:400;font-display:swap;src:url(../gift/fonts/dm-sans-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"DM Sans";font-weight:600;font-display:swap;src:url(../gift/fonts/dm-sans-latin-600-normal.woff2) format("woff2")}
+*{box-sizing:border-box}
+body{margin:0;font-family:"DM Sans",system-ui,sans-serif;background:#FAF6EE;color:#34402B;font-size:17px;line-height:1.55}
+main{max-width:640px;margin:0 auto;padding:28px 18px 56px}
+h1,h2{font-family:Fraunces,Georgia,serif;font-weight:600;color:#2D3A24;line-height:1.2;margin:0 0 8px}
+h1{font-size:34px}h2{font-size:23px}
+section{background:#fff;border:1px solid #E2D6BC;border-radius:16px;padding:22px;margin-top:18px}
+ul{padding-left:20px;margin:12px 0}
+.price s{color:#4F5645}.price b{font-size:28px;color:#9A400B;margin-left:8px}
+a.btn{display:block;text-align:center;background:#B84E0F;color:#fff;text-decoration:none;font-weight:600;border-radius:999px;padding:14px;margin-top:14px}
+.note{background:#F2EAD9;border-radius:12px;padding:12px 14px;margin-top:14px;font-size:15px}
+a{color:#9A400B}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<h1>£100 off, for you</h1>
+<p>Choose one of these three. The £100 is taken off at checkout, works once, and ends on 31 December 2026.</p>
+<div class="note" id="test" hidden><b>This is a test.</b> Checkout will show £0, so nothing is paid.</div>
+<div class="note" id="nolink" hidden>Please open this page from the personal link you were sent. Need it again? <a href="https://wa.me/447748424018">WhatsApp Surya</a>.</div>
+
+<section>
+<h2>Decode You journey</h2>
+<p>A deeper understanding of your life journey, current direction and wellbeing, through Vedic Astrology and personalised wellness guidance. Three sessions over two months.</p>
+<ul><li>In-depth personal life analysis</li><li>Comprehensive written report</li><li>Personalised Ayurvedic diet and wellness protocol</li><li>Tailored remedies and action plan</li><li>Continued guidance across three sessions</li></ul>
+<div class="price"><s>£180</s><b>£80</b></div>
+<a class="btn" data-k="j">Book the journey</a>
+</section>
+
+<section>
+<h2>Yearly membership</h2>
+<p>A full year of Sunday Reset. One payment, no automatic renewal.</p>
+<ul><li>3 Life Counselling sessions</li><li>5 Personal Wellness Sessions</li><li>1 Decode You workshop</li></ul>
+<div class="price"><s>£228</s><b>£128</b></div>
+<a class="btn" data-k="y">Join for the year</a>
+</section>
+
+<section>
+<h2>Transform Together, for couples</h2>
+<p>For two people, over twelve months.</p>
+<ul><li>6 Life Counselling sessions (two Decode You journeys)</li><li>5 joint Personal Wellness Sessions</li><li>12 months of My Space</li></ul>
+<div class="price"><s>£408</s><b>£308</b></div>
+<a class="btn" data-k="c">Book for two</a>
+</section>
+
+<p>You will be asked to sign in or create an account before you finish. Questions? <a href="https://wa.me/447748424018">WhatsApp Surya</a>.</p>
+</main>
+<script>
+(function(){
+  var q = new URLSearchParams(location.hash.slice(1)), missing = false;
+  document.querySelectorAll("a[data-k]").forEach(function(a){
+    var id = q.get(a.dataset.k) || "";
+    if (/^[0-9a-f-]{36}$/.test(id)) a.href = "https://www.wixapis.com/ecom/v1/checkout-templates/" + id + "/create-and-redirect-to-checkout?siteId=b034fdd2-8e4a-4db5-92b7-e796ed63f1a5";
+    else { a.hidden = true; missing = true; }
+  });
+  document.getElementById("nolink").hidden = !missing;
+  document.getElementById("test").hidden = q.get("test") !== "1";
+  addEventListener("hashchange", function(){ location.reload(); });
+})();
+</script>
+</body>
+</html>
