@@ -5,71 +5,107 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Your £100 | Stay Natural</title>
 <meta name="robots" content="noindex,nofollow">
-<link rel="icon" href="../gift/img/logo.png">
+<link rel="icon" href="/new/img/logo.png">
 <style>
-@font-face{font-family:Fraunces;font-weight:600;font-display:swap;src:url(../gift/fonts/fraunces-latin-600-normal.woff2) format("woff2")}
-@font-face{font-family:"DM Sans";font-weight:400;font-display:swap;src:url(../gift/fonts/dm-sans-latin-400-normal.woff2) format("woff2")}
-@font-face{font-family:"DM Sans";font-weight:600;font-display:swap;src:url(../gift/fonts/dm-sans-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:Fraunces;font-weight:600;font-display:swap;src:url(/fonts/fraunces-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:Fraunces;font-weight:700;font-display:swap;src:url(/fonts/fraunces-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"DM Sans";font-weight:400;font-display:swap;src:url(/fonts/dm-sans-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"DM Sans";font-weight:500;font-display:swap;src:url(/fonts/dm-sans-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"DM Sans";font-weight:600;font-display:swap;src:url(/fonts/dm-sans-latin-600-normal.woff2) format("woff2")}
+:root{--cream:#F7F3EA;--paper:#FCFBF7;--olive:#596447;--deep:#3F4A35;--ink:#3B4130;--gold:#D7A943;--amber:#F3C86A;--ember:#B85F3B;--line:#E4DCC6;--mute:#4A4E3F;--tint:#F3E8C8}
 *{box-sizing:border-box}
-body{margin:0;font-family:"DM Sans",system-ui,sans-serif;background:#FAF6EE;color:#34402B;font-size:17px;line-height:1.55}
-main{max-width:640px;margin:0 auto;padding:28px 18px 56px}
-h1,h2{font-family:Fraunces,Georgia,serif;font-weight:600;color:#2D3A24;line-height:1.2;margin:0 0 8px}
-h1{font-size:34px}h2{font-size:23px}
-section{background:#fff;border:1px solid #E2D6BC;border-radius:16px;padding:22px;margin-top:18px}
-ul{padding-left:20px;margin:12px 0}
-.price s{color:#4F5645}.price b{font-size:28px;color:#9A400B;margin-left:8px}
-a.btn{display:block;text-align:center;background:#B84E0F;color:#fff;text-decoration:none;font-weight:600;border-radius:999px;padding:14px;margin-top:14px}
-.note{background:#F2EAD9;border-radius:12px;padding:12px 14px;margin-top:14px;font-size:15px}
-a{color:#9A400B}
-.top{background:#2D3A24;padding:16px 24px;display:flex;justify-content:space-between;align-items:center;gap:16px}
-.top img{height:44px;width:auto;display:block}
-.top a.site{color:#FAF6EE;font-size:15px;font-weight:600;text-decoration:none}
-@media (max-width:600px){.top{padding:12px 16px}.top img{height:38px}.top a.site{font-size:14px}}
+body{margin:0;font-family:"DM Sans",system-ui,sans-serif;background:var(--cream);color:var(--ink);font-size:17px;line-height:1.55;-webkit-text-size-adjust:100%}
+a{color:inherit;text-decoration:none}
+h1,h2{font-family:Fraunces,Georgia,serif;font-weight:700;margin:0;text-wrap:balance}
 [hidden]{display:none!important}
+.top{background:var(--deep);padding:16px 24px;display:flex;justify-content:space-between;align-items:center;gap:16px}
+.top img{height:44px;width:auto;display:block}
+.top a.site{color:var(--cream);font-size:15px;font-weight:500}
+.hero{background:radial-gradient(70% 120% at 50% 0%,#6B7757 0%,#4D5840 52%,var(--deep) 100%);padding:52px 22px 128px;text-align:center}
+.eyebrow{color:var(--amber);font-size:13px;font-weight:600;letter-spacing:.2em;text-transform:uppercase}
+.hero h1{font-size:clamp(40px,7vw,68px);line-height:1.08;color:#FFF9EC;margin-top:14px}
+.hero p{color:#EADFC0;max-width:520px;margin:16px auto 0;font-size:18px}
+.end{display:inline-block;margin-top:22px;background:var(--gold);color:#292B26;font-weight:600;border-radius:999px;padding:9px 20px;font-size:15px}
+.wrap{max-width:980px;margin:-92px auto 0;padding:0 18px}
+.note{background:var(--tint);border:1px solid var(--gold);border-radius:16px;padding:13px 18px;margin-bottom:18px;text-align:center;font-size:15px}
+.note a{text-decoration:underline}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:22px}
+.card{display:flex;flex-direction:column;border-radius:26px;padding:32px 28px 28px;box-shadow:0 18px 40px rgba(47,56,39,.13)}
+.light{background:var(--paper);border:1px solid var(--line)}
+.dark{background:linear-gradient(165deg,#56624A 0%,#4A5540 45%,var(--deep) 100%);border:2px solid var(--gold);color:var(--cream)}
+.tag{font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--ember)}
+.dark .tag{color:var(--amber)}
+.card h2{font-size:29px;line-height:1.18;color:var(--olive);margin-top:8px}
+.dark h2{color:#FFF9EC}
+.desc{margin:10px 0 0;color:var(--mute)}.dark .desc{color:#EADFC0}
+.price{display:flex;align-items:baseline;flex-wrap:wrap;gap:12px;margin-top:18px;padding-bottom:18px;border-bottom:1px solid var(--line)}
+.price b{font-family:Fraunces,Georgia,serif;font-size:58px;line-height:1}
+.price s{font-size:20px;opacity:.7}
+.price em{font-style:normal;font-size:13px;font-weight:600;background:var(--gold);color:#292B26;border-radius:999px;padding:4px 12px}
+.dark .price{border-color:rgba(215,169,67,.5)}.dark .price b{color:#FFF9EC}
+ul{list-style:none;padding:0;margin:20px 0 0;display:flex;flex-direction:column;gap:11px}
+li{position:relative;padding-left:30px;line-height:1.4}
+li::before{content:"";position:absolute;left:5px;top:3px;width:7px;height:13px;border:solid var(--olive);border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}
+.dark li::before{border-color:var(--amber)}
+.cta{margin-top:auto;padding-top:26px}
+.btn{display:flex;align-items:center;justify-content:center;min-height:56px;border-radius:999px;font-size:18px;font-weight:600;background:var(--deep);color:var(--amber)}
+.btn:hover{background:#2F3827}
+.dark .btn{background:var(--gold);color:#292B26}
+.btn:focus-visible{outline:3px solid var(--ember);outline-offset:3px}
+.help{display:flex;gap:18px;align-items:center;max-width:620px;margin:56px auto 0;background:var(--paper);border:1px solid var(--line);border-radius:22px;padding:22px}
+.help img{width:84px;height:84px;border-radius:50%;object-fit:cover;flex:none}
+.help p{margin:0}.help b{font-family:Fraunces,Georgia,serif;font-size:21px;color:var(--olive);display:block}
+.help a{color:var(--ember);font-weight:600}
+footer{margin-top:56px;background:var(--deep);padding:30px 24px;text-align:center;color:#E3D3A8;font-size:14px}
+footer img{height:40px;display:block;margin:0 auto 10px}
+@media(max-width:600px){.top{padding:12px 16px}.top img{height:38px}.top a.site{font-size:14px}.card{padding:28px 22px 22px}.price b{font-size:52px}}
 </style>
 </head>
 <body>
 <header class="top"><a href="https://www.staynatural.world/" aria-label="Stay Natural home"><img src="/new/img/logo-light.png" alt="Stay Natural" width="88" height="46"></a><a class="site" href="https://www.staynatural.world/">staynatural.world</a></header>
-<main>
+<section class="hero">
+<div class="eyebrow">A thank you from Surya</div>
 <h1>£100 off, for you</h1>
-<p>Choose one of these four. The £100 is taken off at checkout, works once, and ends on 31 December 2026.</p>
+<p>Choose the one that fits you. The £100 comes off at checkout and works once.</p>
+<span class="end">Ends 31 December 2026</span>
+</section>
+<main class="wrap">
 <div class="note" id="test" hidden><b>This is a test.</b> Checkout will show £0, so nothing is paid.</div>
 <div class="note" id="nolink" hidden>Please open this page from the personal link you were sent. Need it again? <a href="https://wa.me/447748424018">WhatsApp Surya</a>.</div>
-
-<section>
+<div class="cards">
+<article class="card light">
+<span class="tag">3 sessions · 2 months</span>
 <h2>Decode You journey</h2>
-<p>A deeper understanding of your life journey, current direction and wellbeing, through Vedic Astrology and personalised wellness guidance. Three sessions over two months.</p>
+<p class="desc">A deeper understanding of your life journey, current direction and wellbeing, through Vedic Astrology and personalised wellness guidance.</p>
+<div class="price"><b>£80</b><s>£180</s><em>£100 off</em></div>
 <ul><li>In-depth personal life analysis</li><li>Comprehensive written report</li><li>Personalised Ayurvedic diet and wellness protocol</li><li>Tailored remedies and action plan</li><li>Continued guidance across three sessions</li></ul>
-<div class="price"><s>£180</s><b>£80</b></div>
-<a class="btn" data-k="j">Book the journey</a>
-</section>
-
-<section>
+<div class="cta"><a class="btn" data-k="j">Book the journey</a></div>
+</article><article class="card dark">
+<span class="tag">12 months · one payment</span>
 <h2>Yearly membership</h2>
-<p>A full year of Sunday Reset. One payment, no automatic renewal.</p>
-<ul><li>3 Life Counselling sessions</li><li>5 Personal Wellness Sessions</li><li>1 Decode You workshop</li></ul>
-<div class="price"><s>£228</s><b>£128</b></div>
-<a class="btn" data-k="y">Join for the year</a>
-</section>
-
-<section>
-<h2>Transform Together, for couples</h2>
-<p>For two people, over twelve months.</p>
+<p class="desc">A full year of Sunday Reset, with no automatic renewal.</p>
+<div class="price"><b>£128</b><s>£228</s><em>£100 off</em></div>
+<ul><li>A year of Sunday Reset</li><li>3 Life Counselling sessions</li><li>5 Personal Wellness Sessions</li><li>1 Decode You workshop</li></ul>
+<div class="cta"><a class="btn" data-k="y">Join for the year</a></div>
+</article><article class="card light">
+<span class="tag">For two · 12 months</span>
+<h2>Transform Together</h2>
+<p class="desc">A year of personal guidance that two people share.</p>
+<div class="price"><b>£308</b><s>£408</s><em>£100 off</em></div>
 <ul><li>6 Life Counselling sessions (two Decode You journeys)</li><li>5 joint Personal Wellness Sessions</li><li>12 months of My Space</li></ul>
-<div class="price"><s>£408</s><b>£308</b></div>
-<a class="btn" data-k="c">Book for two</a>
-</section>
-
-<section>
+<div class="cta"><a class="btn" data-k="c">Book for two</a></div>
+</article><article class="card light">
+<span class="tag">6 months · starts in January</span>
 <h2>300-Hour Yoga Instructor Course</h2>
-<p>Six months online, starting in January, with two live classes a week with Surya.</p>
+<p class="desc">Six months online, with two live classes a week with Surya.</p>
+<div class="price"><b>£399</b><s>£499</s><em>£100 off</em></div>
 <ul><li>All six modules, recorded lessons and audio guides</li><li>One practical week (travel and stay are separate)</li><li>VYASA-affiliated certificate from Stay Natural Yoga Centre, after assessment</li></ul>
-<div class="price"><s>£499</s><b>£399</b></div>
-<a class="btn" data-k="g">Join the course</a>
-</section>
-
-<p>You will be asked to sign in or create an account before you finish. Questions? <a href="https://wa.me/447748424018">WhatsApp Surya</a>.</p>
+<div class="cta"><a class="btn" data-k="g">Join the course</a></div>
+</article>
+</div>
+<div class="help"><img src="/gift/img/surya-square.jpg" alt="Surya Singh"><p><b>Not sure which one?</b>You will sign in or create an account before you finish. <a href="https://wa.me/447748424018">WhatsApp Surya</a> and ask.</p></div>
 </main>
+<footer><img src="/new/img/logo-light.png" alt="Stay Natural">staynatural.world</footer>
 <script>
 (function(){
   var q = new URLSearchParams(location.hash.slice(1)), missing = false;
