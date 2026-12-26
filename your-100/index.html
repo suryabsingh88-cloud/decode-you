@@ -65,13 +65,14 @@ footer img{height:40px;display:block;margin:0 auto 10px}
 <header class="top"><a href="https://www.staynatural.world/" aria-label="Stay Natural home"><img src="/new/img/logo-light.png" alt="Stay Natural" width="88" height="46"></a><a class="site" href="https://www.staynatural.world/">staynatural.world</a></header>
 <section class="hero">
 <div class="eyebrow">A thank you from Surya</div>
-<h1>£100 off, for you</h1>
+<h1 id="title">£100 off, for you</h1>
 <p>Choose the one that fits you. The £100 comes off at checkout and works once.</p>
 <span class="end">Ends 31 December 2026</span>
 </section>
 <main class="wrap">
 <div class="note" id="test" hidden><b>This is a test.</b> Checkout will show £0, so nothing is paid.</div>
 <div class="note" id="nolink" hidden>Please open this page from the personal link you were sent. Need it again? <a href="https://wa.me/447748424018">WhatsApp Surya</a>.</div>
+<div class="note" id="how" hidden><b>Your £100 is ready. How it works:</b><br>It is not money in an account, so you will not see a balance anywhere. It is built into the buttons on this page. Press one, sign in, and £100 comes off at checkout.<br>It works once, on one of these four, until 31 December 2026. It cannot be exchanged for cash. Please keep this link to yourself.</div>
 <div class="cards">
 <article class="card light">
 <span class="tag">3 sessions · 2 months</span>
@@ -116,6 +117,10 @@ footer img{height:40px;display:block;margin:0 auto 10px}
   });
   document.getElementById("nolink").hidden = !missing;
   document.getElementById("test").hidden = q.get("test") !== "1";
+  if (q.get("reward") === "1") {
+    document.getElementById("how").hidden = false;
+    document.getElementById("title").textContent = "Your £100 is ready";
+  }
   addEventListener("hashchange", function(){ location.reload(); });
 })();
 </script>
