@@ -14,7 +14,7 @@ window.demoStore = function () {
     monthly_themes: [{ month: ym, title: 'Sample theme: steady warmth', body: 'Two short lines that say what this month is about.', practices: 'Warm water|leaf\nSlow breathing|breath', question: 'What helped you today?' }],
     practice_materials: [{ month: ym, title: 'Sample practice sheet', kind: 'PDF', link: 'https://example.invalid/sheet', note: '2 pages' }],
     daily_lines: [{ body: 'A sample line for your day.', when_of_day: 'any' }],
-    client_guidance: [], client_profile: [], check_ins: [], reading_progress: [], access_requests: [],
+    client_guidance: [], client_profile: [], check_ins: [], usage_log: [], reading_progress: [], access_requests: [],
     books: [{ book_id: 'winter-fire', title: 'The Winter Fire (sample)', subtitle: 'Sample text only', author: 'Surya B Singh', sort_order: 1, cover: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='400'%3E%3Crect width='100%25' height='100%25' fill='%235a3a22'/%3E%3Ctext x='50%25' y='50%25' fill='%23f6f1e7' font-size='30' text-anchor='middle'%3EWinter Fire%3C/text%3E%3C/svg%3E" }],
     book_chapters: ['Before you begin', 'The first fire', 'Warm mornings'].map((n, i) => ({ book_id: 'winter-fire', idx: i, kicker: i ? 'Chapter ' + i : '', title: n, part: false, len: 1100, html: lorem })),
     library_items: [
