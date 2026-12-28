@@ -10,7 +10,11 @@
 
   async function memberSpace() {
     if (!(await store.email())) return { visitor: true };
-    if (!(await store.hasAccess())) return { access: 'none' };
+    // A member who has just renewed is still "lapsed" here until Wix is asked again.
+    if (!(await store.hasAccess())) {
+      if (store.refresh) await store.refresh();
+      if (!(await store.hasAccess())) return { access: 'none' };
+    }
     const day = today(), ym = day.slice(0, 7), now = Date.now();
     const nd = new Date(ym + '-01T12:00:00Z'); nd.setUTCMonth(nd.getUTCMonth() + 1); const nym = nd.toISOString().slice(0, 7);
     const [sessions, themes, mats, lines, guid, prof, checks, plans] = await Promise.all(['sunday_sessions', 'monthly_themes', 'practice_materials', 'daily_lines', 'client_guidance', 'client_profile', 'check_ins']
