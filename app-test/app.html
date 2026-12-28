@@ -534,6 +534,22 @@ o.querySelectorAll('details').forEach(function(x){if(open[x.getAttribute('data-k
 if(old)old.remove();document.body.appendChild(o);o.scrollTop=top;}
 })();
 /* ===== end usage log ===== */
+/* Free-membership days left (gift and offer members only). */
+var FR=null,FRG=false;
+addEventListener('message',function(e){var d=e.data;if(!d||typeof d!=='object')return;
+if(d.type==='memberSpace'&&!d.visitor&&d.access!=='none')post({type:'freeReq'});
+if(d.type==='free'){FR=d.end||null;FRG=!!d.gift;if(READY)render();}});
+function frDays(){if(!FR)return null;var e=new Date(FR),t=new Date();if(isNaN(e)||e<t)return null;return Math.round((Date.UTC(e.getUTCFullYear(),e.getUTCMonth(),e.getUTCDate())-Date.UTC(t.getUTCFullYear(),t.getUTCMonth(),t.getUTCDate()))/864e5);}
+function frBar(){var n=frDays();if(n===null||!S||S.visitor||S.access==='none')return null;
+if(!document.getElementById('fr-css')){var s=document.createElement('style');s.id='fr-css';
+s.textContent='.fr{display:flex;align-items:center;justify-content:space-between;column-gap:6px;padding:2px 4px 2px 12px;border:1px solid var(--line);border-radius:16px;background:var(--wash);font-size:13px;line-height:1.3;color:var(--mute)}.fr button{min-height:44px;padding:0 6px;flex:none;white-space:nowrap;letter-spacing:0;margin-left:auto;font:600 11px Montserrat,sans-serif;color:var(--olive);text-decoration:underline;text-underline-offset:3px}.fr.soon{border:2px solid var(--rust);background:var(--card);color:var(--ink);font-weight:600}.fr.soon button{min-height:40px;margin:4px 0 4px auto;padding:0 12px;border-radius:999px;background:var(--rust);color:#fff;text-decoration:none}.fr a.fr-a{flex:none;white-space:nowrap;display:flex;align-items:center;min-height:40px;margin-left:auto;padding:0 14px;border-radius:999px;background:var(--rust);color:#fff;font:600 11px Montserrat,sans-serif}';
+document.head.appendChild(s);}
+if(FRG&&Date.now()<Date.parse('2027-01-01T00:00:00Z'))return el('div',{cls:'fr soon'},[el('span',{},[el('span',{style:'display:block',text:'Your Christmas gift: a free month'}),el('span',{style:'display:block;font-weight:400;font-size:12px',text:'Claim by 31 December'})]),el('a',{cls:'fr-a',href:'https://decode.staynatural.world/gift/',target:'_blank',rel:'noopener',text:'Claim gift'})]);
+var t=n<=0?'Free membership ends today':n===1?'Free membership ends tomorrow':'Free membership: '+n+' days left';
+return el('div',{cls:'fr'+(n<=7?' soon':'')},[el('span',{text:t}),el('button',{onclick:function(){go('/join');}},['Join membership'])]);}
+/* The bar replaces the older "membership ends" card lower down. */
+var frPlan=planCard;planCard=function(){return frDays()===null?frPlan():null;};
+var frHome=homeView;homeView=function(){var a=frHome().filter(Boolean);var b=frBar();if(b)a.unshift(b);return a;};
 render();post({type:'ready'});
 })();
 </script></body></html>

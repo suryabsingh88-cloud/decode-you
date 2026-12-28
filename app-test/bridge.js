@@ -106,6 +106,13 @@
       }) });
     },
     mrReq: async () => { if (await member()) send({ type: 'mr', state: 'asToday' }); }, // live Morning Reset is switched off
+    // Days left of a free month (gift plan only; a paid plan means no line).
+    freeReq: async () => {
+      if (!(await member())) return;
+      const plans = await store.rpc('my_plans'), gift = 'a31437f3-488f-4e09-b88b-b7fcd36e2e5f';
+      const ends = plans.every((p) => p.plan_id === gift) ? plans.map((p) => Date.parse(p.ends_at)).filter(Boolean) : [];
+      send({ type: 'free', end: ends.length ? new Date(Math.max(...ends)).toISOString() : null, gift: false });
+    },
     offerReq: async () => { if (await member()) send({ type: 'offers', items: offers(await store.rows('referral_offers')) }); },
     usage: async (m) => {
       const v = m.visit; if (!v || !v.sid || !(await member())) return;
