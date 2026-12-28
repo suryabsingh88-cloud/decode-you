@@ -55,7 +55,7 @@
     { label: 'Starts in January', title: '6-Month 300-Hour Yoga Course', text: 'Six months, 300 hours.', image: img('309149_7418e958f1e4435bb9853f77b401c791~mv2.jpg'), link: 'https://decode.staynatural.world/300-hour-yoga/' },
     { label: 'Starts in March', title: '7-Month Vedic and Medical Astrology Course', text: 'Payment plan available.', image: img('309149_dd7f8e254a4c4b10bcfead903978ac2a~mv2.jpg'), link: '' }
   ];
-  // Programme tiles. Joining and day count live in Wix, so they show as unknown here.
+  // Programme tiles. The check-plan function copies joining and progress from Wix.
   const PROGRAMMES = [
     { key: 'fire', title: 'Winter Fire', url: '/challenge-page/30-day-winter-fire-challenge', opens: '' },
     { key: 'ageing', title: 'Ageing in Reverse', url: '/challenge-page/30-day-ageing-in-reverse-challenge', opens: '2026-12-31T09:00:00Z' }
@@ -75,7 +75,17 @@
   async function member() { return !!(await store.email()) && (await store.hasAccess()); }
   const handlers = {
     hlReq: async () => { if (await member()) send({ type: 'hl', items: SLIDES.filter((s) => !s.until || Date.parse(s.until) > Date.now()) }); },
-    progReq: async () => { if (await member()) send({ type: 'progs', items: PROGRAMMES.map((p) => ({ key: p.key, title: p.title, url: p.url, open: !p.opens || Date.now() >= Date.parse(p.opens), joined: false, included: false, day: 0, done: 0, finished: false, unknown: true })) }); },
+    progReq: async () => {
+      if (!(await member())) return;
+      if (store.refresh) await store.refresh();
+      const rows = await store.rows('programme_progress');
+      const today = Date.parse(new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/London' }).format(new Date()));
+      send({ type: 'progs', items: PROGRAMMES.map((p) => {
+        const r = rows.find((x) => x.key === p.key), open = !p.opens || Date.now() >= Date.parse(p.opens), joined = !!(open && r && r.joined);
+        return { key: p.key, title: p.title, url: p.url, open, joined, included: !!(r && r.included), done: (r && r.done) || 0, finished: !!(r && r.finished),
+          day: joined ? Math.min(30, Math.max(1, Math.round((today - Date.parse(r.start_day)) / 86400000) + 1)) : 0, unknown: open && !r };
+      }) });
+    },
     mrReq: async () => { if (await member()) send({ type: 'mr', state: 'asToday' }); }, // live Morning Reset is switched off
     offerReq: async () => { if (await member()) send({ type: 'offers', items: offers(await store.rows('referral_offers')) }); },
     usage: async (m) => {
@@ -91,7 +101,7 @@
     },
     ready: load,
     login: () => { $('login').hidden = false; $('email').focus(); },
-    logout: async () => { await store.logout(); frame.src = 'app.html'; },
+    logout: async () => { await store.logout(); frame.src = 'app.html'; dispatchEvent(new Event('myspace-auth')); },
     go: (m) => { const u = String(m.url || ''); if (u[0] === '/' || u.startsWith('https://www.staynatural.world')) { const a = $('open'); a.href = u[0] === '/' ? 'https://www.staynatural.world' + u : u; a.textContent = 'Open on staynatural.world'; a.hidden = false; setTimeout(() => { a.hidden = true; }, 8000); } },
     checkin: async (m) => {
       try { const feel = Number(m.feel); if (!(feel >= 1 && feel <= 5)) throw new Error('feel');
@@ -123,7 +133,7 @@
         say(store.demo ? 'Demo: the code is 123456.' : 'We have emailed you a code. Type it here.');
       } else {
         const r = await store.verify(email, $('code').value.trim()); if (!r.ok) return say(r.message);
-        closeLogin(); frame.src = 'app.html';
+        closeLogin(); frame.src = 'app.html'; dispatchEvent(new Event('myspace-auth'));
       }
     } catch (e) { console.error(e); say('Something went wrong. Please try again.'); }
   });
