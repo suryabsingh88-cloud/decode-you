@@ -95,7 +95,7 @@
         const r = await store.requestCode(email); if (!r.ok) return say(r.message);
         if (r.link) return say('Check your email and tap the sign-in link.');
         $('codeRow').hidden = false; $('email').readOnly = true; $('code').focus(); $('go').textContent = 'Sign in';
-        say(store.demo ? 'Demo: the code is 123456.' : 'We have emailed you a 6-digit code.');
+        say(store.demo ? 'Demo: the code is 123456.' : 'We have emailed you a code. Type it here.');
       } else {
         const r = await store.verify(email, $('code').value.trim()); if (!r.ok) return say(r.message);
         closeLogin(); frame.src = 'app.html';
