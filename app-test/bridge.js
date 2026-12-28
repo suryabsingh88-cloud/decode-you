@@ -8,6 +8,14 @@
   const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
   const month = (ym) => new Date(ym + '-01T12:00:00Z').toLocaleDateString('en-GB', { month: 'long', timeZone: 'UTC' });
 
+  // Same choice as the live site: fits the time of day, Sunday lines only on Sundays.
+  function dailyLine(lines, day, hour, email) {
+    const tod = hour < 12 ? 'morning' : hour < 18 ? 'afternoon' : 'evening', sun = new Date(day + 'T12:00:00Z').getUTCDay() === 0;
+    let pool = lines.filter((l) => { const w = String(l.when_of_day || '').toLowerCase(); return (!w || w === tod || w === 'any') && (!l.sunday_only || sun); });
+    const only = pool.filter((l) => l.sunday_only); if (sun && only.length) pool = only;
+    let h = 0; for (const c of email + day) h = (h * 31 + c.charCodeAt(0)) | 0;
+    return pool.length ? pool[Math.abs(h) % pool.length].body : '';
+  }
   async function memberSpace() {
     if (!(await store.email())) return { visitor: true };
     // A member who has just renewed is still "lapsed" here until Wix is asked again.
@@ -32,7 +40,7 @@
     const best = plans.filter((p) => p.ends_at).sort((a, b) => Date.parse(b.ends_at) - Date.parse(a.ends_at))[0];
     return {
       access: 'member', today: day, name: (prof[0] && prof[0].title) || 'Welcome', note: (prof[0] && prof[0].welcome_message) || '',
-      daily: lines.length ? lines[Number(day.slice(8)) % lines.length].body : '',
+      daily: dailyLine(lines, day, new Date().getHours(), String(await store.email() || '').toLowerCase()),
       sunday: nextS ? { next: nextS.session_date, link: nextS.join_link || '' } : null,
       theme: t ? { month: month(ym), title: t.title || '', text: t.body || '', practices: String(t.practices || '').split('\n').filter(Boolean).map((l) => { const p = l.split('|'); return [p[0].trim(), (p[1] || 'leaf').trim()]; }), question: t.question || '' } : null,
       nextTheme: n ? { month: month(nym), title: n.title || '', teaser: n.teaser || n.body || '', starts: '' } : null,
