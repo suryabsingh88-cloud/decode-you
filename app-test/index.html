@@ -1,12 +1,16 @@
 <!DOCTYPE html>
 <html lang="en-GB"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>My Space test app</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#F6F1E7">
 <meta name="claude:search" content="A private test version of a members' wellbeing app with made-up members. Sign in with a sample email and code, then try the library, book reader and daily check-in.">
 <link rel="stylesheet" href="design/shell.css">
 <link rel="stylesheet" href="design/theme.css" id="theme">
 <script>new MutationObserver(function(){var t=document.getElementById('theme');if(t&&document.head.lastElementChild!==t)document.head.appendChild(t)}).observe(document.documentElement,{childList:true,subtree:true})</script>
 </head><body>
 <p id="demo" hidden>Test copy, made-up members: month@, year@, gift@ or list@example.com. Code 123456.</p>
+<div id="install" hidden><span id="installTip">Keep My Space on your home screen</span><button id="installBtn" type="button">Install</button></div>
 <iframe id="app" title="My Space"></iframe>
 <form id="login" hidden>
 <b>Sign in to My Space</b>
@@ -21,4 +25,5 @@
 <script src="store-demo.js"></script>
 <script src="store-supabase.js"></script>
 <script src="bridge.js"></script>
+<script src="install.js"></script>
 </body></html>
