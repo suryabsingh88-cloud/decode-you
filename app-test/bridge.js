@@ -48,7 +48,22 @@
     return { on: true, progress, books: books.sort((a, b) => a.sort_order - b.sort_order).map((b) => ({ id: b.book_id, title: b.title, subtitle: b.subtitle || '', author: b.author || '', description: b.description || '', cover: b.cover || '', buyLabel: b.buy_label || '', buyUrl: b.buy_url || '',
       chapters: ch.filter((c) => c.book_id === b.book_id).sort((a, b) => a.idx - b.idx).map((c) => ({ k: c.kicker || '', t: c.title || '', p: c.part || '', len: c.len })) })) };
   }
+  // Same three "Coming up" slides as live My Space (26 Dec state of the CMS; refresh when they change).
+  const img = (id) => 'https://static.wixstatic.com/media/' + id + '/v1/fill/w_800,h_450,al_c,q_80/banner.jpg';
+  const SLIDES = [
+    { label: 'Thursday 11 February', title: 'Decode You workshop', text: '7:00 PM UK, live on Zoom, 90 minutes.', image: img('309149_085833a6ef1b48ccb01d05d3508d08cb~mv2.jpg'), link: 'https://decode.staynatural.world/workshop', until: '2027-02-11T21:00:00Z' },
+    { label: 'Starts in January', title: '6-Month 300-Hour Yoga Course', text: 'Six months, 300 hours.', image: img('309149_7418e958f1e4435bb9853f77b401c791~mv2.jpg'), link: 'https://decode.staynatural.world/300-hour-yoga/' },
+    { label: 'Starts in March', title: '7-Month Vedic and Medical Astrology Course', text: 'Payment plan available.', image: img('309149_dd7f8e254a4c4b10bcfead903978ac2a~mv2.jpg'), link: '' }
+  ];
+  // Programme tiles. Joining and day count live in Wix, so they show as unknown here.
+  const PROGRAMMES = [
+    { key: 'fire', title: 'Winter Fire', url: '/challenge-page/30-day-winter-fire-challenge', opens: '' },
+    { key: 'ageing', title: 'Ageing in Reverse', url: '/challenge-page/30-day-ageing-in-reverse-challenge', opens: '2026-12-31T09:00:00Z' }
+  ];
+  async function member() { return !!(await store.email()) && (await store.hasAccess()); }
   const handlers = {
+    hlReq: async () => { if (await member()) send({ type: 'hl', items: SLIDES.filter((s) => !s.until || Date.parse(s.until) > Date.now()) }); },
+    progReq: async () => { if (await member()) send({ type: 'progs', items: PROGRAMMES.map((p) => ({ key: p.key, title: p.title, url: p.url, open: !p.opens || Date.now() >= Date.parse(p.opens), joined: false, included: false, day: 0, done: 0, finished: false, unknown: true })) }); },
     ready: load,
     login: () => { $('login').hidden = false; $('email').focus(); },
     logout: async () => { await store.logout(); frame.src = 'app.html'; },

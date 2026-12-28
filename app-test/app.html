@@ -1,5 +1,6 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initi  al-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initi  al-scale=1">
 <title>My Space</title>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Jost:wght@400;500;600&family=Montserrat:wght@500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="design/app.css">
@@ -78,10 +79,18 @@ var BOOK=null,BOOKCODE=null,BOOKBUSY=false,BOOKERR='',BOOKCOPIED=false,BOOKASKED
 var BOOKCOVER='https://static.wixstatic.com/media/309149_9495e322f6b043a8bfb4db9dd0490dd4~mv2.jpg/v1/fill/w_184,h_294,al_c,q_85/the-winter-fire-cover.jpg';
 function bookClaim(){if(BOOKBUSY)return;BOOKBUSY=true;BOOKERR='';render();post({type:'claimBook'});setTimeout(function(){if(BOOKBUSY){BOOKBUSY=false;BOOKERR='error';render();}},20000);}
 function bookCopy(){var t=BOOKCODE||'',ok=false;try{var ta=document.createElement('textarea');ta.value=t;ta.setAttribute('readonly','');ta.style.cssText='position:fixed;top:0;left:0;opacity:0';document.body.appendChild(ta);ta.select();ok=document.execCommand('copy');document.body.removeChild(ta);}catch(x){}if(!ok){try{navigator.clipboard.writeText(t);ok=true;}catch(x){}}BOOKCOPIED=ok;render();setTimeout(function(){BOOKCOPIED=false;render();},2200);}
+var BOOKCMP=false;
+function bookUpgrade(gift){
+if(!BOOKCMP)return [el('button',{cls:'btn',onclick:function(){BOOKCMP=true;render();}},['Upgrade and compare'])];
+function col(title,rows){return el('div',{style:'border-top:1px solid #E1D5C4;padding:12px 0 2px'},[el('div',{cls:'t',text:title})].concat(rows.map(function(r){return el('p',{cls:'m',style:'margin:6px 0 0',text:'\u2713 '+r});})));}
+var k=[col(gift?'Your gift month':'Monthly',['Sunday Reset every Sunday','My Space and its library']),col('Yearly adds',['A full year of Sunday Reset, one payment','3 Life Counselling sessions','5 Personal Wellness Sessions','1 Decode You workshop','The Winter Fire ebook to keep (EPUB or PDF)']),el('button',{cls:'btn go',onclick:function(){go('/yearly-membership');}},['Upgrade to yearly'])];
+if(!gift)k.push(el('p',{cls:'bk-s',text:'Paying monthly now? Cancel the monthly plan after you upgrade, so you are not charged twice.'}));
+return k;
+}
 function bookCard(){
 if(!BOOK||!BOOK.show)return null;
 var yearly=!!BOOK.yearly;
-if(yearly&&BOOKCODE){return card([el('div',{cls:'eb',text:'Your free copy'}),el('h2',{text:'Your code is ready'}),el('p',{cls:'m',text:'Paste it at checkout in the store. Your download link comes by email.'}),el('div',{cls:'bk-code',text:BOOKCODE}),el('button',{cls:'btn',onclick:bookCopy},[BOOKCOPIED?'Copied':'Copy code']),el('button',{cls:'btn go',onclick:function(){go('/product-page/the-winter-fire');}},['Open the store']),el('p',{cls:'bk-s',text:'One use only, for this book only. Choose EPUB or PDF at checkout.'})]);}
+if(yearly&&BOOKCODE){return card([el('div',{cls:'eb',text:'Your free copy'}),el('h2',{text:'Your code is ready'}),el('p',{cls:'m',text:'Paste it at checkout in the store. Your download link comes by email.'}),el('div',{cls:'bk-code',text:BOOKCODE}),el('button',{cls:'btn',onclick:bookCopy},[BOOKCOPIED?'Copied':'Copy code']),el('button',{cls:'btn go',onclick:function(){go('/product-page/the-winter-fire');}},['Open the store']),el('p',{cls:'bk-s',text:'One use only, for this book only. Choose EPUB or PDF at checkout.'})].concat(BOOK.gift?bookUpgrade(true):[]));}
 var info=el('div',{cls:'bt'},[el('h2',{text:'The Winter Fire'}),el('p',{cls:'m',text:'An Ayurvedic & Vedic guide to UK & European winter'}),el('p',{cls:'bk-s',text:'Ebook \u00B7 EPUB or PDF'})]);
 var k=[el('div',{cls:'eb',text:yearly?(BOOK.gift?'Part of your Christmas gift':'Included in your yearly plan'):'New book from Surya'}),el('div',{cls:'bk'},[el('img',{src:BOOKCOVER,alt:'The Winter Fire by Surya Singh, book cover'}),info]),el('p',{cls:'bk-q',text:'Stop pouring ice water on your internal fire this winter.'})];
 if(yearly){
@@ -91,10 +100,10 @@ k.push(el('p',{cls:'bk-s',text:'We make you a one-time code. Use it at checkout 
 if(BOOKERR==='none'){k.push(el('p',{cls:'bk-s',style:'color:#A94309',text:'Your copy needs a quick check from us. Please message us and we will send it.'}));k.push(el('a',{cls:'bk-link',href:'#',text:'Contact Surya',onclick:function(e){e.preventDefault();window.open('https://wa.me/447748424018','_blank');}}));}
 else if(BOOKERR){k.push(el('p',{cls:'bk-s',style:'color:#A94309',text:'We could not make your code just now. Please try again in a moment.'}));}
 }else{
-k.push(el('span',{cls:'bk-pill',text:'Free with the yearly plan'}));
-k.push(el('a',{cls:'btn',href:'https://amzn.eu/d/0eBVk77f',target:'_blank',rel:'noopener'},['Get it on Kindle']));
-k.push(el('a',{cls:'bk-link',href:'#',text:'See the yearly plan',onclick:function(e){e.preventDefault();go('/yearly-membership');}}));
+if(LIB&&LIB.on&&(LIB.books||[]).some(function(b){return b.id==='the-winter-fire';}))k.push(el('button',{cls:'btn go',onclick:function(){lbOpen('the-winter-fire');}},['Read it in My Space']));
+k=k.concat(bookUpgrade(false));
 }
+if(BOOK.gift)k=k.concat(bookUpgrade(true));
 return card(k);
 }
 window.addEventListener('message',function(e){var d=e.data;if(!d||typeof d!=='object')return;
@@ -102,7 +111,7 @@ if(d.type==='memberSpace'&&!d.visitor&&BOOK===null&&!BOOKASKED){BOOKASKED=true;p
 if(d.type==='book'){BOOKASKED=false;BOOK=d;BOOKCODE=d.code||null;if(READY)render();}
 if(d.type==='bookCode'){BOOKBUSY=false;if(d.ok&&d.code){BOOKCODE=d.code;BOOKERR='';}else{BOOKERR=(d.reason==='none')?'none':'error';}render();}
 });
-function homeView(){return [noteCard(),progressCard(),themeCard(),planCard(),bookCard(),libCard(),sundayCard(),benefitsCard(),teaser()];}
+function homeView(){return [noteCard(),progressCard(),themeCard(),planCard(),bookCard(),libCard(),sundayCard(),benefitsCard()];}
 function vimeoSrc(u){var m=/vimeo\.com\/(?:video\/)?(\d+)(?:\/([0-9a-f]+))?/i.exec(u||'');if(!m)return null;return 'https://player.vimeo.com/video/'+m[1]+'?dnt=1&title=0&byline=0&portrait=0'+(m[2]?'&h='+m[2]:'')}
 function closePlayer(){var o=document.getElementById('pv');if(o){var m=o.querySelector('audio');if(m){try{m.pause()}catch(e){}}}if(o&&o.parentNode)o.parentNode.removeChild(o)}
 function openPlayer(src,title){closePlayer();var f=el('iframe',{src:src,title:title||'Replay',allow:'autoplay; fullscreen; picture-in-picture',allowfullscreen:true});document.body.appendChild(el('div',{cls:'pv',id:'pv'},[el('div',{cls:'pvh'},[el('span',{text:title||'Replay'}),el('button',{cls:'pvx','aria-label':'Close player',onclick:closePlayer},['×'])]),el('div',{cls:'pvb'},[f])]))}
@@ -323,7 +332,7 @@ function msIsGift(){return !!(S&&S.plan&&/gift/i.test(S.plan.name||''));}
 function msGiftCard(){if(!msIsGift()||!S.plan.end)return null;var e=new Date(S.plan.end);if(isNaN(e))return null;var ds=e.toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});return card([el('div',{cls:'eb',text:'Your Christmas gift'}),el('h2',{text:'Your gift month runs until '+ds}),el('p',{cls:'m',text:'Enjoy everything in My Space until then.'})]);}
 function msLibCard(){if(!S||S.visitor||S.access!=='member')return null;if(msIsGift())return null;return card([el('div',{cls:'eb',text:'Your library'}),el('h2',{text:'Magazine, podcasts, journals and more'}),el('p',{cls:'m',text:'Read, watch and listen here, inside My Space.'}),el('button',{cls:'btn go',onclick:function(){msLibOpen();}},['Open the library'])]);}
 function msLibSend(){var f=document.getElementById('mslibf');if(f&&MSLIB&&f.contentWindow)f.contentWindow.postMessage({type:'myspace-library',items:MSLIB},'*');}
-function msLibOpen(){if(document.getElementById('mslib'))return;var o=document.createElement('div');o.id='mslib';o.style.cssText='position:fixed;left:0;top:0;right:0;bottom:0;z-index:2147483000;background:#F6F1E7;display:flex;flex-direction:column';var b=document.createElement('div');b.style.cssText='display:flex;align-items:center;justify-content:space-between;padding:12px 16px;padding-top:max(12px,env(safe-area-inset-top));border-bottom:1px solid #E8DFCF;background:#FBF9F4';var t=document.createElement('div');t.textContent='Your library';t.style.cssText='font:600 20px/1.2 "Cormorant Garamond",Georgia,serif;color:#2D3A24';var x=document.createElement('button');x.textContent='Close';x.setAttribute('aria-label','Close the library');x.style.cssText='border:1px solid #E8DFCF;background:#fff;border-radius:999px;padding:10px 18px;font-size:14px;color:#3B2F2A;cursor:pointer';x.onclick=function(){var a=o.querySelectorAll('iframe');for(var i=0;i<a.length;i++){a[i].src='about:blank';}if(o.parentNode)o.parentNode.removeChild(o);};b.appendChild(t);b.appendChild(x);var f=document.createElement('iframe');f.id='mslibf';f.title='Your library';f.src=MSLIBURL;f.setAttribute('allow','autoplay; fullscreen');f.setAttribute('allowfullscreen','');f.style.cssText='flex:1;width:100%;border:0;background:#F6F1E7';o.appendChild(b);o.appendChild(f);document.body.appendChild(o);if(!MSLIB&&!MSLIBASKED){MSLIBASKED=true;post({type:'mslibReq'});}}
+function msLibOpen(){if(document.getElementById('mslib'))return;var o=document.createElement('div');o.id='mslib';o.style.cssText='position:fixed;left:0;top:0;right:0;bottom:0;z-index:2147483000;background:#F6F1E7;display:flex;flex-direction:column';var b=document.createElement('div');b.style.cssText='display:flex;align-items:center;justify-content:space-between;padding:12px 16px;padding-top:max(12px,env(safe-area-inset-top));border-bottom:1px solid #E8DFCF;background:#FBF9F4';var t=document.createElement('div');t.textContent='Your library';t.style.cssText='font:600 20px/1.2 "Cormorant Garamond",Georgia,serif;color:#2D3A24';var x=document.createElement('button');x.textContent='Close';x.setAttribute('aria-label','Close the library');x.style.cssText='border:1px solid #E8DFCF;background:#fff;border-radius:999px;padding:10px 18px;font-size:14px;color:#3B2F2A;cursor:pointer';x.onclick=function(){var a=o.querySelectorAll('iframe');for(var i=0;i<a.length;i++){a[i].src='about:blank';}if(o.parentNode)o.parentNode.removeChild(o);};b.appendChild(t);b.appendChild(x);var f=document.createElement('iframe');f.id='mslibf';f.title='Your library';f.src=MSLIBURL;f.setAttribute('allow','autoplay; fullscreen; web-share');f.setAttribute('allowfullscreen','');f.style.cssText='flex:1;width:100%;border:0;background:#F6F1E7';o.appendChild(b);o.appendChild(f);document.body.appendChild(o);if(!MSLIB&&!MSLIBASKED){MSLIBASKED=true;post({type:'mslibReq'});}}
 window.addEventListener('message',function(e){var d=e.data;if(!d||typeof d!=='object')return;if(d.type==='myspace-library-ready'){if(MSLIB)msLibSend();else if(!MSLIBASKED){MSLIBASKED=true;post({type:'mslibReq'});}}if(d.type==='mslib'){MSLIBASKED=false;MSLIB=(Array.isArray(d.items)?d.items:[]).filter(function(x){return msLibKeep(x);});/* real items only (22 Dec) */msLibSend();}});
 /* library full screen + ebook corner, 22 Dec */
 (function(){var s=document.createElement('style');s.textContent='.msflag{display:inline-block;align-self:flex-start;width:max-content;max-width:100%;margin:6px 0 4px;background:#C0533A;color:#fff;border-radius:999px;padding:5px 12px;font:600 12px/1.2 Jost,system-ui,sans-serif;letter-spacing:.04em}';document.head.appendChild(s);})();
@@ -389,7 +398,7 @@ if(d.event==='play'||d.event==='playing'||d.event==='timeupdate'){var at=d.data&
 if(d.event==='ended')mrAsk();});
 document.addEventListener('visibilitychange',function(){if(!document.hidden&&S&&!S.visitor&&S.access!=='none')mrAsk();});
 function msWorkshopCard(){if(!S||S.visitor)return null;if(new Date()>new Date('2027-02-11T21:00:00Z'))return null;return card([el('div',{cls:'eb',text:'Upcoming workshop'}),el('h2',{text:'Decode You'}),el('p',{cls:'m',text:'Thursday 11 February, 7:00 PM UK time. Live on Zoom, 90 minutes.'}),el('button',{cls:'btn go',onclick:function(){window.open('https://decode.staynatural.world/workshop','_blank');}},['See the workshop'])]);}
-var msHome0=homeView;homeView=function(){var a=msHome0();var s=a.splice(6,1)[0];a.unshift(s,mrCard());var w=msWorkshopCard();if(w)a.splice(a.length-1,0,w);return a;};
+var msHome0=homeView;homeView=function(){var a=msHome0();var s=a.splice(6,1)[0];a.unshift(s,mrCard());return a;};
 var msMore0=moreView;moreView=function(){var a=msMore0();a.unshift(msWorkshopCard());return a;};
 /* Library tab in Sunday's place, Sunday page on Home, library button (Surya, 22 Dec) */
 function msLibOk(){return !!(S&&!S.visitor&&S.access!=='none');}
@@ -447,6 +456,84 @@ document.head.appendChild(s);}
 function pgCard(){if(!PG||!PG.length||!S||S.visitor||S.access==='none')return null;pgCss();
 return card([el('div',{cls:'eb',text:'Your practice'}),el('h2',{text:'30-Day Programmes'})].concat(PG.map(pgTile)));}
 var msHome3=homeView;homeView=function(){var a=msHome3().filter(Boolean);var p=pgCard();if(p)a.splice(Math.min(2,a.length),0,p);return a;};
+var OF=null,OFOPEN=false;
+addEventListener('message',function(e){var d=e.data;if(!d||typeof d!=='object')return;
+if(d.type==='memberSpace'&&!d.visitor)post({type:'offerReq'});
+if(d.type==='offers'){OF=d.items||[];if(READY)render();}});
+function ofCss(){if(document.getElementById('of-css'))return;var s=document.createElement('style');s.id='of-css';
+s.textContent='.of-n{font:600 44px/1 "Cormorant Garamond",serif;color:var(--olive);margin:2px 0 6px}.of-r{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:52px;padding:10px 14px;margin-top:8px;border:1px solid var(--line);border-radius:16px;background:var(--wash);text-decoration:none;color:var(--olive);font:600 13px Montserrat,sans-serif;text-align:left}.of-r s{opacity:.55;font-weight:500;margin-right:6px}.of-r span:last-child{white-space:nowrap}.card.of-top{border:2px solid #D9B25C;background:linear-gradient(135deg,#FBF3DD,#FBF9F3 65%);animation:ofIn .6s ease-out both,ofGlow 2.4s ease-in-out .6s 3}@keyframes ofIn{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:none}}@keyframes ofGlow{0%,100%{box-shadow:0 0 0 0 rgba(217,150,47,0)}50%{box-shadow:0 0 0 7px rgba(217,150,47,.22)}}@media(prefers-reduced-motion:reduce){.card.of-top{animation:none}}';
+document.head.appendChild(s);}
+function ofCard(){if(!OF||!OF.length||!S||S.visitor)return null;ofCss();var o=OF[0];
+if(o.role==='friend')return card([el('div',{cls:'eb',text:'Your welcome gift'}),el('div',{cls:'of-n',text:'\u00A3'+o.amount}),el('p',{cls:'m',text:'taken off your '+o.plan+' booking. Nothing more to do.'})]);
+if(o.used)return card([el('div',{cls:'eb',text:'Your \u00A3'+o.amount}),el('p',{cls:'m',text:'Used on your booking. Thank you for sharing.'})]);
+var k=[el('div',{cls:'eb',text:'Thank you for sharing'}),el('h2',{text:'You have \u00A3'+o.amount+' to use'}),el('p',{cls:'m',text:'\u00A3'+(o.each||o.amount)+' comes off by itself at checkout, one booking at a time, until 31 December 2026.'})];
+if(!OFOPEN){k.push(el('button',{cls:'btn go',onclick:function(){OFOPEN=true;render();}},['Use my \u00A3'+(o.each||o.amount)]));return card(k,'of-top');}
+k.push(el('p',{cls:'m',text:'Choose one:'}));
+(o.choices||[]).forEach(function(c){k.push(el('a',{cls:'of-r',href:c.url,target:'_blank',rel:'noopener','aria-label':c.title+', pay '+c.pay+' pounds'},[el('span',{text:c.title}),el('span',{},[el('s',{text:'\u00A3'+c.price}),'\u00A3'+c.pay])]));});
+return card(k,'of-top');}
+var msHome4=homeView;homeView=function(){var a=msHome4().filter(Boolean);var o=ofCard();if(o){if(OF[0].role==='referrer'&&!OF[0].used)a.unshift(o);else a.splice(Math.min(2,a.length),0,o);}return a;};
+var msRender4=render;render=function(){msRender4();if(READY&&S&&!S.visitor&&S.access==='none'){var c=document.querySelector('#app .center'),o=ofCard();if(c&&o){o.style.width='100%';o.style.maxWidth='360px';c.insertBefore(o,c.children[1]||null);}}};
+/* ===== Usage log (add-only). Counts time only while My Space is on screen and in use. ===== */
+(function(){
+var V=null,LAST=0,TOUCH=Date.now(),SENT=0,DIRTY=false,LIBAT='',LIBTOUCH=0,ASKED=false;
+function fresh(){var now=Date.now();V={sid:now.toString(36)+Math.random().toString(36).slice(2,7),t0:now,seconds:0,places:{},log:[],at:''};LAST=now;SENT=now-50000;DIRTY=true;}
+function member(){return READY&&S&&!S.visitor;}
+function add(label){if(V.log.length<200)V.log.push([Math.round((Date.now()-V.t0)/1000),label]);DIRTY=true;}
+function place(){
+var p=document.getElementById('pv');if(p){var h=p.querySelector('.pvh span');return 'Played: '+(h?h.textContent:'media');}
+if(document.getElementById('lbr')&&LBCUR)return 'Book: '+LBCUR.title;
+if(document.getElementById('mslib'))return LIBAT?'Library: '+LIBAT:'Library';
+if(document.getElementById('snl'))return 'Books shelf';
+return {home:'Home',sunday:'Sunday Reset',guidance:'Guidance',more:'More'}[TAB]||TAB;}
+function send(){if(!V||!DIRTY)return;DIRTY=false;SENT=Date.now();post({type:'usage',visit:{sid:V.sid,ago:Math.round((Date.now()-V.t0)/1000),seconds:Math.round(V.seconds),places:V.places,log:V.log}});}
+function tick(){
+if(!member()||document.visibilityState!=='visible'){return;}
+var now=Date.now(),idle=now-Math.max(TOUCH,LIBTOUCH);
+if(!V||now-LAST>18e5)fresh();
+var limit=document.getElementById('pv')?54e5:3e5;
+if(idle>limit){if(now-SENT>6e4)send();return;}
+var dt=Math.min(now-LAST,10000)/1000;LAST=now;
+var l=place();if(l!==V.at){V.at=l;add(l);SENT=Math.min(SENT,now-5e4);}
+V.seconds+=dt;V.places[l]=(V.places[l]||0)+dt;DIRTY=true;
+if(now-SENT>6e4)send();}
+['pointerdown','keydown','touchstart','scroll','wheel'].forEach(function(n){document.addEventListener(n,function(){var now=Date.now();if(V&&now-TOUCH>3e5&&now-LIBTOUCH>3e5&&now-LAST<=18e5)LAST=now;TOUCH=now;},{capture:true,passive:true});});
+document.addEventListener('click',function(e){if(!V||!e.target.closest)return;var a=e.target.closest('a.row,a.tile,a.thumb,a.of-r,button.tile,.hl-t>*');if(a)add('Tapped: '+String(a.getAttribute('aria-label')||a.textContent||'').replace(/\s+/g,' ').trim().slice(0,80));},true);
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden'){send();}else{LAST=Math.max(LAST,Date.now()-1000);if(V&&Date.now()-TOUCH>18e5)V=null;TOUCH=Date.now();}});
+setInterval(tick,5000);
+addEventListener('message',function(e){var d=e.data;if(!d||typeof d!=='object')return;
+if(d.type==='memberSpace'&&!d.visitor){TOUCH=Date.now();if(!ASKED){ASKED=true;post({type:'usageReq'});}}
+if(d.type==='mslib-at'){LIBAT=String(d.title||'');if(d.active)LIBTOUCH=Date.now();}
+if(d.type==='usageData'&&d.ok&&!SHUT)report(d.rows||[],d.now||Date.now());});
+var SHUT=false;
+setInterval(function(){if(!SHUT&&document.getElementById('usg')&&document.visibilityState==='visible')post({type:'usageReq'});},2e4);
+/* ----- owner summary (only the owner is sent this data) ----- */
+function mins(m){m=Math.round(m);return m<60?m+' min':Math.floor(m/60)+' h '+(m%60)+' min';}
+function when(t){return new Date(t).toLocaleString('en-GB',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});}
+function parse(s,d){try{return JSON.parse(s)||d;}catch(e){return d;}}
+function line(a,b){return el('div',{style:'display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid #E8DFCF;font-size:14px'},[el('span',{text:a,style:'min-width:0;overflow-wrap:anywhere'}),el('span',{text:b,style:'white-space:nowrap;opacity:.75'})]);}
+function report(rows,at){
+var old=document.getElementById('usg'),top=0,open={};if(old){top=old.scrollTop;old.querySelectorAll('details[open]').forEach(function(x){open[x.getAttribute('data-k')]=1;});}
+var live={};rows.forEach(function(r){if(at-r.seen<18e4&&(!live[r.email]||r.seen>live[r.email].seen))live[r.email]=r;});
+var now=Object.keys(live).map(function(k){var r=live[k],t=parse(r.timeline,[]);return line((r.name||r.email)+' \u00B7 '+(t.length?t[t.length-1][1]:'Home'),mins(r.minutes));});
+var who={},days={},what={},total=0;
+rows.forEach(function(r){total+=r.minutes;var w=who[r.email]||(who[r.email]={name:r.name||r.email,n:0,m:0,last:0,rows:[]});w.n++;w.m+=r.minutes;w.last=Math.max(w.last,r.start);w.rows.push(r);
+var k=new Date(r.start).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'});var q=days[k]||(days[k]={m:0,p:{},t:r.start});q.m+=r.minutes;q.p[r.email]=1;
+var p=parse(r.places,{});Object.keys(p).forEach(function(n){what[n]=(what[n]||0)+p[n]/60;});});
+var body=[el('div',{style:'display:flex;justify-content:space-between;align-items:center'},[el('h2',{text:'Who used My Space'}),el('button',{cls:'btn',style:'width:auto',onclick:function(){SHUT=true;o.remove();}},['Close'])]),el('p',{cls:'m',text:'Last 30 days \u00B7 '+Object.keys(who).length+' people \u00B7 '+rows.length+' visits \u00B7 '+mins(total)})];
+body.push(card([el('div',{cls:'eb',text:'\u25CF Live \u00B7 updates by itself'}),el('h2',{text:now.length?'Here now: '+now.length:'Nobody is in My Space right now'})].concat(now)));
+var P=Object.keys(who).map(function(k){return who[k];}).sort(function(a,b){return b.last-a.last;});
+body.push(card([el('div',{cls:'eb',text:'People (tap for visits)'})].concat(P.map(function(w){var d=el('details',{'data-k':w.name},[el('summary',{style:'padding:10px 0;border-top:1px solid #E8DFCF;cursor:pointer',text:w.name+' \u00B7 '+w.n+' visits \u00B7 '+mins(w.m)+' \u00B7 last '+when(w.last)})]);
+w.rows.slice(0,40).forEach(function(r){var p=parse(r.places,{});var v=el('details',{'data-k':w.name+r.start,style:'margin-left:12px'},[el('summary',{style:'padding:6px 0;cursor:pointer;font-size:14px',text:when(r.start)+' \u00B7 '+mins(r.minutes)})]);
+Object.keys(p).sort(function(a,b){return p[b]-p[a];}).forEach(function(n){v.appendChild(line(n,p[n]<60?Math.round(p[n])+' sec':mins(p[n]/60)));});
+parse(r.timeline,[]).forEach(function(x){v.appendChild(el('div',{cls:'m',style:'font-size:12px',text:new Date(r.start+x[0]*1000).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})+'  '+x[1]}));});
+d.appendChild(v);});return d;}))));
+body.push(card([el('div',{cls:'eb',text:'Most used'})].concat(Object.keys(what).sort(function(a,b){return what[b]-what[a];}).slice(0,20).map(function(n){return line(n,mins(what[n]));}))));
+body.push(card([el('div',{cls:'eb',text:'By day'})].concat(Object.keys(days).sort(function(a,b){return days[b].t-days[a].t;}).map(function(k){return line(k,Object.keys(days[k].p).length+' people \u00B7 '+mins(days[k].m));}))));
+var o=el('div',{id:'usg',style:'position:fixed;left:0;top:0;right:0;bottom:0;z-index:2147483600;background:#F6F1E7;overflow:auto;padding:16px'},[el('div',{style:'max-width:640px;margin:0 auto;display:flex;flex-direction:column;gap:12px'},body)]);
+o.querySelectorAll('details').forEach(function(x){if(open[x.getAttribute('data-k')])x.open=true;});
+if(old)old.remove();document.body.appendChild(o);o.scrollTop=top;}
+})();
+/* ===== end usage log ===== */
 render();post({type:'ready'});
 })();
 </script></body></html>
