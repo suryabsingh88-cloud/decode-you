@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Visitors</title>
+<style>
+body{margin:0;background:#FAF6EE;color:#2D3A24;font:16px/1.45 system-ui,sans-serif}
+main{max-width:720px;margin:0 auto;padding:20px 16px;display:grid;gap:14px}
+h1{font-size:24px;margin:0}h2{font-size:17px;margin:10px 0 0}
+input,select,button{font:inherit;padding:10px 12px;border:1px solid #D9B25C;border-radius:10px;background:#fff;color:inherit}
+button{font-weight:700;border:0;background:#2D3A24;color:#FAF6EE}
+form{display:grid;gap:10px}
+article,table{background:#fff;border:1px solid #eadfc4;border-radius:12px}
+article{padding:10px 14px}
+table{width:100%;border-collapse:collapse}td{padding:6px 12px;border-top:1px solid #f1e9d6;overflow-wrap:anywhere}td+td{text-align:right;width:60px}
+small{color:#6b7560}ul{margin:6px 0 0;padding-left:18px}li{overflow-wrap:anywhere}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+[hidden]{display:none!important}
+</style></head><body><main>
+<h1>Who visited</h1>
+<form id="login" hidden>
+<label for="email">Your email</label><input id="email" type="email" autocomplete="email" required>
+<input id="code" inputmode="numeric" autocomplete="one-time-code" placeholder="Code from the email" hidden>
+<button id="go">Email me a code</button>
+</form>
+<p id="msg" role="status">Loading…</p>
+<div id="out" hidden>
+<div class="row"><select id="days"><option value="1">Today</option><option value="7" selected>Last 7 days</option><option value="30">Last 30 days</option><option value="365">Last year</option></select><button id="again">Refresh</button></div>
+<h2 id="total"></h2>
+<h2>Visitors who tapped Accept</h2><div id="visits" style="display:grid;gap:10px"></div>
+<h2>Pages (all visits)</h2><table id="pages"></table>
+<h2>Places</h2><table id="places"></table>
+<h2>Came from</h2><table id="sources"></table>
+</div>
+</main>
+<script>
+(function(){
+  var URL_='https://qvmpsdcgbmcnummanepr.supabase.co', KEY='sb_publishable_0cMAv1EVDhnCFiD75bi-3g_EiKhLA3n';
+  var $=function(i){return document.getElementById(i);};
+  /* This device is the owner's: keep it out of the log. */
+  try{localStorage.setItem('sn_no_count','1');}catch(e){}
+  function call(path,body,token){
+    return fetch(URL_+path,{method:'POST',headers:{'Content-Type':'application/json',apikey:KEY,Authorization:'Bearer '+(token||KEY)},body:JSON.stringify(body)})
+      .then(function(r){return r.json().catch(function(){return {};}).then(function(j){if(!r.ok){var e=new Error(j.msg||j.message||r.status);e.status=r.status;throw e;}return j;});});
+  }
+  function session(){try{return JSON.parse(localStorage.getItem('sn_owner'));}catch(e){return null;}}
+  function keep(s){localStorage.setItem('sn_owner',JSON.stringify({a:s.access_token,r:s.refresh_token,x:Date.now()+(s.expires_in-60)*1000}));}
+  function token(){
+    var s=session();
+    if(!s)return Promise.reject(new Error('signed out'));
+    if(Date.now()<s.x)return Promise.resolve(s.a);
+    return call('/auth/v1/token?grant_type=refresh_token',{refresh_token:s.r}).then(function(n){keep(n);return n.access_token;});
+  }
+  function el(tag,text){var e=document.createElement(tag);if(text!==undefined)e.textContent=text;return e;}
+  function table(id,rows){var t=$(id);t.textContent='';rows.forEach(function(r){var tr=el('tr');tr.append(el('td',r.k||'Unknown'),el('td',r.n));t.append(tr);});}
+  function dur(s){return s<60?s+' sec':Math.floor(s/60)+' min '+(s%60)+' sec';}
+  function when(d){return new Date(d).toLocaleString('en-GB',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});}
+  function show(d){
+    $('total').textContent=d.views+' page views';
+    table('pages',d.pages);table('places',d.places);table('sources',d.sources);
+    var box=$('visits');box.textContent='';
+    if(!d.visits.length)box.append(el('small','No one yet.'));
+    d.visits.forEach(function(v){
+      var a=el('article');
+      var who=v.known_name||(v.visitor?'Visitor '+v.visitor.slice(0,4):'Visitor');
+      a.append(el('strong',who+(v.returning_visit?' (came back)':'')),el('div',when(v.started_at)+' · '+([v.city,v.country].filter(Boolean).join(', ')||'Place unknown')),
+        el('div',v.page+' · '+dur(v.seconds)+' · read '+v.scroll+'%'),el('small','From '+v.source+(v.campaign?' ('+v.campaign+')':'')+' · '+v.device));
+      if(v.actions.length){var u=el('ul');v.actions.forEach(function(x){u.append(el('li',x.label));});a.append(u);}
+      box.append(a);
+    });
+  }
+  function signIn(text){$('out').hidden=true;$('login').hidden=false;$('msg').textContent=text||'Sign in to see your visitors.';}
+  function load(){
+    $('msg').textContent='Loading…';
+    token().then(function(t){return call('/rest/v1/rpc/track_report',{days:Number($('days').value)},t);}).then(function(d){
+      $('login').hidden=true;$('out').hidden=false;$('msg').textContent='';show(d);
+    }).catch(function(e){
+      if(e.message==='signed out'||e.status===401){localStorage.removeItem('sn_owner');signIn();}
+      else if(/not the owner/.test(e.message)){localStorage.removeItem('sn_owner');signIn('That email cannot see this page.');}
+      else $('msg').textContent='Could not load. Tap Refresh.';
+    });
+  }
+  var asked=false;
+  $('login').addEventListener('submit',function(e){
+    e.preventDefault();
+    var email=$('email').value.trim();
+    if(!asked){
+      call('/auth/v1/otp',{email:email,create_user:false}).then(function(){
+        asked=true;$('code').hidden=false;$('go').textContent='Sign in';$('msg').textContent='Code sent. Check your email.';
+      }).catch(function(){$('msg').textContent='Could not send a code to that email.';});
+    }else{
+      call('/auth/v1/verify',{type:'email',email:email,token:$('code').value.trim()}).then(function(s){keep(s);load();})
+        .catch(function(){$('msg').textContent='That code did not work.';});
+    }
+  });
+  $('days').addEventListener('change',load);$('again').addEventListener('click',load);
+  load();
+})();
+</script>
+</body></html>
