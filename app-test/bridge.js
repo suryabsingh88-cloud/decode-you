@@ -126,7 +126,7 @@
       send({ type: 'usageData', ok: true, now: Date.now(), rows: rows.map((r) => ({ seen: Date.parse(r.last_seen_at), name: r.email, email: r.email, start: Date.parse(r.started_at), minutes: Number(r.minutes), places: JSON.stringify(r.places || {}), timeline: JSON.stringify(r.timeline || []) })) });
     },
     ready: load,
-    login: () => { $('login').hidden = false; $('email').focus(); },
+    login: () => openLogin(),
     logout: async () => { await store.logout(); frame.src = 'app.html'; dispatchEvent(new Event('myspace-auth')); },
     go: (m) => { const u = String(m.url || ''); if (u[0] === '/' || u.startsWith('https://www.staynatural.world')) { const a = $('open'); a.href = u[0] === '/' ? 'https://www.staynatural.world' + u : u; a.textContent = 'Open on staynatural.world'; a.hidden = false; setTimeout(() => { a.hidden = true; }, 8000); } },
     checkin: async (m) => {
@@ -155,16 +155,38 @@
       if ($('codeRow').hidden) {
         const r = await store.requestCode(email); if (!r.ok) return say(r.message);
         if (r.link) return say('Check your email and tap the sign-in link.');
-        $('codeRow').hidden = false; $('email').readOnly = true; $('code').focus(); $('go').textContent = 'Sign in';
-        say(store.demo ? 'Demo: the code is 123456.' : 'We have emailed you a code. Type it here.');
+        pending(email);
+        codeStep();
       } else {
         const r = await store.verify(email, $('code').value.trim()); if (!r.ok) return say(r.message);
-        closeLogin(); frame.src = 'app.html'; dispatchEvent(new Event('myspace-auth'));
+        pending(null); closeLogin(); frame.src = 'app.html'; dispatchEvent(new Event('myspace-auth'));
       }
     } catch (e) { console.error(e); say('Something went wrong. Please try again.'); }
   });
-  function closeLogin() { $('login').hidden = true; $('login').reset(); $('codeRow').hidden = true; $('email').readOnly = false; $('go').textContent = 'Email me a code'; say(''); }
+  // Phones often reload the page while you read the email, so remember that a code is waiting (under an hour).
+  function pending(email) {
+    try {
+      if (email === null) return localStorage.removeItem('snCode');
+      if (email) return localStorage.setItem('snCode', JSON.stringify({ email, at: Date.now() }));
+      const p = JSON.parse(localStorage.getItem('snCode'));
+      return p && Date.now() - p.at < 55 * 60000 ? p.email : '';
+    } catch (e) { return ''; }
+  }
+  function codeStep() {
+    $('codeRow').hidden = false; $('again').hidden = false; $('email').readOnly = true; $('code').focus(); $('go').textContent = 'Sign in';
+    say(store.demo ? 'Demo: the code is 123456.' : 'Code sent. It can take a minute. Use the newest email only.');
+  }
+  function openLogin() {
+    $('login').hidden = false;
+    const email = pending();
+    if (email) { $('email').value = email; codeStep(); } else $('email').focus();
+  }
+  function closeLogin() { $('login').hidden = true; $('login').reset(); $('codeRow').hidden = true; $('email').readOnly = false; $('go').textContent = 'Email me a code'; $('again').hidden = true; say(''); }
   $('cancel').addEventListener('click', () => { closeLogin(); load(); });
+  // Sign in as soon as the whole code is typed or pasted.
+  $('code').addEventListener('input', () => { if (!store.demo && /^\d{8}$/.test($('code').value.trim())) $('login').requestSubmit(); });
+  $('again').addEventListener('click', () => { const email = $('email').value; pending(null); closeLogin(); openLogin(); $('email').value = email; });
+  if (pending()) store.email().then((e) => { if (e) pending(null); else openLogin(); }).catch((e) => console.error(e));
   if (store.demo) $('demo').hidden = false;
   frame.src = 'app.html';
 })();
