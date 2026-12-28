@@ -20,6 +20,10 @@
       tip.textContent = 'Done. A test notification is on its way.'; btn.hidden = true;
     } catch (e) { console.error(e); tip.textContent = 'That did not work. Please try again.'; btn.disabled = false; }
   });
-  addEventListener('myspace-auth', () => check().catch((e) => console.error(e)));
+  const owner = document.getElementById('sendLink');
+  // Shown only if the server says this login may send.
+  const mine = async () => { if (!owner) return; try { owner.hidden = !(await store.email()) || !(await store.push('count')).ok; } catch (e) { owner.hidden = true; } };
+  addEventListener('myspace-auth', () => { check().catch((e) => console.error(e)); mine(); });
+  mine();
   check().catch((e) => console.error(e));
 })();

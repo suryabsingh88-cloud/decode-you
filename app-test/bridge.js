@@ -48,13 +48,17 @@
     return { on: true, progress, books: books.sort((a, b) => a.sort_order - b.sort_order).map((b) => ({ id: b.book_id, title: b.title, subtitle: b.subtitle || '', author: b.author || '', description: b.description || '', cover: b.cover || '', buyLabel: b.buy_label || '', buyUrl: b.buy_url || '',
       chapters: ch.filter((c) => c.book_id === b.book_id).sort((a, b) => a.idx - b.idx).map((c) => ({ k: c.kicker || '', t: c.title || '', p: c.part || '', len: c.len })) })) };
   }
-  // Same three "Coming up" slides as live My Space (26 Dec state of the CMS; refresh when they change).
+  // "Coming up" slides are copied from the Wix CMS. These three are for demo mode only.
   const img = (id) => 'https://static.wixstatic.com/media/' + id + '/v1/fill/w_800,h_450,al_c,q_80/banner.jpg';
   const SLIDES = [
     { label: 'Thursday 11 February', title: 'Decode You workshop', text: '7:00 PM UK, live on Zoom, 90 minutes.', image: img('309149_085833a6ef1b48ccb01d05d3508d08cb~mv2.jpg'), link: 'https://decode.staynatural.world/workshop', until: '2027-02-11T21:00:00Z' },
     { label: 'Starts in January', title: '6-Month 300-Hour Yoga Course', text: 'Six months, 300 hours.', image: img('309149_7418e958f1e4435bb9853f77b401c791~mv2.jpg'), link: 'https://decode.staynatural.world/300-hour-yoga/' },
     { label: 'Starts in March', title: '7-Month Vedic and Medical Astrology Course', text: 'Payment plan available.', image: img('309149_dd7f8e254a4c4b10bcfead903978ac2a~mv2.jpg'), link: '' }
   ];
+  function slides(rows) {
+    return rows.filter((r) => !r.hide_after || Date.parse(r.hide_after) > Date.now()).sort((a, b) => a.sort_order - b.sort_order)
+      .map((r) => ({ label: r.label || '', title: r.title || '', text: r.body || '', image: r.image || '', link: !r.link_from || Date.parse(r.link_from) <= Date.now() ? r.link || '' : '' }));
+  }
   // Programme tiles. The check-plan function copies joining and progress from Wix.
   const PROGRAMMES = [
     { key: 'fire', title: 'Winter Fire', url: '/challenge-page/30-day-winter-fire-challenge', opens: '' },
@@ -74,7 +78,7 @@
   }
   async function member() { return !!(await store.email()) && (await store.hasAccess()); }
   const handlers = {
-    hlReq: async () => { if (await member()) send({ type: 'hl', items: SLIDES.filter((s) => !s.until || Date.parse(s.until) > Date.now()) }); },
+    hlReq: async () => { if (await member()) send({ type: 'hl', items: store.demo ? SLIDES : slides(await store.rows('highlights')) }); },
     progReq: async () => {
       if (!(await member())) return;
       if (store.refresh) await store.refresh();

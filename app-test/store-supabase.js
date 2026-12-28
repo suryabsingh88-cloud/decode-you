@@ -4,7 +4,7 @@ window.supabaseStore = function (cfg) {
   const ok = (r) => { if (r.error) throw r.error; return r.data; };
   return {
     async refresh() { const email = await this.email(); if (email) await sb.functions.invoke('check-plan', { body: { email } }); },
-    async push(action) { const r = await sb.functions.invoke('push', { body: { action } }); if (r.error) throw r.error; return r.data; },
+    async push(action, extra) { const r = await sb.functions.invoke('push', { body: { action, ...extra } }); if (r.error) throw r.error; return r.data; },
     async requestCode(email) {
       await sb.functions.invoke('check-plan', { body: { email } });
       const { error } = await sb.auth.signInWithOtp({ email, options: { shouldCreateUser: true, emailRedirectTo: location.href.split('#')[0] } });
