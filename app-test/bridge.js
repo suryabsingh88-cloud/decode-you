@@ -53,7 +53,7 @@
     };
   }
   async function load() {
-    try { send({ type: 'memberSpace', ...(await memberSpace()) }); send({ type: 'benefits', benefits: [] }); }
+    try { send({ type: 'memberSpace', ...(await memberSpace()) }); send({ type: 'benefits', benefits: (await Promise.resolve().then(() => store.rpc('my_benefits')).catch(() => [])) || [] }); }
     catch (e) { console.error(e); send({ type: 'memberSpace', visitor: true }); }
   }
   async function library() {
