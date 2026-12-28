@@ -13,7 +13,10 @@
     // A member who has just renewed is still "lapsed" here until Wix is asked again.
     if (!(await store.hasAccess())) {
       if (store.refresh) await store.refresh();
-      if (!(await store.hasAccess())) return { access: 'none' };
+      if (!(await store.hasAccess())) {
+        const report = await store.rpc('my_report');
+        return report ? { access: 'none', report } : { access: 'none' };
+      }
     }
     const day = today(), ym = day.slice(0, 7), now = Date.now();
     const nd = new Date(ym + '-01T12:00:00Z'); nd.setUTCMonth(nd.getUTCMonth() + 1); const nym = nd.toISOString().slice(0, 7);
