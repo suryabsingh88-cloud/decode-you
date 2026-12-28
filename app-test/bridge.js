@@ -60,10 +60,35 @@
     { key: 'fire', title: 'Winter Fire', url: '/challenge-page/30-day-winter-fire-challenge', opens: '' },
     { key: 'ageing', title: 'Ageing in Reverse', url: '/challenge-page/30-day-ageing-in-reverse-challenge', opens: '2026-12-31T09:00:00Z' }
   ];
+  // "Your £100" card, same totals as the live site. Row level security returns only the member's own rows.
+  function offers(rows) {
+    const live = rows.filter((r) => Date.parse(r.expires) > Date.now()), items = [];
+    const earned = live.filter((r) => r.role === 'referrer');
+    if (earned.length) {
+      const open = earned.filter((r) => !r.used), list = open.length ? open : earned, last = list[list.length - 1];
+      items.push({ role: 'referrer', amount: list.reduce((t, r) => t + Number(r.amount || 0), 0), each: Number(last.amount || 0), plan: '', used: !open.length, choices: last.choices || [] });
+    }
+    const gift = live.find((r) => r.role === 'friend');
+    if (gift) items.push({ role: 'friend', amount: Number(gift.amount), plan: gift.plan || '', used: false, choices: [] });
+    return items;
+  }
   async function member() { return !!(await store.email()) && (await store.hasAccess()); }
   const handlers = {
     hlReq: async () => { if (await member()) send({ type: 'hl', items: SLIDES.filter((s) => !s.until || Date.parse(s.until) > Date.now()) }); },
     progReq: async () => { if (await member()) send({ type: 'progs', items: PROGRAMMES.map((p) => ({ key: p.key, title: p.title, url: p.url, open: !p.opens || Date.now() >= Date.parse(p.opens), joined: false, included: false, day: 0, done: 0, finished: false, unknown: true })) }); },
+    mrReq: async () => { if (await member()) send({ type: 'mr', state: 'asToday' }); }, // live Morning Reset is switched off
+    offerReq: async () => { if (await member()) send({ type: 'offers', items: offers(await store.rows('referral_offers')) }); },
+    usage: async (m) => {
+      const v = m.visit; if (!v || !v.sid || !(await member())) return;
+      const clip = (n, max) => Math.max(0, Math.min(max, Number(n) || 0));
+      await store.save('usage_log', { sid: String(v.sid).slice(0, 24), started_at: new Date(Date.now() - clip(v.ago, 86400) * 1000).toISOString(), last_seen_at: new Date().toISOString(),
+        minutes: Math.round(clip(v.seconds, 43200) / 6) / 10, places: v.places || {}, timeline: (Array.isArray(v.log) ? v.log : []).slice(0, 200) }, ['sid']);
+    },
+    usageReq: async () => {
+      if (new URLSearchParams(location.search).get('usage') !== '1' || !(await member())) return;
+      const rows = (await store.rows('usage_log')).sort((a, b) => Date.parse(b.started_at) - Date.parse(a.started_at));
+      send({ type: 'usageData', ok: true, now: Date.now(), rows: rows.map((r) => ({ seen: Date.parse(r.last_seen_at), name: r.email, email: r.email, start: Date.parse(r.started_at), minutes: Number(r.minutes), places: JSON.stringify(r.places || {}), timeline: JSON.stringify(r.timeline || []) })) });
+    },
     ready: load,
     login: () => { $('login').hidden = false; $('email').focus(); },
     logout: async () => { await store.logout(); frame.src = 'app.html'; },
