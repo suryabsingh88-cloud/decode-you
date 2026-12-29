@@ -4,21 +4,41 @@
   const store = window.store;
   if (!bar || !store || store.demo || !store.push || !('PushManager' in window) || !('Notification' in window)) return;
   const bytes = (k) => Uint8Array.from(atob(k.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
-  async function check() {
-    const reg = await navigator.serviceWorker.ready;
-    const email = await store.email(), sub = await reg.pushManager.getSubscription();
-    bar.hidden = !email || Notification.permission === 'denied' || !!sub;
-    // The server may have dropped this device; put it back whenever the app is opened.
-    if (email && sub && Notification.permission === 'granted') await store.save('push_subscriptions', { endpoint: sub.endpoint, sub: sub.toJSON() }, ['endpoint']);
+  // Subscribes this device (no prompt once permission is granted) and records it against the login.
+  async function register(reg, sub) {
+    if (!sub) {
+      const { key } = await store.push('key');
+      sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: bytes(key) });
+    }
+    await store.save('push_subscriptions', { endpoint: sub.endpoint, sub: sub.toJSON() }, ['endpoint']);
+    try { localStorage.setItem('sn-push', '1'); } catch (e) {}
   }
+  const show = (text, button) => { tip.textContent = text; btn.hidden = !button; btn.disabled = false; bar.hidden = false; };
+  // Runs on every open and every return to the app, so a lost registration repairs itself.
+  async function repair() {
+    const email = await store.email();
+    if (!email) { bar.hidden = true; return; }
+    if (Notification.permission === 'denied') return show('Notifications are blocked. Allow them for Stay Natural in your phone settings.', false);
+    if (Notification.permission !== 'granted') {
+      let had = false; try { had = !!localStorage.getItem('sn-push'); } catch (e) {}
+      return show(had ? 'Notifications were switched off on this phone.' : 'Get reminders from Stay Natural', true);
+    }
+    const reg = await navigator.serviceWorker.ready;
+    let sub = await reg.pushManager.getSubscription();
+    // The server removes a device once the push service says it is gone. Such a subscription is dead: replace it.
+    if (sub && !(await store.rows('push_subscriptions')).some((r) => r.endpoint === sub.endpoint)) { await sub.unsubscribe(); sub = null; }
+    try { await register(reg, sub); bar.hidden = true; }
+    catch (e) { console.error(e); show('Get reminders from Stay Natural', true); }
+  }
+  let busy = Promise.resolve();
+  const check = () => (busy = busy.then(repair).catch((e) => console.error(e)));
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') check(); });
   btn.addEventListener('click', async () => {
     btn.disabled = true;
     try {
       if ((await Notification.requestPermission()) !== 'granted') { bar.hidden = true; return; }
-      const { key } = await store.push('key');
       const reg = await navigator.serviceWorker.ready;
-      const sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: bytes(key) });
-      await store.save('push_subscriptions', { endpoint: sub.endpoint, sub: sub.toJSON() }, ['endpoint']);
+      await register(reg, await reg.pushManager.getSubscription());
       await store.push('test');
       tip.textContent = 'Done. A test notification is on its way.'; btn.hidden = true;
     } catch (e) { console.error(e); tip.textContent = 'That did not work. Please try again.'; btn.disabled = false; }
@@ -26,7 +46,7 @@
   const owner = document.getElementById('sendLink');
   // Shown only if the server says this login may send.
   const mine = async () => { if (!owner) return; try { owner.hidden = !(await store.email()) || !(await store.push('count')).ok; } catch (e) { owner.hidden = true; } };
-  addEventListener('myspace-auth', () => { check().catch((e) => console.error(e)); mine(); });
+  addEventListener('myspace-auth', () => { check(); mine(); });
   mine();
-  check().catch((e) => console.error(e));
+  check();
 })();
