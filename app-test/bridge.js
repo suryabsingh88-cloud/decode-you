@@ -211,6 +211,7 @@
     if (email) { $('email').value = email; codeStep(); } else $('email').focus();
   }
   function closeLogin() { clearTimeout(poll); $('login').hidden = true; $('login').reset(); $('codeRow').hidden = true; $('email').readOnly = false; $('go').textContent = 'Email me a code'; $('again').hidden = true; say(''); }
+  window.snLogin = openLogin;
   $('cancel').addEventListener('click', () => { closeLogin(); load(); });
   // Sign in as soon as the whole code is typed or pasted.
   $('code').addEventListener('input', () => { if (!store.demo && /^\d{8}$/.test($('code').value.trim())) $('login').requestSubmit(); });

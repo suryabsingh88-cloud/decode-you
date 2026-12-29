@@ -9,7 +9,11 @@ self.addEventListener('push', (e) => {
 self.addEventListener('notificationclick', (e) => {
   e.notification.close();
   e.waitUntil(self.clients.matchAll({ type: 'window' }).then((all) => {
+    const url = new URL(e.notification.data.url, self.registration.scope).href, help = url.endsWith('#help');
     const open = all.find((c) => c.url.startsWith(self.registration.scope));
-    return open ? open.focus() : self.clients.openWindow(e.notification.data.url);
+    if (!open) return self.clients.openWindow(url);
+    if (url.includes('help-inbox')) return open.navigate(url).then((c) => c && c.focus()).catch(() => self.clients.openWindow(url));
+    if (help) open.postMessage('help');
+    return open.focus();
   }));
 });

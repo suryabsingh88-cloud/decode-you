@@ -8,6 +8,7 @@
 <meta name="theme-color" content="#F6F1E7">
 <meta name="claude:search" content="A private test version of a members' wellbeing app with made-up members. Sign in with a sample email and code, then try the library, book reader and daily check-in.">
 <link rel="stylesheet" href="design/shell.css">
+<link rel="stylesheet" href="help.css">
 <link rel="stylesheet" href="design/theme.css" id="theme">
 <script>new MutationObserver(function(){var t=document.getElementById('theme');if(t&&document.head.lastElementChild!==t)document.head.appendChild(t)}).observe(document.documentElement,{childList:true,subtree:true})</script>
 </head><body>
@@ -16,6 +17,7 @@
 <div id="notify" class="bar" hidden><span id="notifyTip">Get reminders from Stay Natural</span><button id="notifyBtn" type="button">Turn on</button></div>
 <div id="passkeyBar" class="bar" hidden><span id="passkeyTip">Sign in with Face ID or fingerprint next time</span><button id="passkeyAdd" type="button">Set up</button><button id="passkeyNo" type="button">Not now</button></div>
 <a id="sendLink" class="bar" href="send.html" hidden>Send a notification</a>
+<a id="inboxLink" class="bar" href="help-inbox.html" hidden>Help messages</a>
 <iframe id="app" title="My Space"></iframe>
 <form id="login" hidden>
 <b>Sign in to Stay Natural</b>
@@ -24,9 +26,15 @@
 <p id="msg" role="status"></p>
 <div id="googleBtn"></div>
 <button id="passkeyIn" type="button" hidden>Sign in with Face ID or fingerprint</button>
-<button id="go">Email me a code</button><button id="again" type="button" hidden>Send a new code</button><button id="cancel" type="button">Close</button>
+<button id="go">Email me a code</button><button id="again" type="button" hidden>Send a new code</button><button id="cancel" type="button">Close</button><button id="helpFromLogin" type="button">Trouble signing in?</button>
 </form>
 <a id="open" hidden target="_blank" rel="noopener"></a>
+<button id="helpOpen" type="button">Help<span id="helpDot" hidden></span></button>
+<section id="help" hidden aria-label="Help">
+<header><b>Stay Natural Help</b><button id="helpClose" type="button">Close</button></header>
+<div id="helpLog" role="log" aria-live="polite"></div>
+<form id="helpForm"><input id="helpText" maxlength="600" placeholder="Type your problem" aria-label="Type your problem" autocomplete="off"><button>Send</button></form>
+</section>
 <script src="config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.min.js"></script>
 <script src="store-demo.js"></script>
@@ -36,4 +44,6 @@
 <script src="notify.js"></script>
 <script src="passkey.js"></script>
 <script src="google.js"></script>
+<script src="help-rules.js"></script>
+<script src="help.js"></script>
 </body></html>

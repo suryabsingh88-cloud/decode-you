@@ -13,6 +13,14 @@
     await store.save('push_subscriptions', { endpoint: sub.endpoint, sub: sub.toJSON() }, ['endpoint']);
     try { localStorage.setItem('sn-push', '1'); } catch (e) {}
   }
+  // Used by Help: register this phone again, replacing a registration the server no longer has.
+  window.snPush = { async register() {
+    const reg = await navigator.serviceWorker.ready;
+    let sub = await reg.pushManager.getSubscription();
+    if (sub && !(await store.rows('push_subscriptions')).some((r) => r.endpoint === sub.endpoint)) { await sub.unsubscribe(); sub = null; }
+    await register(reg, sub);
+    bar.hidden = true;
+  } };
   const show = (text, button) => { tip.textContent = text; btn.hidden = !button; btn.disabled = false; bar.hidden = false; };
   // Runs on every open and every return to the app, so a lost registration repairs itself.
   async function repair() {
