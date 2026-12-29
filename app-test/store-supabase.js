@@ -17,6 +17,8 @@ window.supabaseStore = function (cfg) {
     // Face ID / fingerprint. Only for someone who has already signed in once by email.
     async passkeyIn() { const { error } = await sb.auth.signInWithPasskey(); return !error; },
     async passkeyAdd() { const { error } = await sb.auth.registerPasskey(); if (error) throw error; },
+    // Google's signed ID token; the members-only rules still decide who gets in.
+    async googleIn(token, nonce) { const { error } = await sb.auth.signInWithIdToken({ provider: 'google', token, nonce }); return error ? { ok: false, message: error.message } : { ok: true }; },
     async email() { const { data } = await sb.auth.getSession(); return data.session ? data.session.user.email.toLowerCase() : null; },
     async logout() { await sb.auth.signOut(); },
     async hasAccess() { return ok(await sb.rpc('i_have_access')) === true; },
