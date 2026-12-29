@@ -14,6 +14,7 @@
 <p id="demo" hidden>Test copy, made-up members: month@, year@, gift@ or list@example.com. Code 123456.</p>
 <div id="install" hidden><span id="installTip">Keep Stay Natural on your home screen</span><button id="installBtn" type="button">Install</button></div>
 <div id="notify" class="bar" hidden><span id="notifyTip">Get reminders from Stay Natural</span><button id="notifyBtn" type="button">Turn on</button></div>
+<div id="passkeyBar" class="bar" hidden><span id="passkeyTip">Sign in with Face ID or fingerprint next time</span><button id="passkeyAdd" type="button">Set up</button></div>
 <a id="sendLink" class="bar" href="send.html" hidden>Send a notification</a>
 <iframe id="app" title="My Space"></iframe>
 <form id="login" hidden>
@@ -21,14 +22,16 @@
 <label>Email<input id="email" type="email" required autocomplete="email"></label>
 <label id="codeRow" hidden>Code from the email<input id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="8"></label>
 <p id="msg" role="status"></p>
+<button id="passkeyIn" type="button" hidden>Sign in with Face ID or fingerprint</button>
 <button id="go">Email me a code</button><button id="again" type="button" hidden>Send a new code</button><button id="cancel" type="button">Close</button>
 </form>
 <a id="open" hidden target="_blank" rel="noopener"></a>
 <script src="config.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.min.js"></script>
 <script src="store-demo.js"></script>
 <script src="store-supabase.js"></script>
 <script src="bridge.js"></script>
 <script src="install.js"></script>
 <script src="notify.js"></script>
+<script src="passkey.js"></script>
 </body></html>

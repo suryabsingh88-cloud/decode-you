@@ -8,5 +8,5 @@ iframe{flex:1;border:0;width:100%;max-width:760px;margin:0 auto;background:#fff}
 input,button{font:inherit;min-height:44px;width:100%;border-radius:8px;border:1px solid #b9b6aa;padding:0 12px}
 button{background:#3d5a2c;color:#fff;border:0;cursor:pointer}#cancel,#again{background:none;color:#3d5a2c}
 #msg{margin:0;min-height:1.4em}#open{position:fixed;left:12px;right:12px;bottom:12px;background:#2d3a24;color:#fff;padding:12px;border-radius:10px;text-align:center}
-#install,#notify{display:flex;align-items:center;justify-content:center;gap:12px;padding:6px 12px;background:#EAE3D2;font-size:14px}#install button,#notify button{width:auto;min-height:36px;padding:0 16px}
+#install,#notify,#passkeyBar{display:flex;align-items:center;justify-content:center;gap:12px;padding:6px 12px;background:#EAE3D2;font-size:14px}#install button,#notify button,#passkeyBar button{width:auto;min-height:36px;padding:0 16px}
 #sendLink:not([hidden]){display:block;text-align:center;padding:6px 12px;background:#EAE3D2;font-size:14px;color:#A8460E}
