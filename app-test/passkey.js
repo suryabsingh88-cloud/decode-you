@@ -4,7 +4,8 @@
   const store = window.store;
   if (!store || store.demo || !store.passkeyIn || !window.PublicKeyCredential) return;
   const flag = (v) => { try { if (v) localStorage.setItem('sn-passkey', v); return localStorage.getItem('sn-passkey'); } catch (e) { return null; } };
-  $('passkeyIn').hidden = false;
+  // Offered only on a phone where it was set up: elsewhere the phone may list someone else's saved passkey.
+  $('passkeyIn').hidden = flag() !== 'yes';
   $('passkeyIn').addEventListener('click', async () => {
     $('msg').textContent = '';
     let ok = false;
@@ -18,6 +19,7 @@
     const bar = $('passkeyBar');
     bar.hidden = !(await store.email()) || !!flag();
   }
+  $('passkeyNo').addEventListener('click', () => { flag('no'); $('passkeyBar').hidden = true; });
   $('passkeyAdd').addEventListener('click', async () => {
     $('passkeyAdd').disabled = true;
     try {

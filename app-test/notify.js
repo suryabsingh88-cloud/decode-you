@@ -36,7 +36,10 @@
   btn.addEventListener('click', async () => {
     btn.disabled = true;
     try {
-      if ((await Notification.requestPermission()) !== 'granted') { bar.hidden = true; return; }
+      const answer = await Notification.requestPermission();
+      // Never vanish without a word: say what to do when the phone did not say yes.
+      if (answer === 'denied') return show('Notifications are blocked. Allow them for Stay Natural in your phone settings.', false);
+      if (answer !== 'granted') return show('Tap Turn on again, then choose Allow', true);
       const reg = await navigator.serviceWorker.ready;
       await register(reg, await reg.pushManager.getSubscription());
       await store.push('test');
