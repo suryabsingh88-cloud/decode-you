@@ -39,7 +39,7 @@
     const week = []; for (let i = 6; i >= 0; i--) { const d = new Date(day + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() - i); const r = byDay[d.toISOString().slice(0, 10)]; week.push(!!(r && r.practised)); }
     const best = plans.filter((p) => p.ends_at).sort((a, b) => Date.parse(b.ends_at) - Date.parse(a.ends_at))[0];
     return {
-      access: 'member', today: day, name: (prof[0] && prof[0].title) || 'Welcome', note: (prof[0] && prof[0].welcome_message) || '',
+      access: 'member', today: day, name: (prof[0] && prof[0].title) || 'Welcome', note: giftNote(plans) + ((prof[0] && prof[0].welcome_message) || ''),
       daily: dailyLine(lines, day, new Date().getHours(), String(await store.email() || '').toLowerCase()),
       sunday: nextS ? { next: nextS.session_date, link: nextS.join_link || '' } : null,
       theme: t ? { month: month(ym), title: t.title || '', text: t.body || '', practices: String(t.practices || '').split('\n').filter(Boolean).map((l) => { const p = l.split('|'); return [p[0].trim(), (p[1] || 'leaf').trim()]; }), question: t.question || '' } : null,
@@ -51,6 +51,11 @@
       points: 0, plan: best ? { name: best.plan_name || '', end: best.ends_at, renew: best.plan_id === YEAR ? '/yearly-membership' : '/join' } : null,
       reportBought: plans.some((p) => REPORTS.includes(p.plan_id)), manualPending: false
     };
+  }
+  // Christmas gift note, as on the live site (until 1 January).
+  function giftNote(plans) {
+    if (Date.now() >= Date.parse('2027-01-01T00:00:00Z') || !plans.some((p) => p.plan_id === 'a31437f3-488f-4e09-b88b-b7fcd36e2e5f')) return '';
+    return 'Your Christmas gift: the Winter Fire challenge and both books are open now. Your membership, with the Sunday Reset, Morning Reset and the Ageing in Reverse challenge, starts on 1 January. ';
   }
   async function load() {
     try { send({ type: 'memberSpace', ...(await memberSpace()) }); send({ type: 'benefits', benefits: (await Promise.resolve().then(() => store.rpc('my_benefits')).catch(() => [])) || [] }); }
@@ -128,7 +133,7 @@
     ready: load,
     login: () => openLogin(),
     logout: async () => { await store.logout(); frame.src = 'app.html'; dispatchEvent(new Event('myspace-auth')); },
-    go: (m) => { const u = String(m.url || ''); if (u[0] === '/' || u.startsWith('https://www.staynatural.world')) { const a = $('open'); a.href = u[0] === '/' ? 'https://www.staynatural.world' + u : u; a.textContent = 'Open on staynatural.world'; a.hidden = false; setTimeout(() => { a.hidden = true; }, 8000); } },
+    go: (m) => { const u = String(m.url || ''); if (u[0] === '/' || u.startsWith('https://www.staynatural.world/')) { const to = new URL(u, 'https://www.staynatural.world').href; if (!to.startsWith('https://www.staynatural.world/')) return; const w = window.open(to, '_blank'); if (w) { w.opener = null; return; } const a = $('open'); a.href = to; a.textContent = 'Open on staynatural.world'; a.hidden = false; setTimeout(() => { a.hidden = true; }, 8000); } },
     checkin: async (m) => {
       try { const feel = Number(m.feel); if (!(feel >= 1 && feel <= 5)) throw new Error('feel');
         await store.save('check_ins', { day: today(), practised: !!m.practised, feel, sleep: String(m.sleep || '').slice(0, 12), digestion: String(m.digestion || '').slice(0, 12), habit_done: !!m.habit, note: String(m.note || '').replace(/[<>]/g, '').slice(0, 300) }, ['day']); await load();
@@ -136,7 +141,7 @@
     },
     manual: (m) => store.rpc('request_manual_check', { answer: m.answer }),
     bookReq: async () => send({ type: 'book', ...((await store.rpc('my_book_card')) || { show: false }) }),
-    claimBook: async () => send({ type: 'bookCode', ...((await store.rpc('claim_book_code')) || { ok: false }) }),
+    claimBook: async () => { const r = (await store.rpc('claim_book_code')) || { ok: false }; send({ type: 'bookCode', ...r }); if (r.reason === 'none' && !store.demo) handlers.go({ url: '/my-space' }); },
     libReq: async () => send({ type: 'lib', ...(await library()) }),
     libChapter: async (m) => { const c = (await store.rows('book_chapters')).find((c) => c.book_id === m.book && c.idx === Number(m.idx)); send({ type: 'libChapterData', book: m.book, idx: m.idx, ok: !!c, html: c ? c.html : '' }); },
     libSave: (m) => store.save('reading_progress', { book_id: String(m.book), ch: Number(m.ch) || 0, pos: Math.min(1, Math.max(0, Number(m.pos) || 0)), pct: Math.min(100, Math.max(0, Number(m.pct) || 0)), updated_at: new Date().toISOString() }, ['book_id']),
