@@ -6,7 +6,10 @@
   const bytes = (k) => Uint8Array.from(atob(k.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
   async function check() {
     const reg = await navigator.serviceWorker.ready;
-    bar.hidden = !(await store.email()) || Notification.permission === 'denied' || !!(await reg.pushManager.getSubscription());
+    const email = await store.email(), sub = await reg.pushManager.getSubscription();
+    bar.hidden = !email || Notification.permission === 'denied' || !!sub;
+    // The server may have dropped this device; put it back whenever the app is opened.
+    if (email && sub && Notification.permission === 'granted') await store.save('push_subscriptions', { endpoint: sub.endpoint, sub: sub.toJSON() }, ['endpoint']);
   }
   btn.addEventListener('click', async () => {
     btn.disabled = true;
