@@ -5,12 +5,15 @@ window.supabaseStore = function (cfg) {
   return {
     async refresh() { const email = await this.email(); if (email) await sb.functions.invoke('check-plan', { body: { email } }); },
     async push(action, extra) { const r = await sb.functions.invoke('push', { body: { action, ...extra } }); if (r.error) throw r.error; return r.data; },
-    async requestCode(email) {
+    async requestCode(email, back) {
       await sb.functions.invoke('check-plan', { body: { email } });
-      const { error } = await sb.auth.signInWithOtp({ email, options: { shouldCreateUser: true, emailRedirectTo: location.href.split('#')[0] } });
+      const { error } = await sb.auth.signInWithOtp({ email, options: { shouldCreateUser: true, emailRedirectTo: back || location.href.split('#')[0] } });
       return error ? { ok: false, message: error.message } : { ok: true, link: !cfg.emailCode };
     },
     async verify(email, token) { const { error } = await sb.auth.verifyOtp({ email, token, type: 'email' }); return error ? { ok: false, message: 'That code is not right or has expired.' } : { ok: true }; },
+    // The waiting side of "Approve": null until the button in the email has been tapped.
+    async claim(secret) { const r = await sb.functions.invoke('approve', { body: { action: 'claim', secret } }); return r.data ? r.data.t : null; },
+    async verifyLink(token_hash) { const { error } = await sb.auth.verifyOtp({ token_hash, type: 'email' }); return !error; },
     async email() { const { data } = await sb.auth.getSession(); return data.session ? data.session.user.email.toLowerCase() : null; },
     async logout() { await sb.auth.signOut(); },
     async hasAccess() { return ok(await sb.rpc('i_have_access')) === true; },

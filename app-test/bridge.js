@@ -158,35 +158,59 @@
     const email = $('email').value.trim().toLowerCase();
     try {
       if ($('codeRow').hidden) {
-        const r = await store.requestCode(email); if (!r.ok) return say(r.message);
+        const ask = window.MYSPACE_CONFIG.approve && !store.demo ? await newRequest() : null;
+        const r = await store.requestCode(email, ask && new URL('approve.html?r=' + ask.hash, location.href).href); if (!r.ok) return say(r.message);
         if (r.link) return say('Check your email and tap the sign-in link.');
-        pending(email);
+        pending(email, ask);
         codeStep();
       } else {
         const r = await store.verify(email, $('code').value.trim()); if (!r.ok) return say(r.message);
-        pending(null); closeLogin(); frame.src = 'app.html'; dispatchEvent(new Event('myspace-auth'));
+        signedIn();
       }
     } catch (e) { console.error(e); say('Something went wrong. Please try again.'); }
   });
   // Phones often reload the page while you read the email, so remember that a code is waiting (under an hour).
-  function pending(email) {
+  function pending(email, ask) {
     try {
       if (email === null) return localStorage.removeItem('snCode');
-      if (email) return localStorage.setItem('snCode', JSON.stringify({ email, at: Date.now() }));
-      const p = JSON.parse(localStorage.getItem('snCode'));
-      return p && Date.now() - p.at < 55 * 60000 ? p.email : '';
+      if (email) return localStorage.setItem('snCode', JSON.stringify({ email, at: Date.now(), ...ask }));
+      const p = waiting();
+      return p ? p.email : '';
     } catch (e) { return ''; }
   }
+  function waiting() {
+    try { const p = JSON.parse(localStorage.getItem('snCode')); return p && Date.now() - p.at < 55 * 60000 ? p : null; } catch (e) { return null; }
+  }
+  async function newRequest() {
+    const hex = (b) => Array.from(new Uint8Array(b), (x) => x.toString(16).padStart(2, '0')).join('');
+    const secret = hex(crypto.getRandomValues(new Uint8Array(32)));
+    return { secret, hash: hex(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(secret))) };
+  }
+  function signedIn() { clearTimeout(poll); pending(null); closeLogin(); frame.src = 'app.html'; dispatchEvent(new Event('myspace-auth')); }
+  // While the email is open, watch for the tap on "Approve" (for up to 15 minutes).
+  let poll = 0;
+  async function watch() {
+    clearTimeout(poll);
+    const p = waiting(); if (!p || !p.secret || $('login').hidden || Date.now() - p.at > 15 * 60000) return;
+    try {
+      const t = await store.claim(p.secret);
+      if (t && await store.verifyLink(t)) return signedIn();
+    } catch (e) { console.error(e); }
+    poll = setTimeout(watch, 2500);
+  }
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') watch(); });
   function codeStep() {
     $('codeRow').hidden = false; $('again').hidden = false; $('email').readOnly = true; $('code').focus(); $('go').textContent = 'Sign in';
-    say(store.demo ? 'Demo: the code is 123456.' : 'Code sent. It can take a minute. Use the newest email only.');
+    const p = waiting();
+    say(store.demo ? 'Demo: the code is 123456.' : p && p.hash ? 'Open the newest email and tap Approve. Your number is ' + (10 + (parseInt(p.hash.slice(0, 6), 16) % 90)) + '. Or type the code.' : 'Code sent. It can take a minute. Use the newest email only.');
+    watch();
   }
   function openLogin() {
     $('login').hidden = false;
     const email = pending();
     if (email) { $('email').value = email; codeStep(); } else $('email').focus();
   }
-  function closeLogin() { $('login').hidden = true; $('login').reset(); $('codeRow').hidden = true; $('email').readOnly = false; $('go').textContent = 'Email me a code'; $('again').hidden = true; say(''); }
+  function closeLogin() { clearTimeout(poll); $('login').hidden = true; $('login').reset(); $('codeRow').hidden = true; $('email').readOnly = false; $('go').textContent = 'Email me a code'; $('again').hidden = true; say(''); }
   $('cancel').addEventListener('click', () => { closeLogin(); load(); });
   // Sign in as soon as the whole code is typed or pasted.
   $('code').addEventListener('input', () => { if (!store.demo && /^\d{8}$/.test($('code').value.trim())) $('login').requestSubmit(); });
