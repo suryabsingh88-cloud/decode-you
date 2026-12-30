@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Food plan preview</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#FAF6EE;color:#2D3A24;font:16px/1.5 Montserrat,sans-serif}main{max-width:480px;margin:0 auto;padding:16px}
+h1{font-size:22px;margin:4px 0}.sub{color:#556B3E;font-size:13px;margin:0 0 12px}
+nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+button{font:inherit;cursor:pointer;border:1px solid #556B3E;background:none;color:inherit;border-radius:20px;padding:8px 14px}
+button:disabled{opacity:.3}button[aria-pressed=true]{background:#556B3E;color:#fff}
+.card{background:#fff;border-radius:16px;padding:14px;margin-bottom:10px}.card small{color:#556B3E;font-weight:600;display:block}
+.card b{display:block}summary{color:#A8460E;font-weight:700;cursor:pointer;margin:6px 0}
+.ticks{display:flex;gap:8px;margin-top:8px}.ticks button{font-size:13px;padding:6px 12px}
+ul,ol{padding-left:20px}textarea{width:100%;box-sizing:border-box;font:inherit;border:1px solid #e3d9c4;border-radius:12px;padding:10px}
+</style></head><body><main>
+<h1>My food plan</h1><p class="sub">Preview for Surya. Sample content; ticks stay on this device only.</p>
+<nav><button id="prev" aria-label="Previous day">‹</button><b id="day" aria-live="polite"></b><button id="next" aria-label="Next day">›</button></nav>
+<div id="meals"></div>
+<div class="card"><small>Evening note (optional)</small><textarea id="note" rows="2" aria-label="Evening note"></textarea></div>
+<p class="sub">Vegetarian, no eggs. A wellbeing food plan, not medical advice. Check labels for allergens.</p>
+</main><script>
+var P={"B": [["Spiced oats with stewed apple", "Oats (gluten)"], ["Vegetable semolina upma", "Wheat (gluten), mustard"], ["Quinoa and pea upma", "Mustard"], ["Rice porridge with ginger and coriander", "None"], ["Cinnamon oat and flax porridge", "Oats (gluten)"], ["Buckwheat pancakes with mint chutney", "None"], ["Savoury cracked wheat with carrot and peas", "Wheat (gluten)"], ["Steamed idli with coconut chutney", "Mustard"], ["Gram flour pancakes with courgette", "None"], ["Millet porridge with stewed pear", "None"], ["Rice flake poha with vegetables", "Mustard"], ["Barley porridge with cardamom", "Barley (gluten)"]], "L": [["Yellow lentils, rice and greens", "None"], ["Mung bean and rice khichdi", "None"], ["Millet bowl with lentils and greens", "None"], ["Flatbread, squash and lentil pot", "Wheat (gluten)"], ["Chickpea and spinach stew with rice", "None"], ["Red lentil and pumpkin curry with rice", "None"], ["Kidney bean stew with rice", "None"], ["Quinoa bowl with roasted roots and hummus", "Sesame"], ["Vegetable pulao with yoghurt raita", "Milk"], ["Paneer and pea curry with flatbread", "Milk, wheat (gluten)"], ["Tofu and green vegetable stir-fry with rice", "Soya"], ["Sambar with rice", "Mustard"], ["Barley and vegetable one-pot", "Barley (gluten)"], ["Black-eyed bean curry with millet", "None"], ["Cabbage and carrot sabzi, dal and rice", "Mustard"], ["Buckwheat and mushroom pilaf", "None"]], "D": [["Vegetable and mung dal soup", "None"], ["Red lentil and carrot broth with courgette", "None"], ["Pumpkin and bottle gourd soup", "None"], ["Pureed courgette and split lentil soup", "None"], ["Carrot, ginger and coriander soup", "None"], ["Leek and potato soup (no cream)", "None"], ["Mixed vegetable clear broth with rice noodles", "None"], ["Spinach and mung soup", "None"], ["Light vegetable stew with flatbread", "Wheat (gluten)"], ["Soft vegetable khichdi", "None"], ["Butternut squash and red lentil soup", "None"], ["Beetroot and carrot soup", "None"], ["Green pea and mint soup", "None"], ["Vegetable barley broth", "Barley (gluten)"], ["Sweet potato and lentil stew", "None"], ["Cauliflower and cumin soup", "None"]], "R": {"Spiced oats with stewed apple": {"t": "15 minutes", "i": ["50 g porridge oats", "250 ml water or oat drink", "1 apple, chopped", "Pinch of cinnamon", "A little grated ginger"], "m": ["Stew the apple with the cinnamon and a splash of water for 5 minutes.", "Add the oats, liquid and ginger.", "Simmer for 6 minutes, stirring."]}, "Yellow lentils, rice and greens": {"t": "35 minutes", "i": ["50 g split mung dal or yellow lentils, rinsed", "60 g basmati rice", "2 handfuls spinach or kale", "1 tsp oil, half tsp cumin, pinch of turmeric, a little grated ginger", "Salt to taste"], "m": ["Simmer the lentils with turmeric and 300 ml water for 25 minutes.", "Cook the rice as the packet says.", "Warm the oil with cumin and ginger, then stir half into the lentils.", "Sauté the greens in the rest for 3 minutes and serve together."]}, "Vegetable and mung dal soup": {"t": "35 minutes", "i": ["50 g split mung dal, rinsed", "1 carrot and half a courgette, chopped", "1 tsp oil, half tsp cumin, pinch of turmeric, a little grated ginger", "600 ml water", "Salt to taste"], "m": ["Warm the oil and cook the cumin and ginger for 1 minute.", "Add the dal, turmeric and water.", "Simmer for 20 minutes, then add the vegetables.", "Cook for 10 more minutes until soft, and season."]}}},d=0,key='food-preview',S={};
+try{S=JSON.parse(localStorage.getItem(key))||{}}catch(e){}
+function save(){try{localStorage.setItem(key,JSON.stringify(S))}catch(e){}}
+function el(t,x,p){var e=document.createElement(t);if(x)e.textContent=x;if(p)p.appendChild(e);return e}
+function show(){
+  var meals=[['Early morning',['Warm water with a pinch of dry ginger','None'],1],['Breakfast',P.B[d%12]],['Lunch',P.L[d%16]],['Afternoon',['One seasonal fruit, on its own','None'],1],['Dinner',P.D[d%16]],['Bedtime',['Warm nutmeg water','None'],1]];
+  var box=document.getElementById('meals');box.textContent='';
+  meals.forEach(function(m){
+    var c=el('div','',box);c.className='card';el('small',m[0],c);el('b',m[1][0],c);
+    if(m[1][1]!=='None')el('small','Contains: '+m[1][1],c);
+    if(!m[2]){var r=P.R[m[1][0]],x=el('details','',c);el('summary','Recipe',x);
+      if(r){el('small',r.t+', one person',x);var u=el('ul','',x);r.i.forEach(function(i){el('li',i,u)});var o=el('ol','',x);r.m.forEach(function(i){el('li',i,o)})}
+      else el('p','Method is written once the recipe list is approved.',x)}
+    var t=el('div','',c);t.className='ticks';var k=d+':'+m[0];
+    ['Done','Swapped','Skipped'].forEach(function(n){var b=el('button',n,t);b.setAttribute('aria-pressed',S[k]===n);
+      b.onclick=function(){S[k]=S[k]===n?'':n;save();[].forEach.call(t.children,function(q){q.setAttribute('aria-pressed',S[k]===q.textContent)})}})
+  });
+  document.getElementById('day').textContent='Day '+(d+1)+' of 30';
+  document.getElementById('note').value=S[d+':note']||'';
+  document.getElementById('prev').disabled=d===0;document.getElementById('next').disabled=d===29;
+}
+document.getElementById('prev').onclick=function(){d--;show()};
+document.getElementById('next').onclick=function(){d++;show()};
+document.getElementById('note').oninput=function(){S[d+':note']=this.value;save()};
+show();
+</script></body></html>
