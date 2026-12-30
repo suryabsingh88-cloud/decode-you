@@ -130,12 +130,14 @@ if((S.materials||[]).length)out.push(card([el('div',{cls:'eb',text:'Practice'}),
 out.push(teaser());return out;
 }
 function waCard(){return card([el('div',{cls:'eb',text:'Questions?'}),el('a',{cls:'btn go',href:'https://wa.me/447748424018',target:'_blank',rel:'noopener',style:'text-decoration:none'},['Message Surya on WhatsApp']),el('div',{cls:'m',text:'One tap opens a chat with me.',style:'text-align:center'})]);}
+function skyCard(){if(!S.sky)return null;return card([el('div',{cls:'eb',text:'Made for you'}),el('h2',{text:'Your Living Sky'}),el('p',{cls:'m',text:'Your birth sky in 3D. Turn it, zoom in and move through the years.'}),el('button',{cls:'btn go',style:'min-height:46px;padding:0 22px',onclick:function(){post({type:'skyOpen'});}},['Open my sky'])]);}
 function guidanceView(){
 var G=S.guidance||[];
+if(!G.length&&S.sky)return [skyCard(),buyReports(),waCard()];
 if(!G.length&&buyReports())return [buyReports(),waCard()];
 if(!G.length)return [card([el('div',{cls:'center',style:'min-height:48vh;padding:10px'},[el('div',{cls:'big-ic'},[ico('lotus',48,1.4)]),el('h2',{text:'Your guidance will appear here'}),el('p',{cls:'m',text:'Surya adds your personal reports, audio and practices as they are ready. You will see a notice here.'})])]),waCard()];
 var reports=G.filter(function(g){return g.type==='pdf';}),media=G.filter(function(g){return g.type==='audio'||g.type==='video';}),notes=G.filter(function(g){return g.type==='note';});
-var out=[buyReports()];
+var out=[skyCard(),buyReports()];
 if(reports.length)out.push(card([el('div',{cls:'eb',text:'My reports'}),el('h2',{text:'Reports'}),el('div',{cls:'grid2'},reports.map(function(r){return el('a',{cls:'tile',href:r.link,target:'_blank',rel:'noopener',style:'min-height:150px;justify-content:center;text-align:center;padding:16px 10px'},[I(r.title.indexOf('Life')>=0?'star':'leaf','ib'),el('span',{text:r.title}),el('span',{cls:'m',text:'PDF · '+r.date,style:'font-size:12px'})]);}))]));
 if(media.length)out.push(card([el('div',{cls:'eb',text:'Listen and watch'}),el('h2',{text:'For you'})].concat(media.map(function(r){return el('a',{cls:'row',href:(mediaSrc(r.link)?'#':r.link),target:'_blank',rel:'noopener',onclick:function(e){if(mediaSrc(r.link)){e.preventDefault();openMedia(r.link,r.title)}}},[I(r.type==='audio'?'head':'video'),el('div',{cls:'g'},[el('div',{cls:'t',text:r.title}),el('div',{cls:'m',text:(r.type==='audio'?'Audio':'Video')+' · '+r.date})]),el('span',{cls:'go-i'},[ico('play',16)])]);}))));
 notes.forEach(function(n){out.push(card([el('div',{cls:'eb',text:'Personal practice'}),el('h2',{text:n.title}),el('p',{cls:'daily',text:n.text,style:'font-size:22px'}),el('div',{cls:'m',text:'From Surya · '+n.date})]));});

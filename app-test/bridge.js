@@ -16,6 +16,20 @@
     let h = 0; for (const c of email + day) h = (h * 31 + c.charCodeAt(0)) | 0;
     return pool.length ? pool[Math.abs(h) % pool.length].body : '';
   }
+  // "Your Living Sky": only the signed-in member's own birth details come back (row level security).
+  async function mySky() { try { const r = (await store.rows('birth_sky'))[0]; return r ? r.data : null; } catch (e) { return null; } }
+  function closeSky() { const box = $('skyBox'); if (box) box.remove(); window.SKY_LOCK = null; }
+  async function openSky() {
+    const data = (await member()) && (await mySky()); if (!data) return;
+    closeSky(); window.SKY_LOCK = data;
+    const box = document.createElement('div'); box.id = 'skyBox';
+    box.style.cssText = 'position:fixed;inset:0;z-index:1000;background:#11160e;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)';
+    const back = document.createElement('button'); back.type = 'button'; back.textContent = '\u2190 Back to My Space'; back.onclick = closeSky;
+    back.style.cssText = 'align-self:flex-start;width:auto;margin:8px;padding:8px 14px;border:0;border-radius:8px;background:#FAF6EE;color:#2D3A24;font:600 14px system-ui,sans-serif';
+    const view = document.createElement('iframe'); view.title = 'Your Living Sky'; view.src = 'sky.html'; view.allow = 'fullscreen'; view.style.cssText = 'flex:1;border:0;width:100%';
+    box.append(back, view); document.body.appendChild(box);
+  }
+  addEventListener('myspace-auth', closeSky);
   async function memberSpace() {
     if (!(await store.email())) return { visitor: true };
     // A member who has just renewed is still "lapsed" here until Wix is asked again.
@@ -39,7 +53,7 @@
     const week = []; for (let i = 6; i >= 0; i--) { const d = new Date(day + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() - i); const r = byDay[d.toISOString().slice(0, 10)]; week.push(!!(r && r.practised)); }
     const best = plans.filter((p) => p.ends_at).sort((a, b) => Date.parse(b.ends_at) - Date.parse(a.ends_at))[0];
     return {
-      access: 'member', today: day, name: (prof[0] && prof[0].title) || 'Welcome', note: giftNote(plans) + ((prof[0] && prof[0].welcome_message) || ''),
+      access: 'member', sky: !!(await mySky()), today: day, name: (prof[0] && prof[0].title) || 'Welcome', note: giftNote(plans) + ((prof[0] && prof[0].welcome_message) || ''),
       daily: dailyLine(lines, day, new Date().getHours(), String(await store.email() || '').toLowerCase()),
       sunday: nextS ? { next: nextS.session_date, link: nextS.join_link || '' } : null,
       theme: t ? { month: month(ym), title: t.title || '', text: t.body || '', practices: String(t.practices || '').split('\n').filter(Boolean).map((l) => { const p = l.split('|'); return [p[0].trim(), (p[1] || 'leaf').trim()]; }), question: t.question || '' } : null,
@@ -131,6 +145,7 @@
       send({ type: 'usageData', ok: true, now: Date.now(), rows: rows.map((r) => ({ seen: Date.parse(r.last_seen_at), name: r.email, email: r.email, start: Date.parse(r.started_at), minutes: Number(r.minutes), places: JSON.stringify(r.places || {}), timeline: JSON.stringify(r.timeline || []) })) });
     },
     ready: load,
+    skyOpen: openSky,
     login: () => openLogin(),
     logout: async () => { await store.logout(); frame.src = 'app.html'; dispatchEvent(new Event('myspace-auth')); },
     go: (m) => { const u = String(m.url || ''); if (u[0] === '/' || u.startsWith('https://www.staynatural.world/')) { const to = new URL(u, 'https://www.staynatural.world').href; if (!to.startsWith('https://www.staynatural.world/')) return; const w = window.open(to, '_blank'); if (w) { w.opener = null; return; } const a = $('open'); a.href = to; a.textContent = 'Open on staynatural.world'; a.hidden = false; setTimeout(() => { a.hidden = true; }, 8000); } },
