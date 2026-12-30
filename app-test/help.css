@@ -18,3 +18,5 @@
 #helpForm button{width:auto;padding:0 18px}
 #helpFromLogin{background:none;color:#3d5a2c;text-decoration:underline}
 #inboxLink:not([hidden]),#audLink:not([hidden]){display:block;text-align:center;padding:6px 12px;background:#F6E7C1;font-size:14px;color:#A8460E}
+#remindOpen{position:fixed;left:12px;bottom:calc(98px + env(safe-area-inset-bottom));z-index:5;display:flex;align-items:center;min-height:40px;padding:0 16px;border-radius:999px;background:#FAF6EE;color:#2d3a24;border:1px solid #D9B25C;font-weight:700;text-decoration:none;box-shadow:0 6px 18px rgba(42,30,10,.25)}
+#remindOpen[hidden]{display:none}
