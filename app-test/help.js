@@ -170,10 +170,10 @@
     const r = await call('history');
     if (r.ok) $('helpDot').hidden = !r.messages.some((m) => m.sender === 'team' && m.id > Number(get('sn-help-seen') || 0));
     const w = await call('waiting').catch(() => null);
-    if (w && w.ok) { const a = $('inboxLink'); a.textContent = w.waiting ? 'Help messages waiting: ' + w.waiting : 'Help messages'; a.hidden = false; }
+    if (w && w.ok) { const a = $('inboxLink'); a.textContent = w.waiting ? 'Help messages waiting: ' + w.waiting : 'Help messages'; a.hidden = false; $('audLink').hidden = false; }
   }
   const check = () => badge().catch((e) => console.error(e));
-  addEventListener('myspace-auth', () => { started = null; $('inboxLink').hidden = true; check(); });
+  addEventListener('myspace-auth', () => { started = null; $('inboxLink').hidden = true; $('audLink').hidden = true; check(); });
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') check(); });
   check();
   if (location.hash === '#help') open().catch(fail);

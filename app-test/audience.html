@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Who sees what</title>
+<style>
+body{margin:0;background:#FAF6EE;color:#2D3A24;font:16px/1.4 system-ui,sans-serif}
+main{max-width:520px;margin:0 auto;padding:22px 16px;display:grid;gap:12px}
+h1{font-size:22px;margin:0}h2{font-size:18px;margin:14px 0 0}h3{font-size:14px;margin:8px 0 0;color:#556B3E}
+p{margin:0}a{color:#A8460E}
+.row{display:grid;gap:6px;padding:10px;background:#fff;border:1px solid #E6B84C;border-radius:10px}
+.row b{font-weight:600;overflow-wrap:anywhere}
+.pick{display:flex;gap:8px;flex-wrap:wrap}
+select{font:inherit;padding:8px;border:1px solid #D9B25C;border-radius:8px;background:#fff;color:inherit;max-width:100%}
+</style></head><body><main>
+<a href="./">Back to the app</a>
+<h1>Who sees what</h1>
+<p id="msg" role="status">Checking…</p>
+<div id="members"></div>
+<div id="content"></div>
+</main>
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="store-supabase.js"></script>
+<script>
+(async () => {
+  const store = window.supabaseStore(window.MYSPACE_CONFIG), $ = (i) => document.getElementById(i);
+  const el = (tag, text, cls) => { const e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; return e; };
+  const COUNTRIES = [['', 'Country not set'], ['IN', 'India'], ['GB', 'United Kingdom'], ['IE', 'Ireland'], ['US', 'United States'], ['CA', 'Canada'], ['AE', 'UAE'], ['AU', 'Australia'], ['DE', 'Germany'], ['FR', 'France'], ['NL', 'Netherlands'], ['CH', 'Switzerland'], ['SG', 'Singapore']];
+  const LANGS = [['', 'English'], ['hi', 'Hindi']];
+  const WHO = [['', 'Every country'], ['only:IN', 'India only'], ['not:IN', 'Everyone outside India'], ['only:GB', 'United Kingdom only']];
+  const READ = [['', 'Every language'], ['en', 'English readers only'], ['hi', 'Hindi readers only']];
+  const select = (options, value, label) => {
+    const s = el('select'); s.setAttribute('aria-label', label);
+    if (value && !options.some((o) => o[0] === value)) options = options.concat([[value, value]]);
+    options.forEach(([v, t]) => s.add(new Option(t, v)));
+    s.value = value || ''; return s;
+  };
+  async function save(call, args) {
+    $('msg').textContent = 'Saving…';
+    try { await store.rpc(call, args); $('msg').textContent = 'Saved.'; }
+    catch (e) { console.error(e); $('msg').textContent = 'That did not save. Reload the page and try again.'; }
+  }
+  function row(box, title, selects, onChange) {
+    const r = el('div', '', 'row'), pick = el('div', '', 'pick');
+    r.append(el('b', title)); selects.forEach((s) => { s.onchange = onChange; pick.append(s); });
+    r.append(pick); box.append(r);
+  }
+  let data;
+  try { data = await store.rpc('audience_admin'); }
+  catch (e) { $('msg').textContent = 'Only the owner can open this. Sign in to the app first.'; return; }
+  $('msg').textContent = 'Changes save at once. A member sees them the next time they open the app.';
+  const m = $('members'); m.append(el('h2', 'Members'));
+  data.members.forEach((x) => {
+    const c = select(COUNTRIES, x.country, 'Country'), l = select(LANGS, x.language, 'Language');
+    row(m, (x.name ? x.name + ' · ' : '') + x.email, [c, l], () => save('set_member_audience', { p_email: x.email, p_country: c.value, p_language: l.value }));
+  });
+  const box = $('content'); box.append(el('h2', 'Content'));
+  const HEAD = { slide: 'Home slides', library: 'Library', book: 'Books', material: 'Practice sheets', line: 'Daily lines' };
+  let last = '';
+  data.content.forEach((x) => {
+    if (x.kind !== last) { last = x.kind; box.append(el('h3', HEAD[x.kind])); }
+    const now = x.only ? 'only:' + x.only.join(',') : x.not ? 'not:' + x.not.join(',') : '';
+    const w = select(WHO, now, 'Countries'), l = select(READ, x.lang ? x.lang.join(',') : '', 'Languages');
+    row(box, x.title, [w, l], () => {
+      const [mode, list] = w.value.split(':');
+      save('set_content_audience', { p_kind: x.kind, p_ref: x.ref, p_only: mode === 'only' ? list.split(',') : null, p_not: mode === 'not' ? list.split(',') : null, p_lang: l.value ? l.value.split(',') : null });
+    });
+  });
+})();
+</script>
+</body></html>

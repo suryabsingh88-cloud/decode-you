@@ -17,4 +17,4 @@
 #helpForm input{flex:1;min-width:0;font-size:16px}
 #helpForm button{width:auto;padding:0 18px}
 #helpFromLogin{background:none;color:#3d5a2c;text-decoration:underline}
-#inboxLink:not([hidden]){display:block;text-align:center;padding:6px 12px;background:#F6E7C1;font-size:14px;color:#A8460E}
+#inboxLink:not([hidden]),#audLink:not([hidden]){display:block;text-align:center;padding:6px 12px;background:#F6E7C1;font-size:14px;color:#A8460E}
