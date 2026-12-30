@@ -6,10 +6,13 @@ body{margin:0;background:#FAF6EE;color:#2D3A24;font:16px/1.5 system-ui,sans-seri
 main{max-width:420px;margin:0 auto;padding:24px 18px;display:grid;gap:14px}
 h1{font-size:22px;margin:0}
 label{display:grid;gap:4px;font-weight:600}
-input,textarea{font:inherit;padding:10px;border:1px solid #D9B25C;border-radius:10px;background:#fff;color:inherit}
+input,textarea,select{width:100%;box-sizing:border-box;font:inherit;padding:10px;border:1px solid #D9B25C;border-radius:10px;background:#fff;color:inherit}
 button{font:inherit;font-weight:700;padding:12px;border:0;border-radius:24px;background:#2D3A24;color:#FAF6EE}
 button:disabled{opacity:.5}
 a{color:#A8460E}
+h2{font-size:18px;margin:8px 0 0}
+.row{display:grid;gap:4px;padding:10px;background:#fff;border:1px solid #E6B84C;border-radius:10px;overflow-wrap:anywhere}
+.row button{justify-self:start;padding:6px 14px;background:#fff;color:#A8460E;border:1px solid #D9B25C}
 </style></head><body><main>
 <a href="./">Back to the app</a>
 <h1>Send a notification</h1>
@@ -17,9 +20,14 @@ a{color:#A8460E}
 <form id="f">
 <label>Title<input id="title" maxlength="60" value="Stay Natural" required></label>
 <label>Message<textarea id="message" maxlength="200" rows="4" required></textarea></label>
+<label>Country<select id="country"><option value="">Every country</option><option value="IN">India only</option><option value="not:IN">Everyone outside India</option><option value="GB">United Kingdom only</option></select></label>
+<label>Plan<select id="plan"><option value="">Every plan</option></select></label>
+<label>Plan ending<select id="ending"><option value="0">Any time</option><option value="7">Within 7 days</option><option value="14">Within 14 days</option><option value="30">Within 30 days</option></select></label>
+<label>Send at (leave empty to send now)<input id="at" type="datetime-local"></label>
 <button id="go" disabled>Send</button>
 </form>
 <p id="msg" role="status"></p>
+<section id="later"></section>
 </main>
 <script src="config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
@@ -27,22 +35,59 @@ a{color:#A8460E}
 <script>
 (async () => {
   const store = window.supabaseStore(window.MYSPACE_CONFIG), $ = (i) => document.getElementById(i);
-  let devices = 0, armed = false;
-  const label = () => { armed = false; $('go').textContent = devices ? 'Send to ' + devices + (devices > 1 ? ' devices' : ' device') : 'No devices yet'; $('go').disabled = !devices; };
-  try {
-    devices = (await store.push('count')).devices;
-    $('who').textContent = 'Test stage: this reaches only test logins that have tapped Turn on.';
+  let devices = 0, armed = false, asked = 0;
+  const audience = () => ({ country: $('country').value, plan: $('plan').value, ending: Number($('ending').value) });
+  const label = () => {
+    armed = false;
+    const n = devices + (devices === 1 ? ' device' : ' devices');
+    $('go').textContent = $('at').value ? 'Schedule' : devices ? 'Send to ' + n : 'No devices to send to';
+    $('go').disabled = !$('at').value && !devices;
+  };
+  async function count() {
+    const mine = ++asked;
+    $('go').disabled = true;
+    const r = await store.push('count', { audience: audience() });
+    if (mine !== asked) return;
+    devices = r.devices;
+    $('who').textContent = 'Test stage: test logins only. This choice matches ' + r.people + (r.people === 1 ? ' login' : ' logins') + ' and ' + r.devices + (r.devices === 1 ? ' device' : ' devices') + ' with notifications on.';
     label();
-  } catch (e) { $('who').textContent = 'Only the owner can send. Sign in to the app first.'; }
-  $('f').addEventListener('input', () => label());
+  }
+  const describe = (a) => !a ? 'Named test logins' : [a.country === '' ? 'Every country' : $('country').querySelector('option[value="' + a.country + '"]').textContent,
+    a.plan || 'every plan', a.ending ? 'ending within ' + a.ending + ' days' : ''].filter(Boolean).join(', ');
+  async function later() {
+    const r = await store.push('scheduled');
+    if ($('plan').options.length === 1) r.plans.forEach((p) => $('plan').add(new Option(p, p)));
+    const el = (tag, text, cls) => { const e = document.createElement(tag); e.textContent = text || ''; if (cls) e.className = cls; return e; };
+    $('later').replaceChildren(el('h2', r.list.length ? 'Scheduled' : 'Nothing scheduled'));
+    $('later').style.display = 'grid'; $('later').style.gap = '10px';
+    r.list.forEach((x) => {
+      const row = el('div', '', 'row'), off = el('button', 'Cancel');
+      off.type = 'button';
+      off.onclick = async () => { off.disabled = true; try { await store.push('cancel', { id: x.id }); await later(); $('msg').textContent = 'Cancelled.'; } catch (e) { off.disabled = false; $('msg').textContent = 'That did not cancel. Please try again.'; } };
+      row.append(el('b', new Date(x.at).toLocaleString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })), el('span', x.title + ': ' + x.body), el('small', describe(x.audience)), off);
+      $('later').append(row);
+    });
+  }
+  try { await later(); await count(); } catch (e) { $('who').textContent = 'Only the owner can send. Sign in to the app first.'; return; }
+  ['country', 'plan', 'ending'].forEach((i) => $(i).addEventListener('change', () => count().catch(() => { $('msg').textContent = 'Could not check who this reaches. Please try again.'; })));
+  ['title', 'message', 'at'].forEach((i) => $(i).addEventListener('input', label));
   $('f').addEventListener('submit', async (e) => {
     e.preventDefault();
-    if (!armed) { armed = true; $('go').textContent = 'Tap again to send'; return; }
+    const at = $('at').value ? new Date($('at').value) : null;
+    if (at && at.getTime() <= Date.now()) { $('msg').textContent = 'Pick a time in the future.'; return; }
+    if (!armed) { armed = true; $('go').textContent = at ? 'Tap again to schedule' : 'Tap again to send'; return; }
     $('go').disabled = true;
+    const what = { title: $('title').value, message: $('message').value, audience: audience() };
     try {
-      const r = await store.push('send', { title: $('title').value, message: $('message').value });
-      $('msg').textContent = 'Sent to ' + r.sent + ' of ' + r.devices + '.';
-    } catch (x) { $('msg').textContent = 'That did not send. Please try again.'; }
+      if (at) {
+        await store.push('schedule', { ...what, at: at.toISOString() });
+        $('msg').textContent = 'Scheduled. It goes within 5 minutes of that time.';
+        $('at').value = ''; await later();
+      } else {
+        const r = await store.push('send', what);
+        $('msg').textContent = 'Sent to ' + r.sent + ' of ' + r.devices + '.';
+      }
+    } catch (x) { $('msg').textContent = 'That did not ' + (at ? 'schedule' : 'send') + '. Please try again.'; }
     label();
   });
 })();
