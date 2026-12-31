@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Stay Natural R&amp;D Living Sky</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<meta name="theme-color" content="#0D1018">
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:#0D1018;color:#E8E6E0;font:15px/1.5 system-ui,sans-serif}
+[hidden]{display:none!important}
+.card{max-width:420px;margin:0 auto;padding:40px 20px;text-align:center}.card img{width:150px}
+h1{font-size:20px;font-weight:600;margin:14px 0 4px}p{color:#A9ACB4;margin:6px 0 14px}
+input[type=email],input[type=text]{width:100%;padding:11px;margin:5px 0;background:#161A24;border:1px solid #333948;border-radius:6px;color:inherit;font:inherit}
+button{padding:9px 16px;background:#161A24;border:1px solid #333948;border-radius:6px;color:inherit;font:inherit;cursor:pointer}
+button.main{background:#C6A15B;border-color:#C6A15B;color:#10131A;font-weight:600}
+#app{display:flex;flex-direction:column;height:100%;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+#bar{display:flex;gap:8px;align-items:center;justify-content:flex-end;padding:4px 8px;border-bottom:1px solid #262B37}
+#bar button{padding:3px 10px;font-size:13px}#bar span{margin-right:auto;color:#C6A15B;font-size:13px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+iframe{flex:1;border:0;width:100%}
+.sheet{position:fixed;inset:0;background:#0D1018f2;overflow:auto;z-index:5}.sheet .card{text-align:left}
+.row{display:flex;gap:10px;align-items:center;justify-content:space-between;border-bottom:1px solid #262B37;padding:8px 0;overflow-wrap:anywhere}
+#preview{max-height:60px;max-width:200px;display:block;margin:8px 0}
+</style>
+</head>
+<body>
+<div class="card" id="signin" hidden>
+  <img src="icon-512.png" alt="Stay Natural">
+  <h1>Stay Natural R&amp;D Living Sky</h1>
+  <p>For Stay Natural and approved partners.</p>
+  <form id="f1"><input type="email" id="email" placeholder="Your email" autocomplete="email" required><button class="main">Email me a code</button></form>
+  <form id="f2" hidden><p>Enter the code from your email.</p><input type="text" id="code" inputmode="numeric" autocomplete="one-time-code" placeholder="Code" required><button class="main">Sign in</button></form>
+  <p id="msg" role="status"></p>
+</div>
+<div id="app" hidden>
+  <div id="bar"><span id="whoami"></span><button id="brandBtn" hidden>Your logo</button><button id="partnersBtn" hidden>Partners</button><button id="installBtn" hidden>Install</button><button id="out">Sign out</button></div>
+  <iframe id="sky" title="Living Sky" allow="fullscreen; autoplay"></iframe>
+</div>
+<div class="sheet" id="brand" hidden><div class="card">
+  <h1>Your logo</h1><p>It sits beside the Stay Natural logo, which always stays.</p>
+  <input type="text" id="bname" maxlength="60" placeholder="Your business name">
+  <p><input type="file" id="file" accept="image/png,image/jpeg,image/webp"></p>
+  <img id="preview" alt="" hidden>
+  <p id="bmsg" role="status"></p>
+  <button class="main" id="bsave">Save</button> <button id="bclose">Close</button>
+</div></div>
+<div class="sheet" id="partners" hidden><div class="card">
+  <h1>Partners</h1><p>Only people switched on here can use the software.</p>
+  <form id="add"><input type="email" id="pemail" placeholder="Partner email" required><input type="text" id="pname" maxlength="60" placeholder="Business name"><button class="main">Add partner</button></form>
+  <p id="pmsg" role="status"></p>
+  <div id="list"></div>
+  <p><button id="pclose">Close</button></p>
+</div></div>
+<script src="../app-test/config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.min.js"></script>
+<script>
+(() => {
+  const cfg = window.MYSPACE_CONFIG, $ = id => document.getElementById(id);
+  const sb = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseKey, { auth: { storageKey: 'sky-auth' } });
+  let mail = '', me = null, owner = false, logo = null;
+  const show = part => { $('signin').hidden = part !== 'signin'; $('app').hidden = part !== 'app'; };
+  const say = (id, text) => { $(id).textContent = text; };
+  function launch() {
+    window.SKY = { partner: me && me.logo ? { name: me.name, logo: me.logo } : null };
+    $('sky').src = 'app.html';
+  }
+  async function enter() {
+    const { data } = await sb.auth.getSession();
+    if (!data.session) return show('signin');
+    const email = data.session.user.email.toLowerCase();
+    const [o, r] = await Promise.all([sb.rpc('is_owner'), sb.from('sky_partners').select('*').eq('email', email)]);
+    if (o.error || r.error) { show('signin'); return say('msg', 'Could not check your access. Please check your internet and reload.'); }
+    owner = o.data === true; me = r.data[0] || null;
+    if (!owner && !(me && me.active)) { await sb.auth.signOut(); show('signin'); return say('msg', 'This account does not have access. Please contact Stay Natural.'); }
+    say('whoami', me && me.name ? me.name : email);
+    $('brandBtn').hidden = !me; $('partnersBtn').hidden = !owner;
+    show('app'); launch();
+  }
+  $('f1').onsubmit = async e => {
+    e.preventDefault(); mail = $('email').value.trim().toLowerCase(); say('msg', 'Sending…');
+    const { error } = await sb.auth.signInWithOtp({ email: mail, options: { shouldCreateUser: true } });
+    if (error) return say('msg', /member|403/i.test(error.message) ? 'This email is not on the partner list.' : error.message);
+    $('f2').hidden = false; say('msg', 'Code sent. Check your inbox.'); $('code').focus();
+  };
+  $('f2').onsubmit = async e => {
+    e.preventDefault();
+    const { error } = await sb.auth.verifyOtp({ email: mail, token: $('code').value.trim(), type: 'email' });
+    if (error) return say('msg', 'That code is not right or has expired.');
+    say('msg', ''); enter();
+  };
+  $('out').onclick = async () => { await sb.auth.signOut(); location.reload(); };
+
+  $('brandBtn').onclick = () => { logo = me.logo; $('bname').value = me.name; $('preview').src = logo || ''; $('preview').hidden = !logo; say('bmsg', ''); $('brand').hidden = false; };
+  $('bclose').onclick = () => { $('brand').hidden = true; };
+  $('file').onchange = () => {
+    const file = $('file').files[0]; if (!file) return;
+    const img = new Image(), url = URL.createObjectURL(file);
+    img.onload = () => {
+      const k = Math.min(1, 400 / img.width, 160 / img.height), c = document.createElement('canvas');
+      c.width = Math.max(1, Math.round(img.width * k)); c.height = Math.max(1, Math.round(img.height * k));
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
+      logo = c.toDataURL('image/png'); $('preview').src = logo; $('preview').hidden = false;
+    };
+    img.onerror = () => say('bmsg', 'That picture could not be read.');
+    img.src = url;
+  };
+  $('bsave').onclick = async () => {
+    const row = { name: $('bname').value.trim(), logo };
+    const { error } = await sb.from('sky_partners').update(row).eq('email', me.email);
+    if (error) return say('bmsg', 'Not saved. Try a smaller picture.');
+    Object.assign(me, row); $('brand').hidden = true; say('whoami', me.name || me.email); launch();
+  };
+
+  async function list() {
+    const { data, error } = await sb.from('sky_partners').select('email,name,active').order('created_at');
+    if (error) return say('pmsg', 'Could not load the list.');
+    $('list').replaceChildren(...data.map(p => {
+      const line = document.createElement('div'), text = document.createElement('span'), b = document.createElement('button');
+      line.className = 'row'; text.textContent = (p.name ? p.name + ' · ' : '') + p.email + (p.active ? '' : ' (off)');
+      b.textContent = p.active ? 'Switch off' : 'Switch on'; b.onclick = () => set(p.email, '', !p.active);
+      line.append(text, b); return line;
+    }));
+  }
+  async function set(email, name, active) {
+    const { error } = await sb.rpc('sky_set_partner', { p_email: email, p_name: name, p_active: active });
+    say('pmsg', error ? 'Not saved.' : 'Saved.'); if (!error) list();
+  }
+  $('partnersBtn').onclick = () => { say('pmsg', ''); $('partners').hidden = false; list(); };
+  $('pclose').onclick = () => { $('partners').hidden = true; };
+  $('add').onsubmit = async e => { e.preventDefault(); await set($('pemail').value, $('pname').value, true); $('add').reset(); };
+
+  let ask = null;
+  addEventListener('beforeinstallprompt', e => { e.preventDefault(); ask = e; $('installBtn').hidden = false; });
+  $('installBtn').onclick = () => { if (ask) ask.prompt(); ask = null; $('installBtn').hidden = true; };
+  enter();
+})();
+</script>
+</body>
+</html>
