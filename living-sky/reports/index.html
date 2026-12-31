@@ -102,7 +102,7 @@ button.main{background:#C6A15B;border-color:#C6A15B;color:#10131A;font-weight:60
     const c = make(); if (!c) return;
     const u = books[$('cengine').value];
     if (!u) { $('warn').textContent = 'The rulebook link did not load. Reload the page.'; return; }
-    const ask = 'Write the draft report by following this private rulebook exactly: ' + u + '\nUse only the chart data below. If a rule needs something that is not there, say so and do not guess. Do not use the Functional_Nature table: it is being corrected.' + ($('cengine').value === 'wellness' ? ' Give no calorie or gram portions.' : '') + (JSON.parse(c.text).birth_time_known ? '' : ' The birth time is unknown: use no ascendant, houses, divisional charts or dasha dates.') + ' In the client pages use plain English, with no Pathogenesis, Chhidra or dasha planet names.\n\n' + c.text;
+    const ask = 'Write the draft report by following this private rulebook exactly: ' + u + '\nUse only the chart data below. If a rule needs something that is not there, say so and do not guess. Where Functional_Nature is blank, do not fill it in. Stop if any stop condition in the rulebook applies.' + ($('cengine').value === 'wellness' ? ' Give no calorie or gram portions. In client headings use plain English for Diagnostic Triangle, Prakriti, Vikriti, Agni and Ama.' : '') + (JSON.parse(c.text).birth_time_known ? '' : ' The birth time is unknown: use no ascendant, houses, divisional charts or dasha dates.') + ' In the client pages use plain English, with no Pathogenesis, Chhidra or dasha planet names.\n\n' + c.text;
     await navigator.clipboard.writeText(ask); $('warn').textContent += ' Copied. Paste it into Gemini.';
   };
 
