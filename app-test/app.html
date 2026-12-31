@@ -132,14 +132,35 @@ out.push(teaser());return out;
 }
 function waCard(){return card([el('div',{cls:'eb',text:'Questions?'}),el('a',{cls:'btn go',href:'https://wa.me/447748424018',target:'_blank',rel:'noopener',style:'text-decoration:none'},['Message Surya on WhatsApp']),el('div',{cls:'m',text:'One tap opens a chat with me.',style:'text-align:center'})]);}
 function skyCard(){if(!S.sky)return null;return card([el('div',{cls:'eb',text:'Made for you'}),el('h2',{text:'Your Living Sky'}),el('p',{cls:'m',text:'Your birth sky in 3D. Turn it, zoom in and move through the years.'}),el('button',{cls:'btn go',style:'min-height:46px;padding:0 22px',onclick:function(){post({type:'skyOpen'});}},['Open my sky'])]);}
+/* Picture cards for mantras and meditations (31 Dec). Real pictures: put the file in mantra/ and name it here,
+   e.g. 'gayatri-mantra':'mantra/gayatri-mantra.jpg'. Until then a drawn placeholder shows.
+   Lengths are in seconds, read from the Wix files; a new sound is measured when the card shows. */
+var SOUND_ART={};
+var SOUND_ABOUT={'gayatri-mantra':'The mantra of light. Sit quietly and let your day begin clear and bright.',
+'guru-mantra':'For Jupiter, the teacher. A warm, steady chant for learning and gratitude.',
+'rahu-mantra':'For Rahu. A focused chant for when your mind keeps running ahead.',
+'saturn-mantra':'For Saturn, the patient one. A slow chant to steady and ground yourself.',
+'om-namah-shivaya':'A simple chant of stillness. Listen quietly, or chant softly along.',
+'morning-meditation-level-1':'A gentle first step. Sit, breathe and meet your morning calmly.',
+'relaxing-meditation':'Let the day go. Sit back or lie down, soften and get ready to rest.'};
+var SOUND_LEN={'gayatri-mantra':661,'guru-mantra':604,'rahu-mantra':586,'saturn-mantra':589,'om-namah-shivaya':652,'morning-meditation-level-1':1371,'relaxing-meditation':968};
+function soundLength(slug,src,box){var show=function(n){box.textContent=Math.max(1,Math.round(n/60))+' min';};
+if(SOUND_LEN[slug]){show(SOUND_LEN[slug]);return;}if(!mp3Src(src))return;
+var a=new Audio();a.preload='metadata';a.onloadedmetadata=function(){if(isFinite(a.duration)&&a.duration>0)show(a.duration);};a.src=src;}
+function soundCard(r,i){var slug=(r.title||'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+var pic=el('div',{cls:'mc-pic mc-'+(i%4)},[/meditation/i.test(r.title||'')?ico('lotus',54,1.3):el('span',{cls:'mc-om','aria-hidden':'true',text:'\u0950'}),el('span',{cls:'mc-play'},[ico('play',16)])]);
+if(SOUND_ART[slug])pic.appendChild(el('img',{src:SOUND_ART[slug],alt:'',loading:'lazy'}));
+var len=el('div',{cls:'mc-len',text:'Audio'});soundLength(slug,r.link,len);
+return el('a',{cls:'mc',href:(mediaSrc(r.link)?'#':r.link),target:'_blank',rel:'noopener',onclick:function(e){if(mediaSrc(r.link)){e.preventDefault();openMedia(r.link,r.title)}}},[pic,el('div',{cls:'mc-t',text:r.title}),len,el('div',{cls:'mc-d',text:r.text||SOUND_ABOUT[slug]||'Sit comfortably, press play and listen or chant along softly.'})]);}
 function guidanceView(){
 var G=S.guidance||[];
 if(!G.length&&S.sky)return [skyCard(),buyReports(),waCard()];
 if(!G.length&&buyReports())return [buyReports(),waCard()];
 if(!G.length)return [card([el('div',{cls:'center',style:'min-height:48vh;padding:10px'},[el('div',{cls:'big-ic'},[ico('lotus',48,1.4)]),el('h2',{text:'Your guidance will appear here'}),el('p',{cls:'m',text:'Surya adds your personal reports, audio and practices as they are ready. You will see a notice here.'})])]),waCard()];
-var reports=G.filter(function(g){return g.type==='pdf';}),media=G.filter(function(g){return g.type==='audio'||g.type==='video';}),notes=G.filter(function(g){return g.type==='note';});
+var reports=G.filter(function(g){return g.type==='pdf';}),media=G.filter(function(g){return g.type==='video';}),sounds=G.filter(function(g){return g.type==='audio';}),notes=G.filter(function(g){return g.type==='note';});
 var out=[skyCard(),buyReports()];
 if(reports.length)out.push(card([el('div',{cls:'eb',text:'My reports'}),el('h2',{text:'Reports'}),el('div',{cls:'grid2'},reports.map(function(r){return el('a',{cls:'tile',href:r.link,target:'_blank',rel:'noopener',style:'min-height:150px;justify-content:center;text-align:center;padding:16px 10px'},[I(r.title.indexOf('Life')>=0?'star':'leaf','ib'),el('span',{text:r.title}),el('span',{cls:'m',text:'PDF · '+r.date,style:'font-size:12px'})]);}))]));
+if(sounds.length)out.push(card([el('div',{cls:'eb',text:'Listen'}),el('h2',{text:'Mantras and meditations'}),el('div',{cls:'mcs'},sounds.map(soundCard))]));
 if(media.length)out.push(card([el('div',{cls:'eb',text:'Listen and watch'}),el('h2',{text:'For you'})].concat(media.map(function(r){return el('a',{cls:'row',href:(mediaSrc(r.link)?'#':r.link),target:'_blank',rel:'noopener',onclick:function(e){if(mediaSrc(r.link)){e.preventDefault();openMedia(r.link,r.title)}}},[I(r.type==='audio'?'head':'video'),el('div',{cls:'g'},[el('div',{cls:'t',text:r.title}),el('div',{cls:'m',text:(r.type==='audio'?'Audio':'Video')+' · '+r.date})]),el('span',{cls:'go-i'},[ico('play',16)])]);}))));
 notes.forEach(function(n){out.push(card([el('div',{cls:'eb',text:'Personal practice'}),el('h2',{text:n.title}),el('p',{cls:'daily',text:n.text,style:'font-size:22px'}),el('div',{cls:'m',text:'From Surya · '+n.date})]));});
 out.push(waCard());

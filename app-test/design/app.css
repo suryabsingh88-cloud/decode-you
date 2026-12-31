@@ -115,3 +115,14 @@ details.how{border-top:1px solid #EBDAB0;padding:12px 0 2px}details.how summary{
 .nav{grid-template-columns:none!important;grid-auto-flow:column!important;grid-auto-columns:1fr!important}
 .nv{letter-spacing:.5px!important}
 .nv.lib{color:#C0533A!important;font-weight:700}.nv.lib svg{width:26px;height:26px}.nv.lib.on{color:#fff!important}@media(max-width:350px){.faces .face{width:44px;height:44px;min-width:0;flex:0 0 44px;padding:0}}
+/* Mantra and meditation picture cards */
+.mcs{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:20px 14px;margin-top:12px}
+.mc{display:block;text-decoration:none;color:inherit;min-width:0}
+.mc-pic{position:relative;aspect-ratio:16/9;border-radius:14px;overflow:hidden;display:flex;align-items:center;justify-content:center;color:#FAF6EE;box-shadow:0 8px 20px rgba(42,30,10,.18)}
+.mc-pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.mc-0{background:linear-gradient(135deg,#C85A17,#D99B26)}.mc-1{background:linear-gradient(135deg,#2D3A24,#556B3E)}.mc-2{background:linear-gradient(135deg,#556B3E,#D99B26)}.mc-3{background:linear-gradient(135deg,#2D3A24,#C85A17)}
+.mc-om{font-size:56px;line-height:1}
+.mc-play{position:absolute;right:10px;bottom:10px;width:34px;height:34px;border-radius:50%;background:rgba(250,246,238,.92);color:#2D3A24;display:flex;align-items:center;justify-content:center;z-index:1}
+.mc-t{margin-top:9px;font-weight:600;font-size:17px;line-height:1.3}
+.mc-len{font-size:13px;color:#556B3E;margin-top:2px}
+.mc-d{margin-top:4px;font-size:14px;line-height:1.4;opacity:.8;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
