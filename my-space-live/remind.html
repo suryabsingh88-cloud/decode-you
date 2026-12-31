@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Your reminder | Stay Natural</title>
+<style>body{margin:0;background:#FAF6EE;color:#2D3A24;font:17px/1.5 system-ui,sans-serif}main{max-width:420px;margin:0 auto;padding:32px 20px;display:grid;gap:14px;text-align:center}h1{font-size:24px;margin:0}p{margin:0}a.btn{display:block;padding:15px 20px;border-radius:30px;background:#2D3A24;color:#FAF6EE;font-weight:700;text-decoration:none}small{color:#556B3E}</style>
+</head><body><main><h1 id="what"></h1><p id="when"></p><a class="btn" id="go" href="#"></a><small>Save the event, and keep its alert switched on. To stop it, delete the event from your calendar.</small></main>
+<script>
+(function () {
+  var q = new URLSearchParams(location.hash.slice(1)), $ = function (i) { return document.getElementById(i); };
+  var what = (q.get('what') || 'Time for yourself').slice(0, 60), time = /^\d\d:\d\d$/.test(q.get('time') || '') ? q.get('time') : '07:00';
+  var days = /^((MO|TU|WE|TH|FR|SA|SU),?)*$/.test(q.get('days') || '') ? q.get('days') || '' : '';
+  var rule = days ? 'FREQ=WEEKLY;BYDAY=' + days : 'FREQ=DAILY', codes = ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'];
+  var d = new Date(); d.setHours(+time.slice(0, 2), +time.slice(3), 0, 0);
+  while (d <= new Date() || (days && days.split(',').indexOf(codes[d.getDay()]) < 0)) d.setDate(d.getDate() + 1);
+  var p = function (n) { return (n < 10 ? '0' : '') + n; };
+  var f = function (x) { return x.getFullYear() + p(x.getMonth() + 1) + p(x.getDate()) + 'T' + p(x.getHours()) + p(x.getMinutes()) + '00'; };
+  var end = new Date(d.getTime() + 900000), url = 'https://staynatural.world/my-space';
+  $('what').textContent = what; $('when').textContent = 'At ' + time + ', ' + (!days ? 'every day' : days === 'SU' ? 'on Sundays' : days === 'SA,SU' ? 'at weekends' : 'Monday to Friday');
+  if (q.get('app') === 'google') {
+    $('go').textContent = 'Open Google Calendar';
+    $('go').href = 'https://calendar.google.com/calendar/render?' + new URLSearchParams({ action: 'TEMPLATE', text: what, details: url, dates: f(d) + '/' + f(end), recur: 'RRULE:' + rule, ctz: q.get('tz') || '' });
+  } else {
+    var ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Stay Natural//My Space//EN', 'BEGIN:VEVENT', 'UID:' + Date.now() + '@staynatural.world', 'DTSTAMP:' + new Date().toISOString().replace(/[-:]|\.\d+/g, ''),
+      'DTSTART:' + f(d), 'DTEND:' + f(end), 'RRULE:' + rule, 'SUMMARY:' + what.replace(/[\\;,]/g, ' '), 'DESCRIPTION:' + url,
+      'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:Reminder', 'TRIGGER:PT0M', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+    $('go').textContent = 'Add to calendar';
+    $('go').href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' }));
+    $('go').download = 'stay-natural-reminder.ics';
+  }
+})();
+</script></body></html>
