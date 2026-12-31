@@ -28,7 +28,7 @@ button.main{background:#C6A15B;border-color:#C6A15B;color:#10131A;font-weight:60
     <label><input id="unknown" type="checkbox"> Birth time unknown</label>
     <input id="place" placeholder="Birth town: type, then pick from the list" autocomplete="off">
     <div id="suggest"></div>
-    <select id="cengine"><option value="life">For the Life report</option><option value="medical">For the Medical astrology report</option><option value="wellness">For the Wellness report</option></select>
+    <select id="cengine"><option value="life">For the Life report</option><option value="medical" disabled>Medical: waiting for its rules</option><option value="wellness">For the Wellness report</option></select>
     <button class="main" type="button" id="copy">Copy for Gemini</button> <button>Download chart file</button>
   </form>
   <p><a id="rule" target="_blank" rel="noopener" style="color:#C6A15B" hidden>Open this rulebook</a></p>
@@ -38,7 +38,7 @@ button.main{background:#C6A15B;border-color:#C6A15B;color:#10131A;font-weight:60
   <form id="draft">
     <input id="email" type="email" placeholder="Client's My Space email" required>
     <input id="dcode" placeholder="Client code" maxlength="30">
-    <select id="engine"><option value="life">Life report</option><option value="medical">Medical astrology report</option><option value="wellness">Wellness report</option></select>
+    <select id="engine"><option value="life">Life report</option><option value="medical" disabled>Medical: waiting for its rules</option><option value="wellness">Wellness report</option></select>
     <textarea id="body" placeholder="Paste the finished draft here" required></textarea>
     <button class="main">Save as Pending</button>
   </form>
@@ -90,6 +90,7 @@ button.main{background:#C6A15B;border-color:#C6A15B;color:#10131A;font-weight:60
     if (!f.code || !f.date || (!f.unknown && !f.time) || !place) { $('warn').textContent = 'Fill the code, date, time (or tick unknown) and pick a town from the list.'; return null; }
     const out = calc.build(f);
     $('warn').textContent = out.warnings.join(' '); $('dcode').value = f.code;
+    if ($('cengine').value === 'wellness' && out.age_years < 18) { $('warn').textContent = 'This client is under 18. The Wellness report stops here.'; return null; }
     return { code: f.code, text: JSON.stringify(out, null, 1) };
   };
   $('chart').onsubmit = e => {
@@ -101,7 +102,7 @@ button.main{background:#C6A15B;border-color:#C6A15B;color:#10131A;font-weight:60
     const c = make(); if (!c) return;
     const u = books[$('cengine').value];
     if (!u) { $('warn').textContent = 'The rulebook link did not load. Reload the page.'; return; }
-    const ask = 'Write the draft report by following this private rulebook exactly: ' + u + '\nUse only the chart data below. If a rule needs something that is not there, say so and do not guess.\n\n' + c.text;
+    const ask = 'Write the draft report by following this private rulebook exactly: ' + u + '\nUse only the chart data below. If a rule needs something that is not there, say so and do not guess. Do not use the Functional_Nature table: it is being corrected.' + ($('cengine').value === 'wellness' ? ' Give no calorie or gram portions.' : '') + (JSON.parse(c.text).birth_time_known ? '' : ' The birth time is unknown: use no ascendant, houses, divisional charts or dasha dates.') + ' In the client pages use plain English, with no Pathogenesis, Chhidra or dasha planet names.\n\n' + c.text;
     await navigator.clipboard.writeText(ask); $('warn').textContent += ' Copied. Paste it into Gemini.';
   };
 
@@ -119,6 +120,8 @@ button.main{background:#C6A15B;border-color:#C6A15B;color:#10131A;font-weight:60
       const update = () => sb.from('report_drafts').update({ body: text.value }).eq('id', d.id).eq('status', 'pending');
       save.onclick = async () => { const r = await update(); $('dmsg').textContent = r.error ? 'Not saved.' : 'Saved.'; };
       ok.onclick = async () => {
+        const bad = [...new Set((text.value.match(d.engine === 'wellness' ? /pathogenesis|chhidra|\w*dasha|saturn|rahu|ketu|jupiter|venus|mercury|mars\b/gi : /pathogenesis|chhidra|chandra lagna/gi) || []).map(w => w.toLowerCase()))];
+        if (bad.length) { $('dmsg').textContent = 'Not sent. Please take these words out first: ' + bad.join(', '); return; }
         if (!confirm('Send this report to ' + d.email + '?')) return;
         ok.disabled = true;
         const r = (await update()).error || (await sb.rpc('approve_report', { p_id: d.id })).error;
