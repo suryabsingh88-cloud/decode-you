@@ -46,7 +46,7 @@ iframe{flex:1;border:0;width:100%}
   <iframe id="sky" title="Living Sky" allow="fullscreen; autoplay"></iframe>
 </div>
 <div class="sheet" id="brand" hidden><div class="card">
-  <h1>Your logo</h1><p>It sits beside the Stay Natural logo, which always stays.</p>
+  <h1 id="btitle">Your logo</h1><p>It sits beside the Stay Natural logo, which always stays.</p>
   <input type="text" id="bname" maxlength="60" placeholder="Your business name">
   <p><input type="file" id="file" accept="image/png,image/jpeg,image/webp"></p>
   <img id="preview" alt="" hidden>
@@ -99,7 +99,7 @@ iframe{flex:1;border:0;width:100%}
     if (!owner && !(me && me.active)) { await sb.auth.signOut(); show('signin'); $('f2').hidden = true; $('code').value = ''; return say('msg', 'Your code was right, but ' + email + ' is not switched on as a partner yet. Please contact Stay Natural.'); }
     say('whoami', me && me.name ? me.name : email);
     $('brandBtn').hidden = !me; $('partnersBtn').hidden = !owner;
-    show('app'); launch();
+    show('app'); launch(); welcome();
   }
   $('f1').onsubmit = async e => {
     e.preventDefault(); mail = $('email').value.trim().toLowerCase(); say('msg', 'Sending…');
@@ -120,8 +120,15 @@ iframe{flex:1;border:0;width:100%}
   $('gclose').onclick = () => { $('film').pause(); $('guide').hidden = true; };
   $('out').onclick = async () => { await sb.auth.signOut(); location.reload(); };
 
+  // First visit: offer the logo step once. It can be skipped and changed later with "Your logo".
+  const greeted = () => 'sky-welcomed:' + me.email;
+  function welcome() {
+    if (!me || me.logo || localStorage.getItem(greeted())) return;
+    $('brandBtn').onclick(); $('btitle').textContent = 'Welcome. Add your logo'; $('bclose').textContent = 'Skip for now';
+  }
+  const shut = () => { localStorage.setItem(greeted(), '1'); $('brand').hidden = true; $('btitle').textContent = 'Your logo'; $('bclose').textContent = 'Close'; };
   $('brandBtn').onclick = () => { logo = me.logo; $('bname').value = me.name; $('preview').src = logo || ''; $('preview').hidden = !logo; say('bmsg', ''); $('brand').hidden = false; };
-  $('bclose').onclick = () => { $('brand').hidden = true; };
+  $('bclose').onclick = shut;
   $('file').onchange = () => {
     const file = $('file').files[0]; if (!file) return;
     const img = new Image(), url = URL.createObjectURL(file);
@@ -138,7 +145,7 @@ iframe{flex:1;border:0;width:100%}
     const row = { name: $('bname').value.trim(), logo };
     const { error } = await sb.from('sky_partners').update(row).eq('email', me.email);
     if (error) return say('bmsg', 'Not saved. Try a smaller picture.');
-    Object.assign(me, row); $('brand').hidden = true; say('whoami', me.name || me.email); launch();
+    Object.assign(me, row); shut(); say('whoami', me.name || me.email); launch();
   };
 
   async function list() {
