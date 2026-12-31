@@ -149,11 +149,12 @@ var SOUND_LEN={'gayatri-mantra':661,'guru-mantra':604,'rahu-mantra':586,'saturn-
 function soundLength(slug,src,box){var show=function(n){box.textContent=Math.max(1,Math.round(n/60))+' min';};
 if(SOUND_LEN[slug]){show(SOUND_LEN[slug]);return;}if(!mp3Src(src))return;
 var a=new Audio();a.preload='metadata';a.onloadedmetadata=function(){if(isFinite(a.duration)&&a.duration>0)show(a.duration);};a.src=src;}
+function soundName(t){return /^guru mantra$/i.test(t||'')?t+' (Jupiter)':t;}
 function soundCard(r,i){var slug=(r.title||'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 var pic=el('div',{cls:'mc-pic mc-'+(i%4)},[/meditation/i.test(r.title||'')?ico('lotus',54,1.3):el('span',{cls:'mc-om','aria-hidden':'true',text:'\u0950'}),el('span',{cls:'mc-play'},[ico('play',16)])]);
 if(SOUND_ART[slug])pic.appendChild(el('img',{src:SOUND_ART[slug],alt:'',loading:'lazy'}));
 var len=el('div',{cls:'mc-len',text:'Audio'});soundLength(slug,r.link,len);
-return el('a',{cls:'mc',href:(mediaSrc(r.link)?'#':r.link),target:'_blank',rel:'noopener',onclick:function(e){if(mediaSrc(r.link)){e.preventDefault();openMedia(r.link,r.title)}}},[pic,el('div',{cls:'mc-t',text:r.title}),len,el('div',{cls:'mc-d',text:r.text||SOUND_ABOUT[slug]||'Sit comfortably, press play and listen or chant along softly.'})]);}
+return el('a',{cls:'mc',href:(mediaSrc(r.link)?'#':r.link),target:'_blank',rel:'noopener',onclick:function(e){if(mediaSrc(r.link)){e.preventDefault();openMedia(r.link,r.title)}}},[pic,el('div',{cls:'mc-t',text:soundName(r.title)}),len,el('div',{cls:'mc-d',text:r.text||SOUND_ABOUT[slug]||'Sit comfortably, press play and listen or chant along softly.'})]);}
 function guidanceView(){
 var G=S.guidance||[];
 if(!G.length&&S.sky)return [skyCard(),buyReports(),waCard()];
