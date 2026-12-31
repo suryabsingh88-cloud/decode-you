@@ -53,7 +53,7 @@
     const week = []; for (let i = 6; i >= 0; i--) { const d = new Date(day + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() - i); const r = byDay[d.toISOString().slice(0, 10)]; week.push(!!(r && r.practised)); }
     const best = plans.filter((p) => p.ends_at).sort((a, b) => Date.parse(b.ends_at) - Date.parse(a.ends_at))[0];
     return {
-      access: 'member', sky: !!(await mySky()), today: day, name: (prof[0] && prof[0].title) || 'Welcome', note: giftNote(plans) + ((prof[0] && prof[0].welcome_message) || ''),
+      access: 'member', course: await Promise.resolve().then(() => store.rpc('course_role')).catch(() => null), sky: !!(await mySky()), today: day, name: (prof[0] && prof[0].title) || 'Welcome', note: giftNote(plans) + ((prof[0] && prof[0].welcome_message) || ''),
       daily: dailyLine(lines, day, new Date().getHours(), String(await store.email() || '').toLowerCase()),
       sunday: nextS ? { next: nextS.session_date, link: nextS.join_link || '' } : null,
       theme: t ? { month: month(ym), title: t.title || '', text: t.body || '', practices: String(t.practices || '').split('\n').filter(Boolean).map((l) => { const p = l.split('|'); return [p[0].trim(), (p[1] || 'leaf').trim()]; }), question: t.question || '' } : null,
