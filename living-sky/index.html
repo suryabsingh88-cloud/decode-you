@@ -96,7 +96,7 @@ iframe{flex:1;border:0;width:100%}
     const [o, r] = await Promise.all([sb.rpc('is_owner'), sb.from('sky_partners').select('*').eq('email', email)]);
     if (o.error || r.error) { show('signin'); return say('msg', 'Could not check your access. Please check your internet and reload.'); }
     owner = o.data === true; me = r.data[0] || null;
-    if (!owner && !(me && me.active)) { await sb.auth.signOut(); show('signin'); return say('msg', 'This account does not have access. Please contact Stay Natural.'); }
+    if (!owner && !(me && me.active)) { await sb.auth.signOut(); show('signin'); $('f2').hidden = true; $('code').value = ''; return say('msg', 'Your code was right, but ' + email + ' is not switched on as a partner yet. Please contact Stay Natural.'); }
     say('whoami', me && me.name ? me.name : email);
     $('brandBtn').hidden = !me; $('partnersBtn').hidden = !owner;
     show('app'); launch();
@@ -109,6 +109,8 @@ iframe{flex:1;border:0;width:100%}
   };
   $('f2').onsubmit = async e => {
     e.preventDefault();
+    const press = $('f2').querySelector('button'); if (press.disabled) return; press.disabled = true; say('msg', 'Checking…');
+    setTimeout(() => { press.disabled = false; }, 4000);
     const { error } = await sb.auth.verifyOtp({ email: mail, token: $('code').value.trim(), type: 'email' });
     if (error) return say('msg', 'That code is not right or has expired.');
     say('msg', ''); enter();
