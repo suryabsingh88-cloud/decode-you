@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Living Sky: private reports</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0D1018;color:#E8E6E0;font:15px/1.5 system-ui,sans-serif}[hidden]{display:none!important}
+main{max-width:720px;margin:0 auto;padding:20px}h1{font-size:20px}h2{font-size:16px;color:#C6A15B;margin:28px 0 8px}p{color:#A9ACB4}
+input,select,textarea{width:100%;padding:10px;margin:4px 0;background:#161A24;border:1px solid #333948;border-radius:6px;color:inherit;font:inherit}
+input[type=checkbox]{width:auto}textarea{min-height:220px}
+button{padding:9px 16px;margin:4px 4px 4px 0;background:#161A24;border:1px solid #333948;border-radius:6px;color:inherit;font:inherit;cursor:pointer}
+button.main{background:#C6A15B;border-color:#C6A15B;color:#10131A;font-weight:600}
+.row{border:1px solid #262B37;border-radius:8px;padding:10px;margin:8px 0;overflow-wrap:anywhere}#warn{color:#E0B060}
+</style>
+</head>
+<body>
+<main>
+<h1>Private reports</h1>
+<div id="signin" hidden><p>Only Surya can open this. <a href="../" style="color:#C6A15B">Sign in to Living Sky</a> first, then come back.</p></div>
+<div id="work" hidden>
+  <h2>1. Make the chart file</h2>
+  <form id="chart">
+    <input id="code" placeholder="Client code, not the name (for example C-014)" required maxlength="30">
+    <input id="date" type="date" required>
+    <input id="time" type="time">
+    <label><input id="unknown" type="checkbox"> Birth time unknown</label>
+    <input id="place" placeholder="Birth town: type, then pick from the list" autocomplete="off">
+    <div id="suggest"></div>
+    <button class="main">Download chart file</button> <button type="button" id="copy">Copy it</button>
+  </form>
+  <p id="warn" role="status"></p>
+  <p>The file has no name, email or birth details written in it. Give it to Gemini with the engine's rulebook, and only for a client who has agreed to that.</p>
+  <h2>2. Save Gemini's draft</h2>
+  <form id="draft">
+    <input id="email" type="email" placeholder="Client's My Space email" required>
+    <input id="dcode" placeholder="Client code" maxlength="30">
+    <select id="engine"><option value="life">Life report</option><option value="medical">Medical astrology report</option><option value="wellness">Wellness report</option></select>
+    <textarea id="body" placeholder="Paste the finished draft here" required></textarea>
+    <button class="main">Save as Pending</button>
+  </form>
+  <p id="dmsg" role="status"></p>
+  <h2>3. Check and approve</h2>
+  <p>A client sees nothing until you press Approve.</p>
+  <div id="list"></div>
+</div>
+</main>
+<script src="../../app-test/config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.min.js"></script>
+<script>
+(async () => {
+  const cfg = window.MYSPACE_CONFIG, $ = id => document.getElementById(id);
+  const sb = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseKey, { auth: { storageKey: 'sky-auth' } });
+  const TITLES = { life: 'Your Life Report', medical: 'Your Medical Astrology Report', wellness: 'Your Wellness Report' };
+  const { data } = await sb.auth.getSession();
+  const owner = data.session && (await sb.rpc('is_owner')).data === true;
+  if (!owner) { $('signin').hidden = false; return; }
+
+  // The calculations are published encrypted; only the owner can read this key.
+  let calc;
+  try {
+    const [key, file] = await Promise.all([sb.from('sky_key').select('k').eq('id', 'owner').single(), fetch('owner.bin', { cache: 'no-cache' })]);
+    const raw = Uint8Array.from(atob(key.data.k), c => c.charCodeAt(0)), bytes = new Uint8Array(await file.arrayBuffer());
+    const aes = await crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['decrypt']);
+    const zip = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: bytes.slice(0, 12) }, aes, bytes.slice(12));
+    const js = await new Response(new Blob([zip]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
+    calc = await import(URL.createObjectURL(new Blob([js], { type: 'text/javascript' })));
+  } catch (e) { $('work').hidden = false; $('warn').textContent = 'The calculations did not load. Reload the page.'; return; }
+  $('work').hidden = false;
+
+  let place = null;
+  $('place').oninput = () => {
+    place = null;
+    $('suggest').replaceChildren(...calc.places($('place').value).map(c => {
+      const b = document.createElement('button'); b.type = 'button'; b.textContent = c[0] + (c[1] ? ', ' + c[1] : '') + ', ' + c[2];
+      b.onclick = () => { place = c; $('place').value = b.textContent; $('suggest').replaceChildren(); };
+      return b;
+    }));
+  };
+  $('unknown').onchange = () => { $('time').disabled = $('unknown').checked; };
+  const make = () => {
+    const f = { code: $('code').value.trim(), date: $('date').value, time: $('time').value, unknown: $('unknown').checked, place };
+    if (!f.code || !f.date || (!f.unknown && !f.time) || !place) { $('warn').textContent = 'Fill the code, date, time (or tick unknown) and pick a town from the list.'; return null; }
+    const out = calc.build(f);
+    $('warn').textContent = out.warnings.join(' '); $('dcode').value = f.code;
+    return { code: f.code, text: JSON.stringify(out, null, 1) };
+  };
+  $('chart').onsubmit = e => {
+    e.preventDefault(); const c = make(); if (!c) return;
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([c.text], { type: 'application/json' }));
+    a.download = 'chart-' + c.code.replace(/[^\w-]/g, '_') + '.json'; a.click();
+  };
+  $('copy').onclick = async () => { const c = make(); if (!c) return; await navigator.clipboard.writeText(c.text); $('warn').textContent += ' Copied.'; };
+
+  async function list() {
+    const { data, error } = await sb.from('report_drafts').select('*').order('created_at', { ascending: false }).limit(50);
+    if (error) { $('dmsg').textContent = 'Could not load the drafts.'; return; }
+    $('list').replaceChildren(...data.map(d => {
+      const box = document.createElement('div'), head = document.createElement('div');
+      box.className = 'row';
+      head.textContent = d.title + ' · ' + (d.client_code ? d.client_code + ' · ' : '') + d.email + ' · ' + (d.status === 'approved' ? 'Sent to My Space' : 'Pending');
+      box.append(head);
+      if (d.status !== 'pending') return box;
+      const text = document.createElement('textarea'), save = document.createElement('button'), ok = document.createElement('button'), del = document.createElement('button');
+      text.value = d.body; save.textContent = 'Save changes'; ok.textContent = 'Approve and send'; ok.className = 'main'; del.textContent = 'Delete';
+      const update = () => sb.from('report_drafts').update({ body: text.value }).eq('id', d.id).eq('status', 'pending');
+      save.onclick = async () => { const r = await update(); $('dmsg').textContent = r.error ? 'Not saved.' : 'Saved.'; };
+      ok.onclick = async () => {
+        if (!confirm('Send this report to ' + d.email + '?')) return;
+        ok.disabled = true;
+        const r = (await update()).error || (await sb.rpc('approve_report', { p_id: d.id })).error;
+        $('dmsg').textContent = r ? 'Not sent.' : 'Sent.'; list();
+      };
+      del.onclick = async () => { if (!confirm('Delete this draft?')) return; await sb.from('report_drafts').delete().eq('id', d.id); list(); };
+      box.append(text, save, ok, del);
+      return box;
+    }));
+  }
+  $('draft').onsubmit = async e => {
+    e.preventDefault();
+    const engine = $('engine').value;
+    const { error } = await sb.from('report_drafts').insert({ email: $('email').value.trim().toLowerCase(), client_code: $('dcode').value.trim(), engine, title: TITLES[engine], body: $('body').value.trim() });
+    $('dmsg').textContent = error ? 'Not saved.' : 'Saved as Pending.';
+    if (!error) { $('body').value = ''; list(); }
+  };
+  list();
+})();
+</script>
+</body>
+</html>
