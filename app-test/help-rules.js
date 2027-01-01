@@ -6,7 +6,7 @@
     ['shot', /(attach\w*|upload\w*).{0,20}(photo|picture|image)|screen ?shot|send (a |my |the )?(photo|picture|image)/],
     ['send', /\bsend\b.*\bteam\b|\bsend (it|this|that)\b|\b(tell|ask|message|contact) (the |your )?team\b|\bpass (it|this|that) (on|to)\b/],
     ['bot', /\bare you (a |an )?(bot|robot|ai|real|human|person)\b/],
-    ['money', /refund|charg(e|ed|ing)\b|payment|paid|money|invoice|receipt|price|cancel|unsubscribe|delete my|my data|extend|extra (time|days|month)|discount|coupon|voucher|credit/],
+    ['money', /refund|charg(e|ed|ing)\b|payment|paid|money|invoice|receipt|price|cancel|unsubscribe|delete my|my data|extend|extra (time|days|weeks?|month)|free (days?|weeks?|months?|access)|(days?|weeks?|months?) free|upgrade|discount|coupon|voucher|credit/],
     ['person', /\b(human|(real|a) person|surya|(speak|talk) (to|with)(?! you\b)|call me|complain\w*|unhappy|angry)\b/],
     ['notify', /notif|remind|alert|no message|not (getting|receiving) (the )?(message|ping)/],
     ['signin', /sign(ing)?.?(in|on)|log(ging)?.?(in|on)|\bcode\b|password|face ?id|finger ?print|passkey|google|approve|otp|verification/],
@@ -15,7 +15,7 @@
     ['booking', /\b(book|booking|appointment|schedule)\b.*\b(session|class|consult\w*|call)\b/],
     ['programme', /age(ing)?[ -](in )?revers|winter fire|30.?day|challenge|programme/],
     ['plan', /\bplan\b.*\b(not|wrong|missing|expired|show)|\b(check|show) my (plan|membership)|access|locked|not (showing|there|open)|missing|can('|no)?t (see|open|find)/],
-    ['install', /install|home ?screen|download|add (the )?app|icon/],
+    ['install', /install|home ?screen|download.{0,15}\bapp\b|add (the )?app|\bicon\b/],
     ['stuck', /blank|white screen|stuck|loading|freez|crash|slow|not working|does ?n('|o)?t (work|load|open)|error/],
     ['about', /\b(how|what) (can|do|will|could) (you|u|this) (help|do)|\bwhat( all)? (you|u) can (do|help)\b|\bwhat all (can|do|could|will) (you|u) (do|help)\b|\bwhat is this\b|\bwho are you\b|^(can you |please )?help( me)?( here| please)?[.?!]*$/],
     ['hello', /^(hi|hello|hey|namaste|good (morning|afternoon|evening)|thanks?|thank you)\b/]
