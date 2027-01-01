@@ -163,6 +163,7 @@
     choices([['Reload now', () => location.reload()], ['Send to the team', toTeam]]);
   }
   // Anything that is a question goes to the AI, which knows the app, this member's record and the chat so far.
+  const UNSURE = /(can ?not|can['\u2019]t|not able to|unable to) confirm|confirm nahi|jaankari nahi|\u092a\u0941\u0937\u094d\u091f\u093f \u0928\u0939\u0940\u0902/i;
   async function smart(text, fallback) {
     let r = null;
     if (email) {
@@ -170,7 +171,10 @@
       r = await call('ai', { text }).catch(() => null); wait.remove();
     }
     if (!r || !r.reply) return fallback();
-    lost = 0; answer(r.reply); choices([['That helped', solved], ['Send to the team', toTeam]]);
+    lost = 0; answer(r.reply);
+    // When the AI is not sure, a person takes it without the member having to ask.
+    if (UNSURE.test(r.reply)) return toTeam();
+    choices([['That helped', solved], ['Send to the team', toTeam]]);
   }
   const RUN = {
     crisis: async () => { answer(CRISIS); await toTeam(); },

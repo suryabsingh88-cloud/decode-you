@@ -10,7 +10,7 @@
     ['person', /\b(human|(real|a) person|surya|(speak|talk) (to|with)(?! you\b)|call me|complain\w*|unhappy|angry)\b/],
     ['notify', /notif|remind|alert|no message|not (getting|receiving) (the )?(message|ping)/],
     ['signin', /sign(ing)?.?(in|on)|log(ging)?.?(in|on)|\bcode\b|password|face ?id|finger ?print|passkey|google|approve|otp|verification/],
-    ['health', /\bpain|\bsick\b|medic|doctor|pregnan|blood|diabet|anxi|depress|injur|symptom|diet|thyroid|surgery|headache|dizz/],
+    ['health', /\bpain|\bweight\b|slimming|obes|\bva?ja?n\b|\bsick\b|medic|doctor|pregnan|blood|diabet|anxi|depress|injur|symptom|diet|thyroid|surgery|headache|dizz/],
     ['left', /(session|class|consult\w*|day)s? .*(left|remain)|how (many|long).*(session|class|day)|expir|renew|when does .*(end|finish)/],
     ['booking', /\b(book|booking|appointment|schedule)\b.*\b(session|class|consult\w*|call)\b/],
     ['programme', /age(ing)?[ -](in )?revers|winter fire|30.?day|challenge|programme/],
