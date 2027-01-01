@@ -65,8 +65,9 @@
   window.addEventListener('message', function (e) {
     if (e.source !== window.parent || !e.data || e.data.type !== 'mr') return;
     MR = e.data; AT = Date.now(); n++; setTimeout(draw, 0);
-  }, true); /* first in line, so a freshly drawn card is never judged by the old state */
+  });
   setInterval(draw, 1000);
-  new MutationObserver(draw).observe(document.documentElement, { childList: true, subtree: true });
+  /* after every listener has run, so a freshly drawn card is never judged by the old state */
+  new MutationObserver(function () { setTimeout(draw, 0); }).observe(document.documentElement, { childList: true, subtree: true });
   window.parent.postMessage({ type: 'mrReq' }, '*');
 })();
