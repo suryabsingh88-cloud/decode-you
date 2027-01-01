@@ -41,14 +41,29 @@ function week(n) { return C.weeks.filter(function (w) { return w.n === n; })[0];
 function shownWeek() { var w = week(PICK || C.week); return w && w.open ? w : C.weeks.filter(function (x) { return x.open; }).pop(); }
 function parts(n) { return K.filter(function (k) { return k.n === n; }); }
 // A little formatting for lesson text, built node by node (never as HTML): headings, lists, paragraphs.
+// "Step 3: Name: Horse rider. Breath: In." came from a table row: show the row name, then one line for each column.
+function row(text) {
+  var li = el('li'), lead = text.match(/^([^:"“”]{1,48}):\s+(.+)$/);
+  if (!lead) { li.textContent = text; return li; }
+  li.appendChild(el('b', { text: lead[1] + ': ' }));
+  var rest = lead[2], label = /(^|[.?!"”] )([A-Z][A-Za-z ()]{1,24}(?:\.\.\.)?): /g, cuts = [], m;
+  if (!/^[A-Z][A-Za-z ()]{1,24}(\.\.\.)?: /.test(rest)) { li.appendChild(document.createTextNode(rest)); return li; }
+  while ((m = label.exec(rest))) { cuts.push([m.index + m[1].length, m[2]]); label.lastIndex--; }
+  cuts.forEach(function (c, i) {
+    var from = c[0] + c[1].length + 2, to = i + 1 < cuts.length ? cuts[i + 1][0] : rest.length;
+    li.appendChild(el('span', { cls: 'col' }, [el('i', { text: c[1] + ': ' }), rest.slice(from, to).trim()]));
+  });
+  return li;
+}
 function rich(text) {
+  text = String(text).replace(/^### Lesson to read\s+/, '');
   var box = el('div', { cls: 'rich' }), list = null;
   String(text).split('\n').forEach(function (line) {
     var li = line.match(/^(- |\d+\. )(.*)$/);
     if (li) {
       var tag = li[1] === '- ' ? 'UL' : 'OL';
       if (!list || list.tagName !== tag) { list = el(tag.toLowerCase()); box.appendChild(list); }
-      list.appendChild(el('li', { text: li[2] })); return;
+      list.appendChild(row(li[2])); return;
     }
     list = null;
     if (!line.trim()) return;
@@ -65,7 +80,7 @@ function lessonCards(w) {
     return d;
   };
   var mine = all.filter(function (k) { return !k.teacher; }), yours = all.filter(function (k) { return k.teacher; });
-  var lesson = mine.length ? card([eb('Your lesson')].concat(mine.map(fold), [btn('Save as PDF', function () {
+  var lesson = mine.length ? card([el('h1', { cls: 'printhead', text: 'Week ' + w.n + ': ' + w.title }), eb('Your lesson')].concat(mine.map(fold), [btn('Save as PDF', function () {
     lesson.classList.add('printme'); lesson.querySelectorAll('details').forEach(function (d) { d.open = true; });
     window.print(); lesson.classList.remove('printme');
   }, 'small')])) : null;

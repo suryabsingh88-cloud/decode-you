@@ -56,4 +56,5 @@ nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;st
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 .rich>*+*{margin-top:10px}.rich h3{margin-top:18px}.rich ul,.rich ol{padding-left:22px;margin:10px 0 0}.rich li{margin:6px 0}
 .answer{margin:8px 0;padding:10px 14px;border-radius:12px;background:#EEF0DC;border:1px solid var(--moss)}
-@media print{header,nav,.noprint,button{display:none!important}body,html{background:#fff}.card{box-shadow:none;break-inside:auto}.card:not(.printme){display:none}.wrap{padding:0}}
+li .col{display:block}li .col i{font-style:normal;color:var(--rust);font-size:.92em}.printhead{display:none}
+@media print{.printhead{display:block;margin:0}h1:not(.printhead),.sub,.bar{display:none!important}.card{border:0;padding:0}summary{color:var(--olive);break-after:avoid}h3{break-after:avoid}li{break-inside:avoid}header,nav,.noprint,button{display:none!important}body,html{background:#fff}.card{box-shadow:none;break-inside:auto}.card:not(.printme){display:none}.wrap{padding:0}}
