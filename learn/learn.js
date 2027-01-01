@@ -65,7 +65,11 @@ function lessonCards(w) {
     return d;
   };
   var mine = all.filter(function (k) { return !k.teacher; }), yours = all.filter(function (k) { return k.teacher; });
-  return [mine.length ? card([eb('Your lesson')].concat(mine.map(fold))) : null,
+  var lesson = mine.length ? card([eb('Your lesson')].concat(mine.map(fold), [btn('Save as PDF', function () {
+    lesson.classList.add('printme'); lesson.querySelectorAll('details').forEach(function (d) { d.open = true; });
+    window.print(); lesson.classList.remove('printme');
+  }, 'small')])) : null;
+  return [lesson,
     yours.length ? card([eb('Teacher only'), m('Students never see these.')].concat(yours.map(fold))) : null];
 }
 function go(tab, n) { TAB = tab; if (n) { PICK = n; try { localStorage.setItem('learnWeek', n); } catch (e) {} } QUIZ = null; draw(); window.scrollTo(0, 0); }
@@ -154,22 +158,24 @@ function course() {
   return out;
 }
 function quiz(w) {
+  // No wrong choices are ever shown: think first, then see the answer and say honestly whether you knew it.
   var qs = X.quiz.filter(function (q) { return q.n === w.n; }), res = X.results[w.n];
   if (!qs.length) return card([eb('Weekly quiz'), m('No quiz for this week yet.')]);
-  if (!QUIZ || QUIZ.n !== w.n) return card([eb('Weekly quiz'), h2(qs.length + ' quick questions'), res ? m('Last time: ' + res.score + ' of ' + res.total) : m('No marks to fear. It helps you remember.'),
-    btn(res ? 'Try again' : 'Start quiz', function () { QUIZ = { n: w.n, picks: {}, order: {}, review: null };
-      qs.forEach(function (q) { QUIZ.order[q.id] = q.options.map(function (_, i) { return i; }).sort(function () { return Math.random() - 0.5; }); }); draw(); }, 'go')]);
-  var r = QUIZ.review, k = [eb('Weekly quiz'), h2(r ? QUIZ.score + ' of ' + qs.length : 'Pick one answer each')];
+  if (!QUIZ || QUIZ.n !== w.n) return card([eb('Weekly quiz'), h2(qs.length + ' quick questions'), res ? m('Last time you knew ' + res.score + ' of ' + res.total + '.') : m('No marks to fear. It helps you remember.'),
+    btn(res ? 'Try again' : 'Start quiz', function () { QUIZ = { n: w.n, picks: {}, shown: {}, done: false }; draw(); }, 'go')]);
+  var k = [eb('Weekly quiz'), h2(QUIZ.done ? 'You knew ' + QUIZ.score + ' of ' + qs.length : 'Answer in your mind first')];
   qs.forEach(function (q) {
-    var rv = r && r.filter(function (x) { return x.id === q.id; })[0];
-    k.push(el('div', { cls: 'part' }, [el('h3', { text: q.q })].concat(QUIZ.order[q.id].map(function (i) {
-      var cls = 'opt' + (rv ? (i === rv.right ? ' right' : QUIZ.picks[q.id] === i ? ' wrong' : '') : '');
-      return el('button', { type: 'button', cls: cls, style: 'margin-top:8px', 'aria-pressed': String(QUIZ.picks[q.id] === i), disabled: !!r, onclick: function () { QUIZ.picks[q.id] = i; draw(); } }, [q.options[i]]);
-    }), [rv ? m(rv.why) : null])));
+    var mine = QUIZ.picks[q.id];
+    k.push(el('div', { cls: 'part' }, [el('h3', { text: q.q })].concat(!QUIZ.shown[q.id]
+      ? [btn('Show answer', function () { QUIZ.shown[q.id] = true; draw(); }, 'small')]
+      : [el('p', { cls: 'answer', text: q.options[0] }), el('div', { cls: 'row' }, [['Not yet', -1], ['I knew it', 0]].map(function (p) {
+        var b = btn(p[0], function () { QUIZ.picks[q.id] = p[1]; draw(); }, 'small' + (mine === p[1] ? ' on' : ''));
+        b.setAttribute('aria-pressed', String(mine === p[1])); b.disabled = QUIZ.done; return b;
+      }))])));
   });
-  k.push(r ? m('These are now revision cards. They come back just before you would forget.') : btn('Check my answers', function (e) {
-    if (Object.keys(QUIZ.picks).length < qs.length) return toast('Answer every question first.');
-    var q = QUIZ; save('learn_quiz', { week: w.n, picks: q.picks }, e.currentTarget).then(function (d) { q.review = d.review; q.score = d.score; draw(); }).catch(function () {});
+  k.push(QUIZ.done ? m('These are now revision cards. They come back just before you would forget.') : btn('Save my quiz', function (e) {
+    if (Object.keys(QUIZ.picks).length < qs.length) return toast('Finish every question first.');
+    var q = QUIZ; save('learn_quiz', { week: w.n, picks: q.picks }, e.currentTarget).then(function (d) { q.done = true; q.score = d.score; draw(); }).catch(function () {});
   }, 'go'));
   return card(k);
 }
