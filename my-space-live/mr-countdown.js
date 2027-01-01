@@ -1,6 +1,6 @@
-/* Morning Reset: there is always a countdown to the next 8 AM UK (Monday to Saturday), and today's session
-   stays watchable until midnight UK for everyone who can open it. Used by live My Space and the test app.
-   The day's row runs 960 minutes with title "len=SECONDS" (the real video length). Empty this file to undo. */
+/* Morning Reset: after a session there is always a countdown to the next 8 AM UK (Monday to Saturday).
+   Who may rewatch is decided by the server (Yearly members, until midnight UK). Used by live My Space
+   and the test app. Empty this file to undo. */
 (function () {
   if (window.MRX) return; window.MRX = 1;
   var MR = null, AT = 0, n = 0;
@@ -24,10 +24,8 @@
     var f = function (z) { return new Intl.DateTimeFormat('en-GB', { timeZone: z, hour: 'numeric', minute: '2-digit', hour12: true }).format(new Date(t)).toUpperCase(); };
     return new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', weekday: 'long' }).format(new Date(t)) + ' ' + f('Europe/London') + ' UK, ' + f('Asia/Kolkata') + ' India';
   }
-  function realLen() { var m = MR && /len=(\d+)/.exec(MR.title || ''); return m ? +m[1] : 0; }
   function mode() {
     if (!MR) return '';
-    if (MR.state === 'on') return realLen() && MR.elapsed + (Date.now() - AT) / 1000 >= realLen() ? 'replay' : '';
     if (MR.state === 'again') return 'replay';
     if (MR.state === 'ended' || MR.state === 'rest') return 'wait';
     if (MR.state === 'soon' && MR.startsIn - (Date.now() - AT) / 1000 > 3600) return 'wait';
@@ -52,8 +50,8 @@
       c.appendChild(el('div', 'eb', 'Morning Reset'));
       c.appendChild(el('h2', '', 'Morning Reset with Surya'));
       if (k === 'replay') {
-        c.appendChild(el('p', 'm', 'Today\u2019s session is yours to watch until midnight UK time.'));
-        var w = el('button', 'btn go', 'Watch today\u2019s session'); w.onclick = watch; c.appendChild(w);
+        c.appendChild(el('p', 'm', 'This morning\u2019s session is yours to watch until midnight UK time. It is part of your yearly plan.'));
+        var w = el('button', 'btn go', 'Watch this morning\u2019s session'); w.onclick = watch; c.appendChild(w);
       }
       var box = el('div'); box.style.cssText = 'display:flex;flex-direction:column;align-items:center;gap:6px;padding:18px 12px;border-radius:16px;background:linear-gradient(135deg,#2D3A24,#6B785A);color:#FBF9F4;text-align:center';
       box.appendChild(el('span', '', 'Next Morning Reset starts in'));
@@ -68,14 +66,7 @@
     if (e.source !== window.parent || !e.data || e.data.type !== 'mr') return;
     MR = e.data; AT = Date.now(); n++; setTimeout(draw, 0);
   });
-  var last = '';
-  setInterval(function () {
-    var k = mode(), p = document.getElementById('pv');
-    /* the session has just finished: close the shared player, the replay button takes over */
-    if (k === 'replay' && last === '' && MR && MR.state === 'on' && p && !p.getAttribute('data-mrx') && /Morning Reset/.test(p.textContent)) close();
-    if (MR) last = k;
-    draw();
-  }, 1000);
+  setInterval(draw, 1000);
   new MutationObserver(draw).observe(document.documentElement, { childList: true, subtree: true });
   window.parent.postMessage({ type: 'mrReq' }, '*');
 })();
