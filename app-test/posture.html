@@ -2,6 +2,9 @@
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
+<!-- Nothing leaves the phone: the only places this page may talk to are this site, sign-in, and the two public download
+     hosts for the tracker. This also blocks the tracker's usage logging. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob: https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob: mediastream:; worker-src blob:; connect-src 'self' blob: data: https://qvmpsdcgbmcnummanepr.supabase.co https://cdn.jsdelivr.net https://storage.googleapis.com; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>Stay Natural</title>
@@ -34,7 +37,7 @@
     const style = document.createElement('style'); style.textContent = b.css; document.head.appendChild(style);
     document.body.innerHTML = b.body;
     window.POSTURE_DEMO = URL.createObjectURL(new Blob([bytes64(b.demo)], { type: 'video/mp4' }));
-    await run(b.voice); await run(b.engine); await run(b.app, 'module');
+    for (const k of ['voice', 'pics', 'lines', 'poses', 'engine']) await run(b[k]); await run(b.app, 'module');
   } catch (e) { console.error(e); if (msg.isConnected) msg.textContent = 'Did not open. Check your internet and try again.'; }
 })();
 </script>
