@@ -12,6 +12,42 @@
 <script src="config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.min.js"></script>
 <script>
+// "My report", for the owner only. The text is calculated on this device by the sealed report code,
+// whose key only the owner can read. It is worked out before the sky is written, because the sky page
+// allows no network requests.
+async function myReportText(sb) {
+  const [key, file] = await Promise.all([sb.from('sky_key').select('k').eq('id', 'owner').single(), fetch('../living-sky/reports/owner.bin', { cache: 'no-cache' })]);
+  const raw = Uint8Array.from(atob(key.data.k), c => c.charCodeAt(0)), bytes = new Uint8Array(await file.arrayBuffer());
+  const aes = await crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['decrypt']);
+  const zip = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: bytes.slice(0, 12) }, aes, bytes.slice(12));
+  const js = await new Response(new Blob([zip]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
+  const calc = await import(URL.createObjectURL(new Blob([js], { type: 'text/javascript' })));
+  return calc.life(calc.build(calc.mine())).replace('SELF · ', 'Surya · ');
+}
+function myReport(text) {
+  const el = (tag, css, text) => { const e = document.createElement(tag); e.style.cssText = css; if (text) e.textContent = text; return e; };
+  const btn = el('button', 'position:fixed;top:8px;right:8px;z-index:9998;background:#C6A15B;color:#10131A;border:0;border-radius:8px;padding:12px 18px;font:600 16px system-ui,sans-serif;cursor:pointer', 'My report');
+  const page = el('div', 'position:fixed;inset:0;z-index:9999;overflow:auto;background:#FBF8F1;color:#2B2A26;user-select:text');
+  const art = el('article', 'max-width:680px;margin:0 auto;padding:20px 22px 60px;font:17px/1.65 Georgia,serif;color:#2B2A26');
+  const shut = el('button', 'position:sticky;top:8px;background:#2D3A24;color:#fff;border:0;border-radius:8px;padding:12px 18px;font:600 16px system-ui,sans-serif;cursor:pointer', 'Back to the sky');
+  const sheet = el('div', '');
+  btn.type = shut.type = 'button'; btn.id = 'myRep'; sheet.id = 'mySheet'; page.id = 'myPage'; page.hidden = true; page.style.display = 'none';
+  art.append(shut, sheet); page.append(art); document.body.append(btn, page);
+  const show = t => {
+    sheet.replaceChildren(); let ul;
+    t.split('\n').forEach((l, i) => {
+      if (!l.trim()) { ul = null; return; }
+      if (l.startsWith('• ')) { if (!ul) { ul = el('ul', ''); sheet.append(ul); } ul.append(el('li', 'color:#2B2A26', l.slice(2))); return; }
+      ul = null;
+      const head = l.length > 3 && l === l.toUpperCase() && /[A-Z]/.test(l);
+      sheet.append(i === 0 ? el('h1', 'font-size:28px;color:#2D3A24;margin:12px 0', l) : head ? el('h2', 'font-size:18px;color:#8A6420;letter-spacing:.04em;margin-top:32px', l) : el('p', 'color:#2B2A26', l));
+    });
+  };
+  const open = on => { page.hidden = !on; page.style.display = on ? 'block' : 'none'; };
+  btn.onclick = () => { open(true); page.scrollTop = 0; };
+  show(text);
+  shut.onclick = () => open(false);
+}
 // The software is published encrypted (sky.bin). Only a signed-in member who has a sky can read the key.
 (async () => {
   try {
@@ -24,7 +60,10 @@
     const aes = await crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['decrypt']);
     const zip = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: data.slice(0, 12) }, aes, data.slice(12));
     const page = await new Response(new Blob([zip]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
+    let report = null;
+    try { if ((await sb.rpc('is_owner')).data === true) report = await myReportText(sb); } catch (x) {}
     document.open(); document.write(page); document.close();
+    if (report) myReport(report);
   } catch (e) {
     const m = document.getElementById('msg'); if (m) m.textContent = 'Your sky did not open. Please check your internet and try again.';
   }
