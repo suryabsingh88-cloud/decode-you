@@ -162,21 +162,32 @@
     answer('Let me reload the app for you. If it stays stuck, close it fully and open it again.');
     choices([['Reload now', () => location.reload()], ['Send to the team', toTeam]]);
   }
+  // Anything that is a question goes to the AI, which knows the app, this member's record and the chat so far.
+  async function smart(text, fallback) {
+    let r = null;
+    if (email) {
+      const wait = document.createElement('div'); wait.className = 'hm bot'; wait.textContent = '\u2026'; log.appendChild(wait); log.scrollTop = log.scrollHeight;
+      r = await call('ai', { text }).catch(() => null); wait.remove();
+    }
+    if (!r || !r.reply) return fallback();
+    lost = 0; answer(r.reply); choices([['That helped', solved], ['Send to the team', toTeam]]);
+  }
   const RUN = {
     crisis: async () => { answer(CRISIS); await toTeam(); },
     money: async () => { answer('Payments, refunds, cancelling, extra time and your data are handled by a person. I have not changed anything.'); await toTeam(); if (email && /plan|access|locked|open/i.test(last)) choices([['Check my plan', plan]]); },
     person: toTeam, notify: notifications, signin, plan, left, install, stuck,
     health: async () => { answer('I cannot give health advice here. A person will read this.'); await toTeam(); },
-    hello: () => answer('Hello. Tell me what is happening, in your own words.'),
-    unknown: async (text) => {
-      const r = email ? await call('ai', { text }).catch(() => null) : null;
-      if (r && r.reply) { answer(r.reply); return choices([['That helped', solved], ['Send to the team', toTeam]]); }
+    hello: (text) => {
+      const thanks = /^thank/i.test(String(text || '').trim()), line = thanks ? 'You are welcome. Ask me anything else.' : 'Hello. Tell me what is happening, in your own words.';
+      return String(text || '').trim().split(/\s+/).length <= 3 ? answer(line) : smart(text, () => answer(line));
+    },
+    unknown: (text) => smart(text, () => {
       if (sent) return answer(lost++ % 2 ? 'Noted. That is with the team as well.' : 'I have added that for the team.');
       // Twice in a row without understanding: a person takes it, without asking again.
       if (lost++) { answer('I still cannot work that out, so I am passing it to the team.'); return toTeam(); }
       answer('I do not know that one yet. Is it about notifications, signing in, your plan or sessions? Or shall I send it to the team?');
       choices([['Send to the team', toTeam], ['Show what you can do', RUN.about]]);
-    },
+    }),
     shot: () => answer('Tap the camera button below, choose your screenshot, add a few words and tap Send.'),
     send: toTeam,
     nosend: () => answer('All right, I will not send it. What else can I check for you?'),
@@ -185,8 +196,8 @@
       answer('I can check and fix notifications, signing in, your plan or content, days and sessions left, and adding the app to your Home Screen. You can also send a screenshot or talk to me. For anything else, say "send it to the team".');
       menu();
     },
-    booking: () => { answer('To book, close Help and look for "My benefits" on the home screen, then tap "Book now". If it is not there, I can check your plan.'); choices([['Check my plan', plan], ['Send to the team', toTeam]]); },
-    programme: () => { answer('The 30-day programmes are on the home screen of the app. If one is missing or will not open, I can check your plan.'); choices([['Check my plan', plan], ['Send to the team', toTeam]]); }
+    booking: (text) => smart(text, () => { answer('To book, close Help and look for "My benefits" on the home screen, then tap "Book now". If it is not there, I can check your plan.'); choices([['Check my plan', plan], ['Send to the team', toTeam]]); }),
+    programme: (text) => smart(text, () => { answer('The 30-day programmes are on the home screen of the app. If one is missing or will not open, I can check your plan.'); choices([['Check my plan', plan], ['Send to the team', toTeam]]); })
   };
   // A typed or spoken "yes", "no" or button name does what that button does.
   function pick(text) {

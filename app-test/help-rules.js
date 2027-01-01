@@ -14,7 +14,7 @@
     ['left', /(session|class|consult\w*|day)s? .*(left|remain)|how (many|long).*(session|class|day)|expir|renew|when does .*(end|finish)/],
     ['booking', /\b(book|booking|appointment|schedule)\b.*\b(session|class|consult\w*|call)\b/],
     ['programme', /age(ing)?[ -](in )?revers|winter fire|30.?day|challenge|programme/],
-    ['plan', /\bplan\b|member|access|locked|not (showing|there|open)|missing|can('|no)?t (see|open|find)|library|book|video|audio|recording|report|sunday/],
+    ['plan', /\bplan\b.*\b(not|wrong|missing|expired|show)|\b(check|show) my (plan|membership)|access|locked|not (showing|there|open)|missing|can('|no)?t (see|open|find)/],
     ['install', /install|home ?screen|download|add (the )?app|icon/],
     ['stuck', /blank|white screen|stuck|loading|freez|crash|slow|not working|does ?n('|o)?t (work|load|open)|error/],
     ['about', /\b(how|what) (can|do|will|could) (you|u|this) (help|do)|\bwhat( all)? (you|u) can (do|help)\b|\bwhat all (can|do|could|will) (you|u) (do|help)\b|\bwhat is this\b|\bwho are you\b|^(can you |please )?help( me)?( here| please)?[.?!]*$/],
