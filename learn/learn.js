@@ -7,7 +7,7 @@ if (window.supabase) { var make = window.supabase.createClient; window.supabase.
 var S = window.supabaseStore(window.MYSPACE_CONFIG);
 // The study companion is a server function; it needs the same sign-in as everything else.
 S.tutor = S.tutor || function (text, week, preview) { return SB.functions.invoke('tutor', { body: { text: text, week: week, preview: preview } }).then(function (r) { if (r.error) throw r.error; return r.data; }); };
-var C = null, X = null, EMAIL = null, PREVIEW = false, TAB = 'today', PICK = null, QUIZ = null, CARD = 0, FLIP = false, OPEN = null, FIND = '', FIRST = true, CHAT = [], ASKING = false;
+var C = null, X = null, K = [], EMAIL = null, PREVIEW = false, TAB = 'today', PICK = null, QUIZ = null, CARD = 0, FLIP = false, OPEN = null, FIND = '', FIRST = true, CHAT = [], ASKING = false, OPENED = {};
 var app = document.getElementById('app');
 
 function el(t, a, k) { var e = document.createElement(t); a = a || {}; for (var n in a) { var v = a[n]; if (n === 'text') e.textContent = v; else if (n === 'cls') e.className = v; else if (n.indexOf('on') === 0) e[n] = v; else if (v !== null && v !== undefined && v !== false) e.setAttribute(n, v === true ? '' : v); } (k || []).forEach(function (c) { if (c) e.appendChild(typeof c === 'string' ? document.createTextNode(c) : c); }); return e; }
@@ -25,7 +25,10 @@ function load() {
   return S.rpc('course_get', { preview: PREVIEW }).then(function (c) {
     C = c; if (!c) return draw();
     if (FIRST) { FIRST = false; TAB = c.staff ? 'teach' : 'today'; }
-    return S.rpc('learn_get', { preview: PREVIEW }).then(function (x) { X = x; }, function (e) { console.warn(e); X = null; }).then(draw);
+    return Promise.all([
+      S.rpc('learn_get', { preview: PREVIEW }).then(function (x) { X = x; }, function (e) { console.warn(e); X = null; }),
+      S.rpc('learn_content', { week: null, preview: PREVIEW }).then(function (k) { K = k || []; }, function (e) { console.warn(e); K = []; })
+    ]).then(draw);
   });
 }
 // A write, then fresh data.
@@ -36,6 +39,35 @@ function save(name, args, b, said) {
 }
 function week(n) { return C.weeks.filter(function (w) { return w.n === n; })[0]; }
 function shownWeek() { var w = week(PICK || C.week); return w && w.open ? w : C.weeks.filter(function (x) { return x.open; }).pop(); }
+function parts(n) { return K.filter(function (k) { return k.n === n; }); }
+// A little formatting for lesson text, built node by node (never as HTML): headings, lists, paragraphs.
+function rich(text) {
+  var box = el('div', { cls: 'rich' }), list = null;
+  String(text).split('\n').forEach(function (line) {
+    var li = line.match(/^(- |\d+\. )(.*)$/);
+    if (li) {
+      var tag = li[1] === '- ' ? 'UL' : 'OL';
+      if (!list || list.tagName !== tag) { list = el(tag.toLowerCase()); box.appendChild(list); }
+      list.appendChild(el('li', { text: li[2] })); return;
+    }
+    list = null;
+    if (!line.trim()) return;
+    box.appendChild(line.indexOf('### ') === 0 ? el('h3', { text: line.slice(4) }) : el('p', { text: line }));
+  });
+  return box;
+}
+function lessonCards(w) {
+  var all = parts(w.n); if (!all.length) return [];
+  var fold = function (k, i) {
+    var id = w.n + ':' + k.part, d = el('details', {}, [el('summary', {}, [k.title]), rich(k.body)]);
+    d.open = OPENED[id] !== undefined ? OPENED[id] : i === 0 && !k.teacher;
+    d.ontoggle = function () { OPENED[id] = d.open; };
+    return d;
+  };
+  var mine = all.filter(function (k) { return !k.teacher; }), yours = all.filter(function (k) { return k.teacher; });
+  return [mine.length ? card([eb('Your lesson')].concat(mine.map(fold))) : null,
+    yours.length ? card([eb('Teacher only'), m('Students never see these.')].concat(yours.map(fold))) : null];
+}
 function go(tab, n) { TAB = tab; if (n) { PICK = n; try { localStorage.setItem('learnWeek', n); } catch (e) {} } QUIZ = null; draw(); window.scrollTo(0, 0); }
 function days() { var s = {}; ((X && X.days) || []).concat(((C && C.daily) || []).map(function (d) { return d.day; })).forEach(function (d) { s[d] = 1; }); return s; }
 
@@ -107,14 +139,15 @@ function course() {
   var done = C.weeks.filter(function (w) { return w.done; }).length, w = shownWeek();
   var out = [el('h1', { text: 'My course' }), el('p', { cls: 'sub', text: done + ' of 26 weeks done' }), el('div', { cls: 'bar' }, [el('i', { style: 'width:' + done / 0.26 + '%' })])];
   if (!w) return out.concat([card([m('Your first week has not opened yet.')])]);
-  var parts = [eb('Week ' + w.n + ' · ' + w.month), h2(w.title)];
+  var head = [eb('Week ' + w.n + ' · ' + w.month), h2(w.title)];
   [['Philosophy class', w.theory], ['Practice class', w.practice], ['Audio', w.audio], ['Your teaching', w.teaching]].forEach(function (p) {
-    if (p[1]) parts.push(el('div', { cls: 'part' }, [el('small', { text: p[0] }), el('div', { text: p[1] })]));
+    if (p[1]) head.push(el('div', { cls: 'part' }, [el('small', { text: p[0] }), el('div', { text: p[1] })]));
   });
-  parts.push(video(w.video_url), https(w.audio_url) ? el('audio', { controls: true, controlslist: 'nodownload', preload: 'none', src: w.audio_url }) : null,
-    el('div', { cls: 'part' }, [el('small', { text: 'Lesson notes' }), el('div', { cls: w.lesson ? 'pre' : 'm', text: w.lesson || 'The lesson is still being written.' })]),
+  head.push(video(w.video_url), https(w.audio_url) ? el('audio', { controls: true, controlslist: 'nodownload', preload: 'none', src: w.audio_url }) : null,
+    w.lesson || !parts(w.n).length ? el('div', { cls: 'part' }, [el('small', { text: 'Lesson notes' }), el('div', { cls: w.lesson ? 'pre' : 'm', text: w.lesson || 'The lesson is still being written.' })]) : null,
     btn(w.done ? '✓ Week done. Tap to undo' : 'Mark this week done', function (e) { save('course_done', { week: w.n, done: !w.done }, e.currentTarget, w.done ? '' : 'Week ' + w.n + ' is in flower.').catch(function () {}); }, w.done ? 'on' : 'go'));
-  out.push(card(parts));
+  out.push(card(head));
+  out = out.concat(lessonCards(w));
   if (X) out.push(companion(w.n), quiz(w), task(w), ask(w.n));
   else out.push(card([eb('Quiz, task and questions'), m(OFF)]));
   out.push(card([eb('Your path'), m('Each finished week flowers. Tap a week to open it.'), path()]));
@@ -142,7 +175,8 @@ function quiz(w) {
 }
 function task(w) {
   var t = el('textarea', { rows: 4, 'aria-label': 'My weekly task', placeholder: 'What did you practise or teach? What was hard?' }); t.value = X.tasks[w.n] || '';
-  return card([eb('Weekly task'), m('Your teacher can read this.'), t, btn(X.tasks[w.n] ? 'Update' : 'Send to my teacher', function (e) {
+  var j = parts(w.n).filter(function (k) { return k.part === 'journal'; })[0];
+  return card([eb('Journal and weekly task'), j ? el('h3', { text: j.body }) : null, m('Your teacher can read this.'), t, btn(X.tasks[w.n] ? 'Update' : 'Send to my teacher', function (e) {
     if (!t.value.trim()) return toast('Write a line first.');
     save('learn_task', { week: w.n, answer: t.value.trim() }, e.currentTarget, 'Sent to your teacher.').catch(function () {});
   }, 'go')]);
@@ -189,9 +223,9 @@ function library() {
   var list = el('div', { cls: 'list' });
   var fill = function () {
     list.innerHTML = '';
-    var f = FIND.toLowerCase(), hits = C.weeks.filter(function (w) { return !f || [w.title, w.theory, w.practice, w.audio, w.books, w.lesson].join(' ').toLowerCase().indexOf(f) >= 0; });
+    var f = FIND.toLowerCase(), hits = C.weeks.filter(function (w) { return !f || [w.title, w.theory, w.practice, w.audio, w.books, w.lesson].concat(parts(w.n).map(function (k) { return k.title + ' ' + k.body; })).join(' ').toLowerCase().indexOf(f) >= 0; });
     hits.forEach(function (w) {
-      var media = [https(w.video_url) ? 'video' : '', https(w.audio_url) ? 'audio' : '', w.lesson ? 'notes' : ''].filter(Boolean).join(', ');
+      var media = [https(w.video_url) ? 'video' : '', https(w.audio_url) ? 'audio' : '', parts(w.n).length ? 'full lesson' : w.lesson ? 'notes' : ''].filter(Boolean).join(', ');
       list.appendChild(el('button', { type: 'button', cls: 'item' + (w.done ? ' done' : ''), disabled: !w.open, onclick: function () { go('course', w.n); } }, [el('i', { text: w.n }), el('span', {}, [w.title, el('small', { text: !w.open ? 'Opens later' : media || w.audio || 'Materials coming' })])]));
     });
     if (!hits.length) list.appendChild(m('Nothing found.'));
@@ -217,17 +251,21 @@ function me() {
 }
 function healthForm() {
   var h = X.health || {}, f = {};
-  var field = function (k, label) { f[k] = el('textarea', { rows: 2 }); f[k].value = h[k] || ''; return el('label', {}, [label, f[k]]); };
+  var field = function (k, label) { f[k] = el('textarea', { rows: 2 }); f[k].value = (k === 'conditions' ? other : h[k]) || ''; return el('label', {}, [label, f[k]]); };
   var ok = el('input', { type: 'checkbox' }); ok.checked = !!X.health;
+  var ASK = ['Heart trouble, high or low blood pressure, or chest pain', 'Surgery in the last year', 'Back, neck, hip or knee problems', 'Pregnant, or gave birth recently', 'Epilepsy, fainting or dizziness', 'Asthma or breathing trouble', 'Glaucoma or other eye trouble', 'Being treated for a physical or mental health condition, or taking medicine'];
+  var ticked = (h.conditions || '').split('\n'), ticks = ASK.map(function (q) { var c = el('input', { type: 'checkbox' }); c.checked = ticked.indexOf('Yes: ' + q) >= 0; return c; });
+  var other = ticked.filter(function (l) { return l.indexOf('Yes: ') !== 0; }).join('\n');
   var d = el('details', {}, [el('summary', {}, ['Health form', el('span', { text: X.health ? 'Saved' : 'Not filled in' })]),
-    field('conditions', 'Health conditions (for example blood pressure, heart, diabetes)'), field('injuries', 'Injuries or pain'), field('medicines', 'Medicines'), field('pregnancy', 'Pregnancy or recent birth or surgery'), field('emergency', 'Emergency contact name and number'),
+    m('Tick anything that is true for you. If you tick one, tell your teacher before you practise, and ask your doctor if you are unsure.')].concat(ASK.map(function (q, i) { return el('label', { cls: 'check' }, [ticks[i], q]); }), [field('conditions', 'Anything else about your health'), field('injuries', 'Injuries or pain'), field('medicines', 'Medicines'), field('pregnancy', 'Pregnancy or recent birth or surgery'), field('emergency', 'Emergency contact name and number'),
     el('label', { cls: 'check' }, [ok, 'I agree that Stay Natural keeps these details so my course teacher can guide me safely. I can delete them here at any time. This is not medical advice.']),
     btn('Save health form', function (e) {
       if (!ok.checked) return toast('Tick the box to agree first.');
       var v = { consent: true }; Object.keys(f).forEach(function (k) { v[k] = f[k].value.trim(); });
+      v.conditions = ASK.filter(function (q, i) { return ticks[i].checked; }).map(function (q) { return 'Yes: ' + q; }).concat(v.conditions ? [v.conditions] : []).join('\n');
       save('learn_health', { f: v }, e.currentTarget, 'Saved. Only your teacher can see it.').catch(function () {});
     }, 'go'),
-    X.health ? btn('Delete my health details', function (e) { save('learn_health', { f: null }, e.currentTarget, 'Deleted.').catch(function () {}); }) : null]);
+    X.health ? btn('Delete my health details', function (e) { save('learn_health', { f: null }, e.currentTarget, 'Deleted.').catch(function () {}); }) : null]));
   return card([d]);
 }
 
