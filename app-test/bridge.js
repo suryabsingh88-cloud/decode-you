@@ -127,7 +127,8 @@
           day: joined ? Math.min(30, Math.max(1, Math.round((today - Date.parse(r.start_day)) / 86400000) + 1)) : 0, unknown: open && !r };
       }) });
     },
-    mrReq: async () => { if (await member()) send({ type: 'mr', state: 'asToday' }); }, // live Morning Reset is switched off
+    // Morning Reset premiere. The database decides what this member may see, by the same rules as the live site.
+    mrReq: async () => { if (!(await member())) return; const r = store.demo ? null : await store.rpc('morning_reset_now'); send({ type: 'mr', ...(r || { state: 'asToday' }) }); },
     // Days left of a free month (gift plan only; a paid plan means no line).
     freeReq: async () => {
       if (!(await member())) return;
