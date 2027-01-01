@@ -3,7 +3,7 @@
   const R = [
     ['crisis', /suicid|kill(ing)? (myself|my ?self)|(end(ing)?|tak(e|ing)) (my (own )?life|it all)\b|self.?harm|(hurt(ing)?|harm(ing)?|cut(ting)?) (myself|my ?self)|(want|wish|going) (to die|i (was|were) dead)|better off (dead|without me)|(do ?n[o']?t|no longer) want to (live|be alive|be here any ?more)|no (reason|point) (to|in) (live|living)|can'?t go on( any ?more| like this|[.!]*$)|marna chaht|jeena nahi|aatm.?hatya|atmahatya|chest pain|can('|no)?t breathe|overdose/],
     ['nosend', /\b(don'?t|do not|no need to) send\b/],
-    ['shot', /screen ?shot|send (a |my |the )?(photo|picture|image)/],
+    ['shot', /(attach\w*|upload\w*).{0,20}(photo|picture|image)|screen ?shot|send (a |my |the )?(photo|picture|image)/],
     ['send', /\bsend\b.*\bteam\b|\bsend (it|this|that)\b|\b(tell|ask|message|contact) (the |your )?team\b|\bpass (it|this|that) (on|to)\b/],
     ['bot', /\bare you (a |an )?(bot|robot|ai|real|human|person)\b/],
     ['money', /refund|charg(e|ed|ing)\b|payment|paid|money|invoice|receipt|price|cancel|unsubscribe|delete my|my data|extend|extra (time|days|month)|discount|coupon|voucher|credit/],
@@ -20,6 +20,8 @@
     ['about', /\b(how|what) (can|do|will|could) (you|u|this) (help|do)|\bwhat( all)? (you|u) can (do|help)\b|\bwhat all (can|do|could|will) (you|u) (do|help)\b|\bwhat is this\b|\bwho are you\b|^(can you |please )?help( me)?( here| please)?[.?!]*$/],
     ['hello', /^(hi|hello|hey|namaste|good (morning|afternoon|evening)|thanks?|thank you)\b/]
   ];
-  const match = (text) => { const s = String(text || '').toLowerCase().replace(/[’‘]/g, "'"); const hit = R.find((r) => r[1].test(s)); return hit ? hit[0] : 'unknown'; };
+  // In a long message only these still act at once; the rest is read as a whole.
+  const KEEP = ['crisis', 'nosend', 'send', 'money', 'person', 'health'];
+  const match = (text) => { const s = String(text || '').toLowerCase().replace(/[’‘]/g, "'"); const hit = R.find((r) => r[1].test(s)), long = s.trim().split(/\s+/).length > 30; return !hit || (long && !KEEP.includes(hit[0])) ? 'unknown' : hit[0]; };
   if (typeof module !== 'undefined') module.exports = match; else root.snHelpMatch = match;
 })(this);

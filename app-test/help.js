@@ -169,9 +169,9 @@
     health: async () => { answer('I cannot give health advice here. A person will read this.'); await toTeam(); },
     hello: () => answer('Hello. Tell me what is happening, in your own words.'),
     unknown: async (text) => {
-      if (sent) return answer(lost++ % 2 ? 'Noted. That is with the team as well.' : 'I have added that for the team.');
       const r = email ? await call('ai', { text }).catch(() => null) : null;
       if (r && r.reply) { answer(r.reply); return choices([['That helped', solved], ['Send to the team', toTeam]]); }
+      if (sent) return answer(lost++ % 2 ? 'Noted. That is with the team as well.' : 'I have added that for the team.');
       // Twice in a row without understanding: a person takes it, without asking again.
       if (lost++) { answer('I still cannot work that out, so I am passing it to the team.'); return toTeam(); }
       answer('I do not know that one yet. Is it about notifications, signing in, your plan or sessions? Or shall I send it to the team?');
@@ -221,8 +221,17 @@
     if (!voice || !window.speechSynthesis) return;
     const u = new SpeechSynthesisUtterance(String(text)); u.lang = 'en-GB'; speechSynthesis.speak(u);
   }
+  // What has been said so far in this turn; it goes after a short silence, not at the first pause.
+  let heard = '', hush = 0;
+  function flush() {
+    clearTimeout(hush);
+    const text = heard.trim().slice(0, 600); heard = '';
+    if (ear) { const e = ear; ear = null; e.abort(); }
+    mic(false);
+    if (text && !panel.hidden) ask(text).then(() => setTimeout(nextTurn, 300)).catch(fail);
+  }
   function quiet() {
-    voice = false;
+    voice = false; clearTimeout(hush); heard = '';
     if (window.speechSynthesis) speechSynthesis.cancel();
     if (ear) { const e = ear; ear = null; e.abort(); }
     if (tape) tape.stop(false);
@@ -236,19 +245,29 @@
   }
   function listen() {
     if (ear) return;
-    const R = Listen(), e = new R(); ear = e; e.lang = navigator.language || 'en-GB'; e.interimResults = false;
+    const R = Listen(), e = new R(); ear = e; e.lang = navigator.language || 'en-GB'; e.interimResults = true;
     let words = '';
     // Some phones start and then never answer at all.
-    let dog = setTimeout(() => { if (ear === e) { ear = null; deaf = true; e.abort(); quiet(); answer('Voice is not answering on this phone. Tap the microphone again to leave a voice message, or use the microphone on your keyboard.'); } }, 12000);
-    e.onresult = (ev) => { words = ev.results[0][0].transcript.trim().slice(0, 600); };
+    let dog = setTimeout(() => { if (ear === e && heard) return flush(); if (ear === e) { ear = null; deaf = true; e.abort(); quiet(); answer('Voice is not answering on this phone. Tap the microphone again to leave a voice message, or use the microphone on your keyboard.'); } }, 12000);
+    e.onresult = (ev) => {
+      clearTimeout(hush);
+      const res = ev.results[0]; if (res.isFinal !== false) words = res[0].transcript.trim();
+    };
     e.onerror = (ev) => {
       if (ev.error !== 'not-allowed' && ev.error !== 'service-not-allowed') return;
       voice = false; answer('The microphone is not allowed for Stay Natural. Allow it in your phone settings, or use the microphone on your keyboard.');
     };
     e.onend = () => {
-      clearTimeout(dog); if (ear !== e) return; ear = null; mic(false);
-      if (!words || panel.hidden) return;
-      ask(words).then(() => setTimeout(nextTurn, 300)).catch(fail);
+      clearTimeout(dog); if (ear !== e) return; ear = null;
+      if (panel.hidden || !voice) { heard = ''; return mic(false); }
+      if (words) {
+        // Keep listening: send only once nothing more is said for a few seconds.
+        heard += ' ' + words; clearTimeout(hush); hush = setTimeout(flush, 3000);
+        return listen();
+      }
+      // A pause: keep the microphone open until the three seconds are up.
+      if (heard) return listen();
+      mic(false);
     };
     mic(true); e.start();
   }
@@ -282,7 +301,7 @@
   }
   async function talk() {
     if (tape) return tape.stop(true);
-    if (ear) return quiet();
+    if (ear) { if (!heard) return quiet(); voice = false; return flush(); }
     voice = true;
     // iPhones only speak if the first words start from a tap.
     if (window.speechSynthesis) speechSynthesis.speak(new SpeechSynthesisUtterance(''));
