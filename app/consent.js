@@ -2,7 +2,7 @@
 (function () {
   const store = window.store, frame = document.getElementById('app');
   if (!store || store.demo) return;
-  const VERSION = '2027-01-draft';
+  const VERSION = '2027-01';
   const a = (t, h) => '<a href="' + h + '" target="_blank" rel="noopener" style="color:#556B3E">' + t + '</a>';
   const box = document.createElement('div');
   box.id = 'consent'; box.hidden = true;
@@ -10,7 +10,7 @@
   const row = (id, text) => '<label style="display:flex;gap:12px;align-items:flex-start;margin:14px 0"><input type="checkbox" id="' + id + '" style="width:22px;height:22px;flex:none;margin:0">' + '<span>' + text + '</span></label>';
   box.innerHTML = '<form style="max-width:420px;margin:auto"><h2 style="margin:0 0 6px">Before you start</h2>'
     + '<p>Stay Natural gives general wellbeing guidance. It is not medical advice and does not replace a doctor. In an emergency call your local emergency number (999 in the UK, 112 in India and Europe, 911 in the US and Canada, 000 in Australia).</p>'
-    + row('cTerms', 'I am 18 or over and I agree to the ' + a('terms', 'https://www.staynatural.world/terms-and-conditions') + ' and ' + a('privacy policy', 'https://www.staynatural.world/privacy-policy') + '. <b>Needed to use the app.</b><br><small>18 or over because we keep health information, and some countries, including India, require a parent\'s consent for anyone younger.</small>')
+    + row('cTerms', 'I am 18 or over and I agree to the ' + a('terms', 'terms.html') + ' and ' + a('privacy policy', 'privacy.html') + '. <b>Needed to use the app.</b><br><small>18 or over because we keep health information, and some countries, including India, require a parent\'s consent for anyone younger.</small>')
     + row('cHealth', 'Keep what I share about my mood, sleep, digestion and health, including in Help chats, to guide me. Needed to save check-ins and scores.')
     + row('cOffers', 'Send me news and offers. Optional.')
     + '<p id="cMsg" role="status" style="color:#A03A22;min-height:1.2em"></p>'
