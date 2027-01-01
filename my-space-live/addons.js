@@ -8,6 +8,8 @@
   link(base + 'nature.css'); link(base + 'addons.css');
   var n = document.createElement('script'); n.src = base + 'nature.js'; document.head.appendChild(n);
 
+  var mr = document.createElement('script'); mr.src = base + 'mr-countdown.js'; document.head.appendChild(mr);
+
   var ABOUT = {
     'gayatri-mantra': 'The mantra of light. Sit quietly and let your day begin clear and bright.',
     'guru-mantra': 'For Jupiter, the teacher. A warm, steady chant for learning and gratitude.',
