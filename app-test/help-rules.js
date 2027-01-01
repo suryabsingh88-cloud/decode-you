@@ -1,7 +1,7 @@
 // What a Help message is about. Order matters: the things a person must handle come first.
 (function (root) {
   const R = [
-    ['crisis', /suicid|kill(ing)? myself|end(ing)? my life|self.?harm|hurt(ing)? myself|want to die|chest pain|can('|no)?t breathe|overdose/],
+    ['crisis', /suicid|kill(ing)? (myself|my ?self)|(end(ing)?|tak(e|ing)) (my (own )?life|it all)\b|self.?harm|(hurt(ing)?|harm(ing)?|cut(ting)?) (myself|my ?self)|(want|wish|going) (to die|i (was|were) dead)|better off (dead|without me)|(do ?n[o']?t|no longer) want to (live|be alive|be here any ?more)|no (reason|point) (to|in) (live|living)|can'?t go on( any ?more| like this|[.!]*$)|marna chaht|jeena nahi|aatm.?hatya|atmahatya|chest pain|can('|no)?t breathe|overdose/],
     ['nosend', /\b(don'?t|do not|no need to) send\b/],
     ['shot', /screen ?shot|send (a |my |the )?(photo|picture|image)/],
     ['send', /\bsend\b.*\bteam\b|\bsend (it|this|that)\b|\b(tell|ask|message|contact) (the |your )?team\b|\bpass (it|this|that) (on|to)\b/],

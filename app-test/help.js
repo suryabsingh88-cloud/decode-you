@@ -59,14 +59,17 @@
       return toTeam();
     }
     const r = await call('shot', { image, text, info: info() }).catch((e) => { console.error(e); return null; });
+    if (match(text) === 'crisis') return RUN.crisis();
     if (r && r.ok && lastBot.startsWith('Your screenshot has reached')) return answer('Got that screenshot as well. The team has it too.');
     if (r && r.ok) return answer('Your screenshot has reached the Stay Natural team. The reply will appear here' + (pushable() && Notification.permission === 'granted' ? ', and your phone will tell you.' : '. Please open Help again later.'));
     shot = image; $('helpThumb').src = image; $('helpPreview').hidden = false; box.value = text;
     answer('The screenshot did not send. Please tap Send to try again.');
   }
+  // Fixed words for self-harm or danger. Never AI, and said in full every time.
+  const CRISIS = 'I am an AI helper, not a person or a clinician, and I cannot help with this safely. Please talk to someone now. In danger, call your local emergency number: 999 in the UK, 112 in India, Ireland and Europe, 911 in the US. To talk, free at any hour: Samaritans 116 123 (UK and Ireland), Tele-MANAS 14416 (India).';
   // The same line is never given twice running.
   const AGAIN = ['That is the same as above. Tell me what is different, or say "send it to the team".', 'Still the same here. Say "send it to the team" and a person will look.'];
-  const answer = (line) => { const text = line === lastBot ? AGAIN[repeats++ % 2] : line; lastBot = line; bubble('bot', text); record('assistant', text); speak(text); };
+  const answer = (line) => { const text = line === lastBot && line !== CRISIS ? AGAIN[repeats++ % 2] : line; lastBot = line; bubble('bot', text); record('assistant', text); speak(text); };
   function choices(list) {
     const row = document.createElement('div'); row.className = 'hc';
     list.forEach(([label, run]) => {
@@ -160,7 +163,7 @@
     choices([['Reload now', () => location.reload()], ['Send to the team', toTeam]]);
   }
   const RUN = {
-    crisis: async () => { answer('I am only an automatic helper and cannot help with this safely. If you are in danger now, call 999 or your local emergency number. In the UK and Ireland you can call Samaritans free on 116 123, at any hour.'); await toTeam(); },
+    crisis: async () => { answer(CRISIS); await toTeam(); },
     money: async () => { answer('Payments, refunds, cancelling, extra time and your data are handled by a person. I have not changed anything.'); await toTeam(); if (email && /plan|access|locked|open/i.test(last)) choices([['Check my plan', plan]]); },
     person: toTeam, notify: notifications, signin, plan, left, install, stuck,
     health: async () => { answer('I cannot give health advice here. A person will read this.'); await toTeam(); },
