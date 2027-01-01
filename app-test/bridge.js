@@ -111,6 +111,8 @@
     return items;
   }
   async function member() { return !!(await store.email()) && (await store.hasAccess()); }
+  // Programmes this member already has open inside the app, so no second sign-in or price on the website.
+  const mine = {};
   const handlers = {
     hlReq: async () => { if (await member()) send({ type: 'hl', items: store.demo ? SLIDES : slides(await store.rows('highlights')) }); },
     progReq: async () => {
@@ -120,6 +122,7 @@
       const today = Date.parse(new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/London' }).format(new Date()));
       send({ type: 'progs', items: PROGRAMMES.map((p) => {
         const r = rows.find((x) => x.key === p.key), open = !p.opens || Date.now() >= Date.parse(p.opens), joined = !!(open && r && r.joined);
+        if (open && r && (r.included || r.joined)) mine[p.url] = p.key; else delete mine[p.url];
         return { key: p.key, title: p.title, url: p.url, open, joined, included: !!(r && r.included), done: (r && r.done) || 0, finished: !!(r && r.finished),
           day: joined ? Math.min(30, Math.max(1, Math.round((today - Date.parse(r.start_day)) / 86400000) + 1)) : 0, unknown: open && !r };
       }) });
@@ -148,7 +151,7 @@
     skyOpen: openSky,
     login: () => openLogin(),
     logout: async () => { await store.logout(); frame.src = 'app.html'; dispatchEvent(new Event('myspace-auth')); },
-    go: (m) => { const u = String(m.url || ''); if (u[0] === '/' || u.startsWith('https://www.staynatural.world/')) { const to = new URL(u, 'https://www.staynatural.world').href; if (!to.startsWith('https://www.staynatural.world/')) return; const w = window.open(to, '_blank'); if (w) { w.opener = null; return; } const a = $('open'); a.href = to; a.textContent = 'Open on staynatural.world'; a.hidden = false; setTimeout(() => { a.hidden = true; }, 8000); } },
+    go: (m) => { const u = String(m.url || ''); const own = mine[u.replace('https://www.staynatural.world', '').split(/[?#]/)[0]]; if (own) { location.href = 'programme.html?p=' + own; return; } if (u[0] === '/' || u.startsWith('https://www.staynatural.world/')) { const to = new URL(u, 'https://www.staynatural.world').href; if (!to.startsWith('https://www.staynatural.world/')) return; const w = window.open(to, '_blank'); if (w) { w.opener = null; return; } const a = $('open'); a.href = to; a.textContent = 'Open on staynatural.world'; a.hidden = false; setTimeout(() => { a.hidden = true; }, 8000); } },
     checkin: async (m) => {
       try { const feel = Number(m.feel); if (!(feel >= 1 && feel <= 5)) throw new Error('feel');
         await store.save('check_ins', { day: today(), practised: !!m.practised, feel, sleep: String(m.sleep || '').slice(0, 12), digestion: String(m.digestion || '').slice(0, 12), habit_done: !!m.habit, note: String(m.note || '').replace(/[<>]/g, '').slice(0, 300) }, ['day']); await load();

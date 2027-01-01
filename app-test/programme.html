@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>30-Day Programme</title>
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+body{margin:0;background:#F6F1E7;color:#3B2F2A;font:17px/1.6 system-ui,sans-serif}
+main{max-width:620px;margin:0 auto;padding:20px 18px 60px}
+a{color:#A8460E}h1{font:600 28px/1.25 Georgia,serif;color:#2D3A24;margin:12px 0}h2,h3,h4{font-family:Georgia,serif;color:#2D3A24;line-height:1.3}
+h2.sec{font-size:17px;margin:22px 0 6px}
+.day{display:flex;gap:10px;align-items:center;width:100%;min-height:52px;margin-top:8px;padding:10px 14px;border:1px solid #E8DFCF;border-radius:14px;background:#FBF9F4;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.day span{flex:1}.day b{color:#6B785A}
+img{max-width:100%;height:auto;border-radius:14px}p:empty{min-height:.4em}
+.nav{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}
+.btn{font:700 15px system-ui,sans-serif;padding:12px 18px;border:1px solid #2D3A24;border-radius:24px;background:#2D3A24;color:#FAF6EE;cursor:pointer}
+.btn.soft{background:transparent;color:#2D3A24}
+</style></head><body><main><a href="./" id="back">Back to the app</a><div id="page"><p>Opening…</p></div></main>
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.min.js"></script>
+<script src="store-supabase.js"></script>
+<script>
+(async () => {
+  const store = window.supabaseStore(window.MYSPACE_CONFIG), page = document.getElementById('page');
+  const key = new URLSearchParams(location.search).get('p') === 'fire' ? 'fire' : 'ageing';
+  const NAME = { fire: 'Winter Fire', ageing: 'Ageing in Reverse' };
+  const SITE = { fire: 'https://www.staynatural.world/challenge-page/30-day-winter-fire-challenge', ageing: 'https://www.staynatural.world/challenge-page/30-day-ageing-in-reverse-challenge' };
+  const el = (tag, text, cls) => { const e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; return e; };
+  const safe = (u) => /^https:\/\//i.test(String(u || '')) ? u : '';
+  // Lessons are Wix rich text. Only these parts are drawn, always as text, never as raw HTML.
+  function draw(node, into) {
+    const kids = (to) => (node.nodes || []).forEach((n) => draw(n, to));
+    if (node.type === 'TEXT') {
+      let out = document.createTextNode((node.textData || {}).text || '');
+      ((node.textData || {}).decorations || []).forEach((d) => {
+        const tag = d.type === 'BOLD' ? 'strong' : d.type === 'ITALIC' ? 'em' : d.type === 'LINK' && safe(d.linkData?.link?.url) ? 'a' : '';
+        if (!tag) return;
+        const w = el(tag); if (tag === 'a') { w.href = d.linkData.link.url; w.target = '_blank'; w.rel = 'noopener'; }
+        w.append(out); out = w;
+      });
+      return into.append(out);
+    }
+    if (node.type === 'IMAGE') {
+      const id = node.imageData?.image?.src?.id; if (!id) return;
+      const i = el('img'); i.src = 'https://static.wixstatic.com/media/' + encodeURIComponent(id).replace('%7E', '~'); i.alt = node.imageData.altText || ''; i.loading = 'lazy';
+      return into.append(i);
+    }
+    if (node.type === 'FILE') return into.append(el('p', 'Your companion book is in the Library inside the app.'));
+    const tag = { PARAGRAPH: 'p', HEADING: 'h' + Math.min(4, Math.max(2, node.headingData?.level || 3)), BULLETED_LIST: 'ul', ORDERED_LIST: 'ol', LIST_ITEM: 'li' }[node.type];
+    if (!tag) return kids(into);
+    const e = el(tag); kids(e); into.append(e);
+  }
+  try {
+    const q = await Promise.all([store.rows('programme_steps'), store.rows('programme_done')]);
+    const steps = q[0].filter((s) => s.key === key).sort((a, b) => a.sec_order - b.sec_order || a.ord - b.ord);
+    const done = new Set(q[1].map((d) => d.step_id));
+    if (!steps.length) { page.replaceChildren(el('h1', NAME[key]), el('p', (await store.email()) ? 'This programme is not part of your plan in the app.' : 'Please go back and sign in first.')); return; }
+    const list = () => {
+      let sec = '';
+      page.replaceChildren(el('h1', NAME[key]), el('p', 'Included with your membership. Nothing to pay.'));
+      steps.forEach((s, i) => {
+        if (s.section !== sec) { sec = s.section; page.append(el('h2', sec, 'sec')); }
+        const b = el('button', '', 'day'); b.type = 'button';
+        b.append(el('span', s.title), el('b', done.has(s.step_id) ? '✓' : ''));
+        b.onclick = () => { location.hash = String(i + 1); };
+        page.append(b);
+      });
+    };
+    const lesson = (i) => {
+      const s = steps[i], body = el('div'), nav = el('div', '', 'nav');
+      try { draw(JSON.parse(s.body), body); } catch (e) { console.error(e); }
+      if (!body.textContent.trim()) { const a = el('a', 'Open this one on the website (sign in there with the same email)'); a.href = SITE[key]; a.target = '_blank'; a.rel = 'noopener'; body.append(a); }
+      const go = (text, n, soft) => { const b = el('button', text, 'btn' + (soft ? ' soft' : '')); b.type = 'button'; b.onclick = () => { location.hash = n; }; nav.append(b); return b; };
+      const mark = el('button', done.has(s.step_id) ? 'Done ✓' : 'Mark as done', 'btn'); mark.type = 'button';
+      mark.onclick = async () => {
+        if (done.has(s.step_id)) return;
+        mark.disabled = true;
+        try { await store.save('programme_done', { step_id: s.step_id }, ['step_id']); done.add(s.step_id); mark.textContent = 'Done ✓'; } catch (e) { console.error(e); mark.textContent = 'Not saved. Try again'; }
+        mark.disabled = false;
+      };
+      nav.append(mark);
+      if (i + 1 < steps.length) go('Next', String(i + 2), true);
+      go('All days', '', true);
+      page.replaceChildren(el('h2', s.section, 'sec'), el('h1', s.title), body, nav);
+    };
+    const show = () => { const n = parseInt(location.hash.slice(1), 10); if (n >= 1 && n <= steps.length) lesson(n - 1); else list(); scrollTo(0, 0); };
+    addEventListener('hashchange', show);
+    show();
+  } catch (e) { console.error(e); page.replaceChildren(el('p', 'Something went wrong. Please go back and try again.')); }
+})();
+</script></body></html>
