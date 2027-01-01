@@ -30,17 +30,23 @@
     box.append(back, view); document.body.appendChild(box);
   }
   addEventListener('myspace-auth', closeSky);
+  // An app left open overnight asks again on return, so the new day's check-in is offered.
+  let shownDay = '';
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && shownDay && shownDay !== today()) load(); });
   async function memberSpace() {
     if (!(await store.email())) return { visitor: true };
     // A member who has just renewed is still "lapsed" here until Wix is asked again.
     if (!(await store.hasAccess())) {
-      if (store.refresh) await store.refresh();
+      let failed = false;
+      if (store.refresh) failed = (await store.refresh()) === false;
       if (!(await store.hasAccess())) {
+        if (failed) return { access: 'none', unsure: true };
         const report = await store.rpc('my_report');
         return report ? { access: 'none', report } : { access: 'none' };
       }
     }
     const day = today(), ym = day.slice(0, 7), now = Date.now();
+    shownDay = day;
     const nd = new Date(ym + '-01T12:00:00Z'); nd.setUTCMonth(nd.getUTCMonth() + 1); const nym = nd.toISOString().slice(0, 7);
     const [sessions, themes, mats, lines, guid, prof, checks, plans] = await Promise.all(['sunday_sessions', 'monthly_themes', 'practice_materials', 'daily_lines', 'client_guidance', 'client_profile', 'check_ins']
       .map((n) => store.rows(n)).concat(store.rpc('my_plans')));
@@ -73,7 +79,7 @@
   }
   async function load() {
     try { send({ type: 'memberSpace', ...(await memberSpace()) }); send({ type: 'benefits', benefits: (await Promise.resolve().then(() => store.rpc('my_benefits')).catch(() => [])) || [] }); }
-    catch (e) { console.error(e); send({ type: 'memberSpace', visitor: true }); }
+    catch (e) { console.error(e); const email = await store.email().catch(() => null); send(email ? { type: 'memberSpace', access: 'none', unsure: true } : { type: 'memberSpace', visitor: true }); }
   }
   async function library() {
     if (!(await store.hasAccess())) return { on: false };
@@ -149,6 +155,7 @@
       send({ type: 'usageData', ok: true, now: Date.now(), rows: rows.map((r) => ({ seen: Date.parse(r.last_seen_at), name: r.email, email: r.email, start: Date.parse(r.started_at), minutes: Number(r.minutes), places: JSON.stringify(r.places || {}), timeline: JSON.stringify(r.timeline || []) })) });
     },
     ready: load,
+    recheck: load,
     skyOpen: openSky,
     login: () => openLogin(),
     logout: async () => { await store.logout(); frame.src = 'app.html'; dispatchEvent(new Event('myspace-auth')); },
