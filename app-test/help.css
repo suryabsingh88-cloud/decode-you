@@ -17,8 +17,22 @@
 #helpForm{display:flex;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));border-top:1px solid #EFE3C4}
 #helpForm input{flex:1;min-width:0;font-size:16px}
 #helpForm button{width:auto;padding:0 18px}
-#helpAttach,#helpMic{width:auto!important;min-width:44px;padding:0 10px!important;background:#fff;color:#2d3a24;border:1px solid #3d5a2c;font-size:20px}
-#helpMic.on{background:#A8460E;border-color:#A8460E;color:#fff}
+#helpAttach{width:auto!important;min-width:44px;padding:0 10px!important;background:#fff;color:#2d3a24;border:1px solid #3d5a2c;font-size:20px}
+#helpMic{width:48px!important;min-width:48px;height:48px;flex:none;align-self:center;padding:0!important;display:flex;align-items:center;justify-content:center;border-radius:50%!important;background:#3d5a2c;color:#fff;border:0;box-shadow:0 3px 10px rgba(45,58,36,.35)}
+#helpMic svg{width:26px;height:26px;fill:currentColor}
+#helpMic.on{background:#A8460E;color:#fff;animation:helpRing 1.3s ease-out infinite}
+@keyframes helpRing{0%{box-shadow:0 0 0 0 rgba(168,70,14,.55)}100%{box-shadow:0 0 0 14px rgba(168,70,14,0)}}
+#helpWave{padding:8px 14px 6px;border-top:1px solid #EFE3C4;text-align:center;color:#A8460E}
+#helpWave[hidden]{display:none}
+#helpWave .bars{display:flex;align-items:center;justify-content:center;gap:4px;height:36px}
+#helpWave i{width:5px;height:8px;border-radius:3px;background:currentColor;animation:helpBar 1.4s ease-in-out infinite;animation-delay:calc(var(--n) * -90ms)}
+#helpWave[data-state=hearing] i{animation-name:helpLoud;animation-duration:.6s;animation-delay:calc(var(--n) * -137ms)}
+#helpWave[data-state=speaking]{color:#3d5a2c}
+#helpWave[data-state=speaking] i{animation-name:helpLoud;animation-duration:1s}
+#helpWave[data-state=recording] i{animation:none;transition:height .08s}
+@keyframes helpBar{0%,100%{height:6px;opacity:.55}50%{height:18px;opacity:1}}
+@keyframes helpLoud{0%,100%{height:8px}50%{height:34px}}
+#helpState{font-size:13px;line-height:1.35;color:#2d3a24;margin-top:4px;max-height:3.9em;overflow:hidden}
 #helpForm{gap:6px}#helpForm button:last-child{padding:0 14px}
 .hm audio{display:block;max-width:100%;margin-bottom:4px}
 #helpPreview{display:flex;align-items:center;gap:12px;padding:8px 12px;border-top:1px solid #EFE3C4}

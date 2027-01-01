@@ -231,10 +231,42 @@
   let voice = false, ear = null, tape = null, deaf = false;
   const canListen = () => !!Listen() && !deaf && !(ios && installed());
   const canRecord = () => !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder);
-  const mic = (on) => { const b = $('helpMic'); b.textContent = on ? '\u25A0' : '\u{1F3A4}'; b.classList.toggle('on', on); b.setAttribute('aria-label', on ? 'Stop' : 'Talk'); };
+  // The wave above the box shows what voice is doing: waiting for you, hearing you, recording or answering.
+  const ICON = { mic: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3M8.5 21h7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>', stop: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="6.5" width="11" height="11" rx="2.5"/></svg>' };
+  function wave(state, words) {
+    const w = $('helpWave');
+    w.hidden = !state; w.dataset.state = state || '';
+    $('helpState').textContent = words || '';
+    if (state !== 'recording') w.querySelectorAll('i').forEach((i) => { i.style.height = ''; });
+  }
+  const mic = (on) => {
+    const b = $('helpMic'); b.innerHTML = on ? ICON.stop : ICON.mic; b.classList.toggle('on', on); b.setAttribute('aria-label', on ? 'Stop' : 'Talk');
+    const now = $('helpWave').dataset.state;
+    if (!on && now && now !== 'speaking') wave('');
+  };
+  // While recording, the bars follow the real sound of your voice.
+  function meter(stream) {
+    const Ctx = window.AudioContext || window.webkitAudioContext; if (!Ctx) return () => {};
+    try {
+      const ctx = new Ctx(), an = ctx.createAnalyser(); an.fftSize = 64; ctx.createMediaStreamSource(stream).connect(an);
+      if (ctx.resume) ctx.resume();
+      const data = new Uint8Array(an.frequencyBinCount), bars = $('helpWave').querySelectorAll('i');
+      let frame = 0, live = true;
+      (function draw() {
+        if (!live) return;
+        an.getByteFrequencyData(data);
+        bars.forEach((bar, i) => { bar.style.height = Math.max(4, Math.round(data[Math.abs(i - (bars.length >> 1)) % data.length] / 255 * 34)) + 'px'; });
+        frame = requestAnimationFrame(draw);
+      })();
+      return () => { live = false; cancelAnimationFrame(frame); ctx.close(); };
+    } catch (e) { console.error(e); return () => {}; }
+  }
   function speak(text) {
     if (!voice || !window.speechSynthesis) return;
-    const u = new SpeechSynthesisUtterance(String(text)); u.lang = 'en-GB'; speechSynthesis.speak(u);
+    const u = new SpeechSynthesisUtterance(String(text)); u.lang = 'en-GB';
+    u.onstart = () => wave('speaking', 'Answering you\u2026');
+    u.onend = u.onerror = () => { if ($('helpWave').dataset.state === 'speaking' && !speechSynthesis.pending) wave(''); };
+    speechSynthesis.speak(u);
   }
   // What has been said so far in this turn; it goes after a short silence, not at the first pause.
   let heard = '', hush = 0;
@@ -250,7 +282,7 @@
     if (window.speechSynthesis) speechSynthesis.cancel();
     if (ear) { const e = ear; ear = null; e.abort(); }
     if (tape) tape.stop(false);
-    mic(false);
+    mic(false); wave('');
   }
   // Listen again once the helper has finished talking, so it is a conversation.
   function nextTurn() {
@@ -267,7 +299,9 @@
     e.onresult = (ev) => {
       clearTimeout(hush);
       const res = ev.results[0]; if (res.isFinal !== false) words = res[0].transcript.trim();
+      wave('hearing', (heard + ' ' + res[0].transcript).trim());
     };
+    e.onspeechstart = () => { if (ear === e) { clearTimeout(hush); wave('hearing', heard.trim() || 'I can hear you\u2026'); } };
     e.onerror = (ev) => {
       if (ev.error !== 'not-allowed' && ev.error !== 'service-not-allowed') return;
       voice = false; answer('The microphone is not allowed for Stay Natural. Allow it in your phone settings, or use the microphone on your keyboard.');
@@ -284,22 +318,22 @@
       if (heard) return listen();
       mic(false);
     };
-    mic(true); e.start();
+    mic(true); wave(heard ? 'hearing' : 'listening', heard.trim() || 'Listening\u2026 speak now'); e.start();
   }
   async function startTape() {
     let stream; try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); }
     catch (e) { voice = false; return answer('I could not use the microphone. Allow it in your phone settings, or use the microphone on your keyboard.'); }
     if (panel.hidden) return stream.getTracks().forEach((t) => t.stop());
     const r = new MediaRecorder(stream), parts = [];
-    let keep = true;
+    let keep = true, stopMeter = () => {};
     const end = setTimeout(() => r.state !== 'inactive' && r.stop(), 60000);
     r.ondataavailable = (ev) => parts.push(ev.data);
     r.onstop = () => {
-      clearTimeout(end); stream.getTracks().forEach((t) => t.stop()); tape = null; mic(false);
+      stopMeter(); clearTimeout(end); stream.getTracks().forEach((t) => t.stop()); tape = null; mic(false);
       if (keep) sendVoice(new Blob(parts, { type: r.mimeType || parts[0].type })).catch(fail);
     };
     tape = { stop(send) { keep = send; if (r.state !== 'inactive') r.stop(); } };
-    r.start(); mic(true); bubble('bot', 'Recording. Speak now, then tap the square to send. One minute at most.');
+    r.start(); mic(true); wave('recording', 'Recording\u2026 speak, then tap the square to send'); stopMeter = meter(stream); bubble('bot', 'Recording. Speak now, then tap the square to send. One minute at most.');
   }
   async function sendVoice(blob) {
     const audio = await new Promise((ok, no) => { const f = new FileReader(); f.onload = () => ok(f.result); f.onerror = no; f.readAsDataURL(blob); });
@@ -358,6 +392,7 @@
   $('helpAttach').addEventListener('click', () => $('helpShot').click());
   $('helpShot').addEventListener('change', () => picked($('helpShot').files[0]).catch(fail));
   $('helpDrop').addEventListener('click', drop);
+  mic(false);
   $('helpMic').addEventListener('click', () => talk().catch(fail));
   // A dot on the button when a team reply has not been read; a link for the owner when someone is waiting.
   async function badge() {
