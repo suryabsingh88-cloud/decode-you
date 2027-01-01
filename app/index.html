@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Stay Natural</title>
+<meta name="apple-mobile-web-app-title" content="Stay Natural">
+<meta name="application-name" content="Stay Natural">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon-v2.png">
+<meta name="theme-color" content="#F6F1E7">
+<link rel="stylesheet" href="design/shell.css">
+<link rel="stylesheet" href="help.css">
+<link rel="stylesheet" href="design/nature.css">
+<link rel="stylesheet" href="design/theme.css" id="theme">
+<script>new MutationObserver(function(){var t=document.getElementById('theme');if(t&&document.head.lastElementChild!==t)document.head.appendChild(t)}).observe(document.documentElement,{childList:true,subtree:true})</script>
+</head><body>
+<p id="demo" hidden></p>
+<div id="install" hidden><span id="installTip">Keep Stay Natural on your home screen</span><button id="installBtn" type="button">Install</button></div>
+<div id="notify" class="bar" hidden><span id="notifyTip">Get reminders from Stay Natural</span><button id="notifyBtn" type="button">Turn on</button></div>
+<div id="passkeyBar" class="bar" hidden><span id="passkeyTip">Sign in with Face ID or fingerprint next time</span><button id="passkeyAdd" type="button">Set up</button><button id="passkeyNo" type="button">Not now</button></div>
+<a id="sendLink" class="bar" href="send.html" hidden>Send a notification</a>
+<a id="inboxLink" class="bar" href="help-inbox.html" hidden>Help messages</a>
+<a id="audLink" class="bar" href="audience.html" hidden>Who sees what</a>
+<iframe id="app" title="My Space"></iframe>
+<form id="login" hidden>
+<b>Sign in to Stay Natural</b>
+<label>Email<input id="email" type="email" required autocomplete="email"></label>
+<label id="codeRow" hidden>Code from the email<input id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="8"></label>
+<p id="msg" role="status"></p>
+<div id="googleBtn"></div>
+<button id="passkeyIn" type="button" hidden>Sign in with Face ID or fingerprint</button>
+<button id="go">Email me a code</button><button id="again" type="button" hidden>Send a new code</button><button id="cancel" type="button">Close</button><button id="helpFromLogin" type="button">Trouble signing in?</button>
+<p style="margin:0;text-align:center;font-size:13px"><a href="https://www.staynatural.world/privacy-policy" target="_blank" rel="noopener" style="color:#556B3E">Privacy</a> · <a href="https://www.staynatural.world/terms-and-conditions" target="_blank" rel="noopener" style="color:#556B3E">Terms</a></p>
+</form>
+<a id="open" hidden target="_blank" rel="noopener"></a>
+<a id="remindOpen" href="remind.html" hidden>Remind me</a>
+<button id="helpOpen" type="button">Help<span id="helpDot" hidden></span></button>
+<section id="help" hidden aria-label="Help">
+<header><b>Stay Natural Help</b><button id="helpClose" type="button">Close</button></header>
+<p id="helpNote">This is an AI helper, not a person or a clinician. In an emergency, call your local emergency number.</p>
+<div id="helpLog" role="log" aria-live="polite"></div>
+<div id="helpWave" hidden><div class="bars" aria-hidden="true"><i style="--n:0"></i><i style="--n:1"></i><i style="--n:2"></i><i style="--n:3"></i><i style="--n:4"></i><i style="--n:5"></i><i style="--n:6"></i><i style="--n:7"></i><i style="--n:8"></i><i style="--n:9"></i><i style="--n:10"></i><i style="--n:11"></i><i style="--n:12"></i><i style="--n:13"></i><i style="--n:14"></i><i style="--n:15"></i><i style="--n:16"></i><i style="--n:17"></i><i style="--n:18"></i><i style="--n:19"></i><i style="--n:20"></i></div><div id="helpState" role="status"></div></div>
+<div id="helpPreview" hidden><img id="helpThumb" alt="Chosen screenshot"><button id="helpDrop" type="button">Remove</button></div>
+<form id="helpForm"><button id="helpAttach" type="button" aria-label="Attach a screenshot">&#128247;</button><input id="helpShot" type="file" accept="image/*" hidden><button id="helpMic" type="button" aria-label="Talk">&#127908;</button><input id="helpText" maxlength="600" placeholder="Type here" aria-label="Type your problem" autocomplete="off"><button>Send</button></form>
+</section>
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.min.js"></script>
+<script src="store-demo.js"></script>
+<script src="store-supabase.js"></script>
+<script src="bridge.js"></script>
+<script src="install.js"></script>
+<script src="notify.js"></script>
+<script src="passkey.js"></script>
+<script src="google.js"></script>
+<script src="help-rules.js"></script>
+<script src="help.js"></script>
+<script src="remind-link.js"></script>
+<script src="consent.js"></script>
+</body></html>

@@ -27,6 +27,7 @@ window.supabaseStore = function (cfg) {
     async logout() { await sb.auth.signOut(); },
     async hasAccess() { return ok(await sb.rpc('i_have_access')) === true; },
     async rows(name) { return ok(await sb.from(name).select('*').limit(1000)); },
+    async remove(name, column, value) { ok(await sb.from(name).delete().eq(column, value)); },
     async save(name, row, keys) { ok(await sb.from(name).upsert({ ...row, email: await this.email() }, { onConflict: ['email', ...keys].join(',') })); },
     async add(name, row) { ok(await sb.from(name).insert({ ...row, email: await this.email() })); },
     async remove(name, id) { ok(await sb.from(name).delete().eq('id', id)); },

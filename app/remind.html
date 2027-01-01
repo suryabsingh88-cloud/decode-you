@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Remind me</title>
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+body{margin:0;background:#FAF6EE;color:#2D3A24;font:16px/1.5 system-ui,sans-serif}
+main{max-width:420px;margin:0 auto;padding:24px 18px;display:grid;gap:14px}
+h1{font-size:22px;margin:0}h2{font-size:18px;margin:8px 0 0}p{margin:0}a{color:#A8460E}
+form{display:grid;gap:14px}label{display:grid;gap:4px;font-weight:600}
+input,select{width:100%;box-sizing:border-box;min-height:46px;font:inherit;padding:10px;border:1px solid #D9B25C;border-radius:10px;background:#fff;color:inherit}
+button{font:inherit;font-weight:700;padding:12px 18px;border:0;border-radius:24px;background:#2D3A24;color:#FAF6EE}
+button:disabled{opacity:.5}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;margin-top:8px;background:#fff;border:1px solid #E6B84C;border-radius:10px}
+.row span{overflow-wrap:anywhere}.row b{display:block}
+.row button{padding:6px 14px;background:#fff;color:#A8460E;border:1px solid #D9B25C}
+#notify{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:10px 12px;background:#F6E7C1;border-radius:10px}
+#notify[hidden],[hidden]{display:none}
+small{color:#556B3E}
+</style></head><body><main>
+<a href="./">Back to the app</a>
+<h1>Remind me</h1>
+<p id="who">Checking…</p>
+<div id="notify" hidden><span id="notifyTip"></span><button id="notifyBtn" type="button">Turn on</button></div>
+<form id="f" hidden>
+<label>What<select id="what">
+<option>Time for your morning meditation</option>
+<option>Time for your relaxing meditation</option>
+<option>Time for your mantra</option>
+<option>Calm music before sleep</option>
+<option>Your daily check-in is waiting</option>
+<option value="">My own words</option></select></label>
+<label id="ownRow" hidden>Your words<input id="own" maxlength="80"></label>
+<label>Time<input id="time" type="time" value="07:00" required></label>
+<label>How often<select id="days"><option value="0,1,2,3,4,5,6">Every day</option><option value="1,2,3,4,5">Monday to Friday</option><option value="6,0">Weekends</option><option value="0">Sundays only</option></select></label>
+<button id="go">Save reminder</button>
+</form>
+<p id="msg" role="status"></p>
+<section id="list"></section>
+<small>A reminder arrives as a phone notification, within 5 minutes of your time. It is not a ringing alarm: a phone on silent stays quiet.</small>
+</main>
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.min.js"></script>
+<script src="store-supabase.js"></script>
+<script>window.store = window.supabaseStore(window.MYSPACE_CONFIG); if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch((e) => console.error(e));</script>
+<script src="notify.js"></script>
+<script>
+(async () => {
+  const store = window.store, $ = (i) => document.getElementById(i);
+  const DAYS = { '0,1,2,3,4,5,6': 'Every day', '1,2,3,4,5': 'Monday to Friday', '6,0': 'Weekends', '0': 'Sundays' };
+  const el = (tag, text, cls) => { const e = document.createElement(tag); e.textContent = text || ''; if (cls) e.className = cls; return e; };
+  async function list() {
+    const rows = (await store.rows('member_reminders')).sort((a, b) => a.at_time.localeCompare(b.at_time));
+    $('list').replaceChildren(el('h2', rows.length ? 'Your reminders' : 'No reminders yet'));
+    rows.forEach((r) => {
+      const row = el('div', '', 'row'), text = el('span'), off = el('button', 'Delete');
+      off.type = 'button';
+      text.append(el('b', r.at_time.slice(0, 5) + ' · ' + (DAYS[r.days.join(',')] || '')), document.createTextNode(r.label));
+      off.onclick = async () => { off.disabled = true; try { await store.remove('member_reminders', r.id); await list(); $('msg').textContent = 'Deleted.'; } catch (e) { console.error(e); off.disabled = false; $('msg').textContent = 'That did not delete. Please try again.'; } };
+      row.append(text, off); $('list').append(row);
+    });
+  }
+  try {
+    if (!(await store.email()) || !(await store.hasAccess())) throw new Error('signed out');
+    await list();
+  } catch (e) { console.error(e); $('who').textContent = 'Sign in to the app first, then come back here.'; return; }
+  $('who').textContent = 'Choose what and when. We will send it to your phone.';
+  $('f').hidden = false;
+  if (!('PushManager' in window) || !('Notification' in window)) $('who').textContent = 'On iPhone, add Stay Natural to your Home Screen first and open it from there, so reminders can reach you.';
+  $('what').addEventListener('change', () => { $('ownRow').hidden = !!$('what').value; });
+  $('f').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const label = ($('what').value || $('own').value).trim();
+    if (!label) { $('msg').textContent = 'Write your reminder first.'; return; }
+    $('go').disabled = true;
+    try {
+      await store.add('member_reminders', { label, at_time: $('time').value, days: $('days').value.split(',').map(Number), tz: Intl.DateTimeFormat().resolvedOptions().timeZone });
+      $('msg').textContent = 'Saved.'; await list();
+    } catch (x) { console.error(x); $('msg').textContent = /Ten reminders/.test(x.message) ? 'You can keep ten reminders. Delete one first.' : 'That did not save. Please try again.'; }
+    $('go').disabled = false;
+  });
+})();
+</script>
+</body></html>

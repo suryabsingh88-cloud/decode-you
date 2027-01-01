@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Help messages</title>
+<style>
+body{margin:0;background:#FAF6EE;color:#2D3A24;font:16px/1.5 system-ui,sans-serif}
+main{max-width:520px;margin:0 auto;padding:24px 14px;display:grid;gap:14px}
+h1{font-size:22px;margin:0}a{color:#A8460E}
+article{background:#fff;border:1px solid #EFE3C4;border-radius:12px;padding:12px;display:grid;gap:6px;overflow-wrap:anywhere}
+article.w{border:2px solid #A8460E}
+p{margin:0;white-space:pre-line}article img{display:block;max-width:100%;max-height:320px;border-radius:8px;border:1px solid #EFE3C4}small{color:#6A5A3A}
+textarea{font:inherit;font-size:16px;padding:10px;border:1px solid #D9B25C;border-radius:10px;width:100%;box-sizing:border-box}
+button{font:inherit;font-weight:700;padding:10px;border:0;border-radius:24px;background:#2D3A24;color:#FAF6EE}
+button:disabled{opacity:.5}
+</style></head><body><main>
+<a href="./">Back to the app</a>
+<h1>Help messages</h1>
+<p id="who">Checking…</p>
+<div id="list" style="display:grid;gap:14px"></div>
+</main>
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.min.js"></script>
+<script src="store-supabase.js"></script>
+<script>
+(async () => {
+  const store = window.store || window.supabaseStore(window.MYSPACE_CONFIG), $ = (i) => document.getElementById(i);
+  const el = (tag, text, parent) => { const e = document.createElement(tag); e.textContent = text; parent.appendChild(e); return e; };
+  let shown = '';
+  async function load() {
+    // Never redraw while a reply is being typed.
+    if ([...document.querySelectorAll('textarea')].some((t) => t.value) || [...document.querySelectorAll('audio')].some((a) => !a.paused)) return;
+    // The picture links change on every load, so they do not count as a change.
+    const r = await store.help('inbox'), next = JSON.stringify(r.threads, (k, v) => (k === 'url' || k === 'sound' ? undefined : v));
+    $('who').textContent = r.threads.length ? 'Newest first. A red border means someone is waiting.' : 'No messages yet.';
+    if (next === shown) return;
+    shown = next; $('list').textContent = '';
+    r.threads.forEach((t) => {
+      const a = el('article', '', $('list')); if (t.waiting) a.className = 'w';
+      el('b', t.email, a);
+      el('small', t.phone, a);
+      t.messages.forEach((m) => {
+        el('p', (m.sender === 'member' ? 'Member: ' : m.sender === 'team' ? 'You: ' : 'Helper: ') + m.body, a);
+        if (m.sound) { const au = el('audio', '', a); au.controls = true; au.preload = 'none'; au.src = m.sound; au.style.maxWidth = '100%'; }
+        if (!m.url) return;
+        const link = el('a', '', a); link.href = m.url; link.target = '_blank'; link.rel = 'noopener';
+        const img = el('img', '', link); img.src = m.url; img.alt = 'Screenshot from the member';
+      });
+      const box = el('textarea', '', a); box.rows = 3; box.placeholder = 'Your reply'; box.maxLength = 1500;
+      const b = el('button', 'Reply', a); b.type = 'button';
+      b.addEventListener('click', async () => {
+        const text = box.value.trim(); if (!text) return; b.disabled = true;
+        try { await store.help('answer', { email: t.email, text }); box.value = ''; await load(); } catch (e) { b.disabled = false; el('p', 'That did not send. Please try again.', a); }
+      });
+      if (t.waiting) { const d = el('button', 'Mark as done', a); d.type = 'button'; d.addEventListener('click', async () => { await store.help('done', { email: t.email }); shown = ''; await load(); }); }
+    });
+  }
+  try { await load(); setInterval(() => load().catch(() => {}), 8000); }
+  catch (e) { $('who').textContent = 'Only the owner can see this. Sign in to the app first.'; }
+})();
+</script>
+</body></html>

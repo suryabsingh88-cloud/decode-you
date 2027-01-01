@@ -23,9 +23,12 @@
   } };
   const show = (text, button) => { tip.textContent = text; btn.hidden = !button; btn.disabled = false; bar.hidden = false; };
   // Runs on every open and every return to the app, so a lost registration repairs itself.
+  const off = () => { try { return localStorage.getItem('sn-push-off') === '1'; } catch (e) { return false; } };
   async function repair() {
     const email = await store.email();
     if (!email) { bar.hidden = true; return; }
+    // The member switched notifications off: do not register again or ask again.
+    if (off()) { bar.hidden = true; return; }
     if (Notification.permission === 'denied') return show('Notifications are blocked. Allow them for Stay Natural in your phone settings.', false);
     if (Notification.permission !== 'granted') {
       let had = false; try { had = !!localStorage.getItem('sn-push'); } catch (e) {}
@@ -39,10 +42,28 @@
     catch (e) { console.error(e); show('Get reminders from Stay Natural', true); }
   }
   let busy = Promise.resolve();
+  async function turnOff() {
+    try {
+      try { localStorage.setItem('sn-push-off', '1'); localStorage.removeItem('sn-push'); } catch (e) {}
+      const reg = await navigator.serviceWorker.ready;
+      const sub = await reg.pushManager.getSubscription();
+      if (sub) { await store.remove('push_subscriptions', 'endpoint', sub.endpoint); await sub.unsubscribe(); }
+      tip.textContent = 'Notifications are off on this phone.'; btn.hidden = false; btn.disabled = false; bar.hidden = false;
+    } catch (e) { console.error(e); show('That did not work. You can also turn them off in your phone settings.', false); }
+  }
+  addEventListener('message', (e) => {
+    const f = document.getElementById('app');
+    if (e.source === f.contentWindow && e.data && e.data.type === 'pushoff') {
+      if (!off()) { busy = busy.then(turnOff); return; }
+      try { localStorage.removeItem('sn-push-off'); } catch (x) {}
+      check();
+    }
+  });
   const check = () => (busy = busy.then(repair).catch((e) => console.error(e)));
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') check(); });
   btn.addEventListener('click', async () => {
     btn.disabled = true;
+    try { localStorage.removeItem('sn-push-off'); } catch (e) {}
     try {
       const answer = await Notification.requestPermission();
       // Never vanish without a word: say what to do when the phone did not say yes.

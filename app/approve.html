@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Approve sign-in</title>
+<style>
+body{margin:0;background:#FAF6EE;color:#2D3A24;font:17px/1.5 system-ui,sans-serif;text-align:center}
+main{max-width:380px;margin:0 auto;padding:48px 22px;display:grid;gap:16px;justify-items:center}
+h1{font-size:23px;margin:0}
+#num{font-size:56px;font-weight:700;margin:0;color:#A8460E}
+button{font:inherit;font-weight:700;padding:14px 40px;border:0;border-radius:28px;background:#2D3A24;color:#FAF6EE}
+button:disabled{opacity:.5}
+</style></head><body><main>
+<h1>Sign in to Stay Natural?</h1>
+<p id="msg" role="status">Approve only if you are signing in now and your app shows this number.</p>
+<p id="num"></p>
+<button id="go" type="button">Approve</button>
+</main>
+<script src="config.js"></script>
+<script>
+(() => {
+  const q = new URLSearchParams(location.search), r = q.get('r') || '', t = q.get('t') || '';
+  const $ = (i) => document.getElementById(i), cfg = window.MYSPACE_CONFIG;
+  if (!/^[0-9a-f]{64}$/.test(r) || !t) { $('msg').textContent = 'This link is not complete. Please ask for a new one in the app.'; $('go').hidden = true; return; }
+  history.replaceState(null, '', location.pathname);
+  $('num').textContent = 10 + (parseInt(r.slice(0, 6), 16) % 90);
+  $('go').addEventListener('click', async () => {
+    $('go').disabled = true;
+    try {
+      const res = await fetch(cfg.supabaseUrl + '/functions/v1/approve', { method: 'POST', headers: { apikey: cfg.supabaseKey, Authorization: 'Bearer ' + cfg.supabaseKey, 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'approve', r, t }) });
+      if (!res.ok) throw new Error(res.status);
+      // If the link opened inside the app itself, go straight back in.
+      let mine = ''; try { mine = JSON.parse(localStorage.getItem('snCode')).hash; } catch (e) {}
+      if (mine === r) return location.replace('./');
+      $('msg').textContent = 'Approved. Go back to Stay Natural; it signs you in by itself.'; $('go').hidden = true; $('num').hidden = true;
+    } catch (e) { $('msg').textContent = 'That did not work. Please tap Approve again.'; $('go').disabled = false; }
+  });
+})();
+</script>
+</body></html>
