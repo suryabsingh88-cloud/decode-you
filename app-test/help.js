@@ -20,8 +20,47 @@
     said.push((sender === 'member' ? 'Me: ' : 'Help: ') + body);
     return email ? call('log', { sender, body, info: info() }).catch((e) => console.error(e)) : Promise.resolve();
   }
-  function bubble(who, text) {
-    const d = document.createElement('div'); d.className = 'hm ' + who; d.textContent = text; log.appendChild(d); log.scrollTop = log.scrollHeight; return d;
+  function bubble(who, text, pic) {
+    const d = document.createElement('div'); d.className = 'hm ' + who; d.textContent = text;
+    if (pic) { const i = document.createElement('img'); i.alt = 'Your screenshot'; i.addEventListener('load', () => { log.scrollTop = log.scrollHeight; }); i.src = pic; d.prepend(i); }
+    log.appendChild(d); log.scrollTop = log.scrollHeight; return d;
+  }
+  // The chosen screenshot is made smaller on the phone before it is sent.
+  let shot = '';
+  function drop() { shot = ''; $('helpShot').value = ''; $('helpPreview').hidden = true; $('helpThumb').removeAttribute('src'); box.placeholder = 'Your problem'; }
+  async function shrink(file) {
+    const url = URL.createObjectURL(file);
+    try {
+      const img = new Image(); img.src = url; await img.decode();
+      let side = 1600, out = '';
+      do {
+        const k = Math.min(1, side / Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement('canvas');
+        c.width = Math.max(1, Math.round(img.naturalWidth * k)); c.height = Math.max(1, Math.round(img.naturalHeight * k));
+        const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
+        out = c.toDataURL('image/jpeg', 0.8); side = Math.round(side * 0.75);
+      } while (out.length > 1500000 && side > 400);
+      return out;
+    } finally { URL.revokeObjectURL(url); }
+  }
+  async function picked(file) {
+    if (!file) return;
+    try { shot = await shrink(file); }
+    catch (e) { console.error(e); drop(); return answer('I could not open that picture. Please choose a screenshot or photo.'); }
+    $('helpThumb').src = shot; $('helpPreview').hidden = false; box.placeholder = 'Add a few words, then Send';
+  }
+  async function sendShot(text) {
+    const image = shot; drop();
+    log.querySelectorAll('.hc').forEach((n) => n.remove());
+    bubble('me', text || 'Screenshot', image);
+    said.push('Me: ' + (text || 'Screenshot'));
+    if (!email) {
+      answer('You are not signed in, so I cannot send the picture from here. Please attach it to this email.');
+      return toTeam();
+    }
+    const r = await call('shot', { image, text, info: info() }).catch((e) => { console.error(e); return null; });
+    if (r && r.ok) return answer('Your screenshot has reached the Stay Natural team. The reply will appear here' + (pushable() && Notification.permission === 'granted' ? ', and your phone will tell you.' : '. Please open Help again later.'));
+    shot = image; $('helpThumb').src = image; $('helpPreview').hidden = false; box.value = text;
+    answer('The screenshot did not send. Please tap Send to try again.');
   }
   const answer = (text) => { bubble('bot', text); record('assistant', text); };
   function choices(list) {
@@ -135,7 +174,7 @@
     await RUN[what](text);
   }
   function menu() {
-    choices([['Notifications', notifications], ['Signing in', signin], ['My plan or content', plan], ['Days and sessions left', left], ['Add to Home Screen', install]]);
+    choices([['Send a screenshot', () => $('helpShot').click()], ['Notifications', notifications], ['Signing in', signin], ['My plan or content', plan], ['Days and sessions left', left], ['Add to Home Screen', install]]);
   }
   // Replies from the team arrive while Help is open.
   async function fetchTeam(render) {
@@ -150,9 +189,9 @@
     panel.hidden = false; $('helpDot').hidden = true;
     const who = await store.email();
     if (started !== (who || '')) {
-      started = who || ''; email = who; log.textContent = ''; said = []; seen = 0;
+      started = who || ''; email = who; drop(); log.textContent = ''; said = []; seen = 0;
       let old = []; if (email) old = await fetchTeam(false).catch(() => []);
-      old.slice(-20).forEach((m) => { bubble(m.sender === 'member' ? 'me' : m.sender === 'team' ? 'team' : 'bot', m.body); if (m.sender === 'team') { seen = m.id; set('sn-help-seen', String(m.id)); } });
+      old.slice(-20).forEach((m) => { bubble(m.sender === 'member' ? 'me' : m.sender === 'team' ? 'team' : 'bot', m.body, m.url); if (m.sender === 'team') { seen = m.id; set('sn-help-seen', String(m.id)); } });
       bubble('bot', 'Hello. I am the automatic helper. I can check this phone and your account, and pass anything else to a person. What is happening?');
       menu();
     }
@@ -163,7 +202,10 @@
   $('helpOpen').addEventListener('click', () => open().catch(fail));
   $('helpFromLogin').addEventListener('click', () => { $('cancel').click(); open().catch(fail); });
   $('helpClose').addEventListener('click', close);
-  $('helpForm').addEventListener('submit', (e) => { e.preventDefault(); const t = box.value.trim().slice(0, 600); if (!t) return; box.value = ''; ask(t).catch(fail); });
+  $('helpForm').addEventListener('submit', (e) => { e.preventDefault(); const t = box.value.trim().slice(0, 600); if (!t && !shot) return; box.value = ''; (shot ? sendShot(t) : ask(t)).catch(fail); });
+  $('helpAttach').addEventListener('click', () => $('helpShot').click());
+  $('helpShot').addEventListener('change', () => picked($('helpShot').files[0]).catch(fail));
+  $('helpDrop').addEventListener('click', drop);
   // A dot on the button when a team reply has not been read; a link for the owner when someone is waiting.
   async function badge() {
     if (!(await store.email())) return;

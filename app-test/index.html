@@ -36,7 +36,8 @@
 <section id="help" hidden aria-label="Help">
 <header><b>Stay Natural Help</b><button id="helpClose" type="button">Close</button></header>
 <div id="helpLog" role="log" aria-live="polite"></div>
-<form id="helpForm"><input id="helpText" maxlength="600" placeholder="Type your problem" aria-label="Type your problem" autocomplete="off"><button>Send</button></form>
+<div id="helpPreview" hidden><img id="helpThumb" alt="Chosen screenshot"><button id="helpDrop" type="button">Remove</button></div>
+<form id="helpForm"><button id="helpAttach" type="button" aria-label="Attach a screenshot">&#128247;</button><input id="helpShot" type="file" accept="image/*" hidden><input id="helpText" maxlength="600" placeholder="Your problem" aria-label="Type your problem" autocomplete="off"><button>Send</button></form>
 </section>
 <script src="config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.min.js"></script>
