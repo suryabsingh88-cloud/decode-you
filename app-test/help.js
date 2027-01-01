@@ -66,7 +66,7 @@
     answer('The screenshot did not send. Please tap Send to try again.');
   }
   // Fixed words for self-harm or danger. Never AI, and said in full every time.
-  const CRISIS = 'I am an AI helper, not a person or a clinician, and I cannot help with this safely. Please talk to someone now. In danger, call your local emergency number: 999 in the UK, 112 in India, Ireland and Europe, 911 in the US. To talk, free at any hour: Samaritans 116 123 (UK and Ireland), Tele-MANAS 14416 (India).';
+  const CRISIS = 'I am an AI helper, not a person or a clinician, and I cannot help with this safely. Please talk to someone now. In danger, call your local emergency number: 999 in the UK, 112 in India, Ireland and Europe, 911 in the US and Canada, 000 in Australia. To talk, free at any hour: Samaritans 116 123 (UK and Ireland), Tele-MANAS 14416 (India), call or text 988 (US and Canada), Lifeline 13 11 14 (Australia).';
   // The same line is never given twice running.
   const AGAIN = ['That is the same as above. Tell me what is different, or say "send it to the team".', 'Still the same here. Say "send it to the team" and a person will look.'];
   const answer = (line) => { const text = line === lastBot && line !== CRISIS ? AGAIN[repeats++ % 2] : line; lastBot = line; bubble('bot', text); record('assistant', text); speak(text); };
