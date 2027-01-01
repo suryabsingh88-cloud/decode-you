@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Stay Natural</title>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;700;800&display=swap" rel="stylesheet">
+<style>body{margin:0;background:#fbf4e4;color:#22280f;font:17px/1.5 system-ui,sans-serif}#load{text-align:center;padding:40px 20px}</style>
+</head>
+<body>
+<div id="load"><p id="loadMsg" role="status">Opening…</p><p><a href="./">← Back to My Space</a></p></div>
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.min.js"></script>
+<script>
+// A private page. Its contents are sealed in posture.bin; only the owner's sign-in can read the key.
+(async function () {
+  const msg = document.getElementById('loadMsg');
+  const bytes64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+  const run = (code, type) => new Promise((done, fail) => {
+    const s = document.createElement('script');
+    if (type) s.type = type;
+    s.src = URL.createObjectURL(new Blob([code], { type: 'text/javascript' }));
+    s.onload = done; s.onerror = fail; document.body.appendChild(s);
+  });
+  try {
+    const C = window.MYSPACE_CONFIG, sb = window.supabase.createClient(C.supabaseUrl, C.supabaseKey);
+    const key = await sb.from('sky_key').select('k').eq('id', 'posture').maybeSingle();
+    if (key.error || !key.data) { msg.textContent = 'This page is not open for this sign-in. Sign in to My Space first.'; return; }
+    const file = new Uint8Array(await (await fetch('posture.bin', { cache: 'no-cache' })).arrayBuffer());
+    const aes = await crypto.subtle.importKey('raw', bytes64(key.data.k), 'AES-GCM', false, ['decrypt']);
+    const zip = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: file.slice(0, 12) }, aes, file.slice(12));
+    const b = await new Response(new Blob([zip]).stream().pipeThrough(new DecompressionStream('gzip'))).json();
+    const style = document.createElement('style'); style.textContent = b.css; document.head.appendChild(style);
+    document.body.innerHTML = b.body;
+    window.POSTURE_DEMO = URL.createObjectURL(new Blob([bytes64(b.demo)], { type: 'video/mp4' }));
+    await run(b.voice); await run(b.engine); await run(b.app, 'module');
+  } catch (e) { console.error(e); if (msg.isConnected) msg.textContent = 'Did not open. Check your internet and try again.'; }
+})();
+</script>
+</body>
+</html>
