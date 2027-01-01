@@ -1,8 +1,13 @@
 // Stay Natural Learning, stage 1. No course text lives here: it all comes from the database after
 // sign-in (course_get, learn_get), and the database decides who may see what.
 (function () {
+// Keep a handle on the client the shared store makes, so the companion can call its server function.
+var SB = null;
+if (window.supabase) { var make = window.supabase.createClient; window.supabase.createClient = function () { SB = make.apply(this, arguments); return SB; }; }
 var S = window.supabaseStore(window.MYSPACE_CONFIG);
-var C = null, X = null, EMAIL = null, PREVIEW = false, TAB = 'today', PICK = null, QUIZ = null, CARD = 0, FLIP = false, OPEN = null, FIND = '', FIRST = true;
+// The study companion is a server function; it needs the same sign-in as everything else.
+S.tutor = S.tutor || function (text, week, preview) { return SB.functions.invoke('tutor', { body: { text: text, week: week, preview: preview } }).then(function (r) { if (r.error) throw r.error; return r.data; }); };
+var C = null, X = null, EMAIL = null, PREVIEW = false, TAB = 'today', PICK = null, QUIZ = null, CARD = 0, FLIP = false, OPEN = null, FIND = '', FIRST = true, CHAT = [], ASKING = false;
 var app = document.getElementById('app');
 
 function el(t, a, k) { var e = document.createElement(t); a = a || {}; for (var n in a) { var v = a[n]; if (n === 'text') e.textContent = v; else if (n === 'cls') e.className = v; else if (n.indexOf('on') === 0) e[n] = v; else if (v !== null && v !== undefined && v !== false) e.setAttribute(n, v === true ? '' : v); } (k || []).forEach(function (c) { if (c) e.appendChild(typeof c === 'string' ? document.createTextNode(c) : c); }); return e; }
@@ -110,7 +115,7 @@ function course() {
     el('div', { cls: 'part' }, [el('small', { text: 'Lesson notes' }), el('div', { cls: w.lesson ? 'pre' : 'm', text: w.lesson || 'The lesson is still being written.' })]),
     btn(w.done ? '✓ Week done. Tap to undo' : 'Mark this week done', function (e) { save('course_done', { week: w.n, done: !w.done }, e.currentTarget, w.done ? '' : 'Week ' + w.n + ' is in flower.').catch(function () {}); }, w.done ? 'on' : 'go'));
   out.push(card(parts));
-  if (X) out.push(quiz(w), task(w), ask(w.n));
+  if (X) out.push(companion(w.n), quiz(w), task(w), ask(w.n));
   else out.push(card([eb('Quiz, task and questions'), m(OFF)]));
   out.push(card([eb('Your path'), m('Each finished week flowers. Tap a week to open it.'), path()]));
   return out;
@@ -142,10 +147,23 @@ function task(w) {
     save('learn_task', { week: w.n, answer: t.value.trim() }, e.currentTarget, 'Sent to your teacher.').catch(function () {});
   }, 'go')]);
 }
+function companion(n) {
+  var t = el('textarea', { rows: 2, maxlength: 600, 'aria-label': 'Ask the study companion', placeholder: 'For example: what are the five koshas about?' });
+  var send = btn(ASKING ? 'Thinking…' : 'Ask the companion', function () {
+    var q = t.value.trim(); if (q.length < 2) return toast('Write your question first.');
+    ASKING = true; CHAT.push({ q: q, a: '' }); var turn = CHAT[CHAT.length - 1]; draw();
+    S.tutor(q, n, PREVIEW).then(function (r) { turn.a = r.reply; return r.passed ? load() : null; })
+      .catch(function (e) { console.error(e); turn.a = 'I could not answer just now. Please try again, or use "Ask my teacher" below.'; })
+      .then(function () { ASKING = false; draw(); });
+  }, 'go');
+  send.disabled = ASKING;
+  return card([eb('Study companion · AI'), m('It is an AI. It answers from your course and sends health or hard questions to your teacher.')]
+    .concat(CHAT.slice(-4).map(function (c) { return el('div', { cls: 'part' }, [el('h3', { text: c.q }), el('p', { cls: c.a ? 'pre' : 'm', 'aria-live': 'polite', text: c.a || 'Thinking…' })]); }), [t, send]));
+}
 function ask(n) {
   var t = el('textarea', { rows: 3, 'aria-label': 'Your question', placeholder: 'Ask your teacher' });
   var mine = X.questions.filter(function (q) { return q.week === n; });
-  return card([eb('Questions'), t, btn('Ask', function (e) { if (t.value.trim().length < 2) return toast('Write your question first.'); save('learn_ask', { week: n, question: t.value.trim() }, e.currentTarget, 'Question sent.').catch(function () {}); })]
+  return card([eb('Ask my teacher'), t, btn('Send to my teacher', function (e) { if (t.value.trim().length < 2) return toast('Write your question first.'); save('learn_ask', { week: n, question: t.value.trim() }, e.currentTarget, 'Question sent.').catch(function () {}); })]
     .concat(mine.map(function (q) { return el('div', { cls: 'part' }, [el('h3', { text: q.question }), el('div', { cls: q.answer ? 'pre' : 'm', text: q.answer || 'Waiting for your teacher.' })]); })));
 }
 
