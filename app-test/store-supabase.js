@@ -19,7 +19,10 @@ window.supabaseStore = function (cfg) {
     async passkeyIn() { const { error } = await sb.auth.signInWithPasskey(); return !error; },
     async passkeyAdd() { const { error } = await sb.auth.registerPasskey(); if (error) throw error; },
     // Google's signed ID token; the members-only rules still decide who gets in.
-    async googleIn(token, nonce) { const { error } = await sb.auth.signInWithIdToken({ provider: 'google', token, nonce }); return error ? { ok: false, message: error.message } : { ok: true }; },
+    async googleIn(token, nonce) {
+      // A first-time member has no plan here yet, so look it up before the members-only sign-up rule runs.
+      try { const p = JSON.parse(atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))); await sb.functions.invoke('check-plan', { body: { email: String(p.email || '').toLowerCase() } }); } catch (e) {}
+      const { error } = await sb.auth.signInWithIdToken({ provider: 'google', token, nonce }); return error ? { ok: false, message: error.message } : { ok: true }; },
     async email() { const { data } = await sb.auth.getSession(); return data.session ? data.session.user.email.toLowerCase() : null; },
     async logout() { await sb.auth.signOut(); },
     async hasAccess() { return ok(await sb.rpc('i_have_access')) === true; },
