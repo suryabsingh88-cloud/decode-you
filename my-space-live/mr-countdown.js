@@ -28,7 +28,7 @@
     if (!MR) return '';
     if (MR.state === 'again') return 'replay';
     if (MR.state === 'ended' || MR.state === 'rest') return 'wait';
-    if (MR.state === 'soon' && MR.startsIn - (Date.now() - AT) / 1000 > 3600) return 'wait';
+    if (MR.state === 'soon') return 'wait';
     return '';
   }
   function close() { var p = document.getElementById('pv'); if (p) p.remove(); }
@@ -43,7 +43,13 @@
   }
   function draw() {
     var c = document.getElementById('mrc'), k = mode();
-    if (!c || !k) return;
+    if (!c) return;
+    if (k) build(c, k);
+    /* the day's own title, such as "Mantra Class", replaces the standard heading */
+    var h2 = c.querySelector('h2'), name = (MR && MR.title && MR.title !== 'Morning Reset') ? MR.title : 'Morning Reset with Surya';
+    if (h2 && h2.textContent !== name) h2.textContent = name;
+  }
+  function build(c, k) {
     var key = k + ':' + n, t = next(Date.now());
     if (c.getAttribute('data-mrx') !== key) {
       c.setAttribute('data-mrx', key); c.textContent = '';
