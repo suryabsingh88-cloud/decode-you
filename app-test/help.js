@@ -59,6 +59,7 @@
       return toTeam();
     }
     const r = await call('shot', { image, text, info: info() }).catch((e) => { console.error(e); return null; });
+    if (r && r.ok && lastBot.startsWith('Your screenshot has reached')) return answer('Got that screenshot as well. The team has it too.');
     if (r && r.ok) return answer('Your screenshot has reached the Stay Natural team. The reply will appear here' + (pushable() && Notification.permission === 'granted' ? ', and your phone will tell you.' : '. Please open Help again later.'));
     shot = image; $('helpThumb').src = image; $('helpPreview').hidden = false; box.value = text;
     answer('The screenshot did not send. Please tap Send to try again.');
