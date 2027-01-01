@@ -428,6 +428,9 @@ document.addEventListener('visibilitychange',function(){if(!document.hidden&&S&&
 function msWorkshopCard(){if(!S||S.visitor)return null;if(new Date()>new Date('2027-02-11T21:00:00Z'))return null;return card([el('div',{cls:'eb',text:'Upcoming workshop'}),el('h2',{text:'Decode You'}),el('p',{cls:'m',text:'Thursday 11 February, 7:00 PM UK time. Live on Zoom, 90 minutes.'}),el('button',{cls:'btn go',onclick:function(){window.open('https://decode.staynatural.world/workshop','_blank');}},['See the workshop'])]);}
 var msHome0=homeView;homeView=function(){var a=msHome0();var s=a.splice(6,1)[0];a.unshift(s,mrCard());return a;};
 var msMore0=moreView;moreView=function(){var a=msMore0();a.unshift(msWorkshopCard());return a;};
+/* Privacy, terms and account deletion (launch list, 1 Jan 2027). */
+var msMore1=moreView;moreView=function(){var a=msMore1();var l=function(t,h){return el('a',{href:h,target:'_blank',rel:'noopener',style:'display:block;padding:10px 0;color:#556B3E;font-weight:700',text:t});};
+a.push(el('div',{cls:'card'},[l('Privacy policy','https://www.staynatural.world/privacy-policy'),l('Terms and conditions','https://www.staynatural.world/terms-and-conditions'),l('Ask us to delete my account','mailto:care@staynatural.world?subject=Delete%20my%20account&body=Please%20delete%20my%20Stay%20Natural%20app%20account%20and%20data.%20I%20am%20writing%20from%20the%20email%20I%20sign%20in%20with.')]));return a;};
 /* Library tab in Sunday's place, Sunday page on Home, library button (Surya, 22 Dec) */
 function msLibOk(){return !!(S&&!S.visitor&&S.access!=='none');}
 function msLibBtnCard(){if(!msLibOk())return null;return card([el('div',{cls:'eb',text:'Your library'}),el('h2',{text:'Books, podcasts, journals and videos'}),el('p',{cls:'m',text:'Everything to read, listen to and watch, only here in My Space.'}),el('button',{cls:'btn go',onclick:function(){msLibOpen();}},[ico('book',20),' Open my library'])]);}
