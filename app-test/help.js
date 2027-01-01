@@ -11,7 +11,7 @@
   const ios = /iP(hone|ad|od)/.test(navigator.userAgent);
   const installed = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
   const pushable = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
-  let email = null, seen = 0, last = '', said = [];
+  let email = null, seen = 0, last = '', said = [], lastBot = '', sent = false, lost = 0, repeats = 0;
 
   const info = () => ({ ua: navigator.userAgent.slice(0, 250), installed: installed(), permission: pushable() ? Notification.permission : 'unsupported', faceId: get('sn-passkey') || '' });
   const call = async (action, extra) => (store.demo || !store.help ? { ok: false } : store.help(action, extra));
@@ -63,11 +63,14 @@
     shot = image; $('helpThumb').src = image; $('helpPreview').hidden = false; box.value = text;
     answer('The screenshot did not send. Please tap Send to try again.');
   }
-  const answer = (text) => { bubble('bot', text); record('assistant', text); speak(text); };
+  // The same line is never given twice running.
+  const AGAIN = ['That is the same as above. Tell me what is different, or say "send it to the team".', 'Still the same here. Say "send it to the team" and a person will look.'];
+  const answer = (line) => { const text = line === lastBot ? AGAIN[repeats++ % 2] : line; lastBot = line; bubble('bot', text); record('assistant', text); speak(text); };
   function choices(list) {
     const row = document.createElement('div'); row.className = 'hc';
     list.forEach(([label, run]) => {
       const b = document.createElement('button'); b.type = 'button'; b.textContent = label;
+      b.run = run;
       b.addEventListener('click', () => { row.remove(); bubble('me', label); record('member', label); Promise.resolve(run()).catch(fail); });
       row.appendChild(b);
     });
@@ -78,8 +81,10 @@
   const still = () => choices([['It works now', solved], ['Still not working', toTeam]]);
 
   async function toTeam() {
+    if (email && sent) return answer('The team already has this. Anything more you write here reaches them too.');
     if (email) {
       const r = await call('team', { info: info() }).catch(() => null);
+      if (r && r.ok) sent = true;
       if (r && r.ok) return answer('Sent to the Stay Natural team, with what we tried and your phone type. The reply will appear here' + (pushable() && Notification.permission === 'granted' ? ', and your phone will tell you.' : '. Please open Help again later.'));
     }
     // Not signed in (or the message could not be saved): an ordinary email, ready written.
@@ -160,16 +165,43 @@
     health: async () => { answer('I cannot give health advice here. A person will read this.'); await toTeam(); },
     hello: () => answer('Hello. Tell me what is happening, in your own words.'),
     unknown: async (text) => {
+      if (sent) return answer(lost++ % 2 ? 'Noted. That is with the team as well.' : 'I have added that for the team.');
       const r = email ? await call('ai', { text }).catch(() => null) : null;
       if (r && r.reply) { answer(r.reply); return choices([['That helped', solved], ['Send to the team', toTeam]]); }
-      answer('I am not sure about this one. Shall I send it to the team?');
-      choices([['Send to the team', toTeam]]);
-    }
+      // Twice in a row without understanding: a person takes it, without asking again.
+      if (lost++) { answer('I still cannot work that out, so I am passing it to the team.'); return toTeam(); }
+      answer('I do not know that one yet. Is it about notifications, signing in, your plan or sessions? Or shall I send it to the team?');
+      choices([['Send to the team', toTeam], ['Show what you can do', RUN.about]]);
+    },
+    shot: () => answer('Tap the camera button below, choose your screenshot, add a few words and tap Send.'),
+    send: toTeam,
+    nosend: () => answer('All right, I will not send it. What else can I check for you?'),
+    bot: () => { answer('I am an automatic helper, not a person. Say "send it to the team" and a person will answer.'); },
+    about: () => {
+      answer('I can check and fix notifications, signing in, your plan or content, days and sessions left, and adding the app to your Home Screen. You can also send a screenshot or talk to me. For anything else, say "send it to the team".');
+      menu();
+    },
+    booking: () => { answer('To book, close Help and look for "My benefits" on the home screen, then tap "Book now". If it is not there, I can check your plan.'); choices([['Check my plan', plan], ['Send to the team', toTeam]]); },
+    programme: () => { answer('The 30-day programmes are on the home screen of the app. If one is missing or will not open, I can check your plan.'); choices([['Check my plan', plan], ['Send to the team', toTeam]]); }
   };
+  // A typed or spoken "yes", "no" or button name does what that button does.
+  function pick(text) {
+    const row = [...log.querySelectorAll('.hc')].pop(); if (!row) return null;
+    const plain = (s) => s.toLowerCase().replace(/[^a-z ]/g, '').trim(), t = plain(text), b = [...row.children];
+    const hit = b.find((x) => plain(x.textContent) === t);
+    if (hit) return hit.run;
+    // "yes" answers a question with one or two buttons; a longer menu needs the name.
+    if (b.length <= 2 && /^(yes|yeah|yep|yes please|ok|okay|sure|please do|go ahead|send)( (please|do|it))?$/.test(t)) return b[0].run;
+    if (b.length <= 2 && /^(no|nope|not yet|no thanks)$/.test(t)) return b.length === 2 && plain(b[1].textContent) !== 'show what you can do' ? b[1].run : RUN.nosend;
+    return null;
+  }
   async function ask(text) {
+    const chosen = pick(text), what = match(text);
     log.querySelectorAll('.hc').forEach((n) => n.remove());
     bubble('me', text); last = text;
-    const r = await record('member', text), what = match(text);
+    if (what !== 'unknown') lost = 0;
+    if (chosen && what !== 'crisis') { record('member', text); lost = 0; return chosen(); }
+    const r = await record('member', text);
     // A person is already talking with this member: leave the answer to them.
     if (r && r.live && what !== 'crisis') return;
     await RUN[what](text);
@@ -192,16 +224,6 @@
     if (tape) tape.stop(false);
     mic(false);
   }
-  // Spoken "yes" or "no", or the words on a button, press that button.
-  function pressSpoken(said) {
-    const row = [...log.querySelectorAll('.hc')].pop(); if (!row) return false;
-    const plain = (s) => s.toLowerCase().replace(/[^a-z ]/g, '').trim(), t = plain(said), buttons = [...row.children];
-    let hit = buttons.find((b) => plain(b.textContent) === t);
-    if (!hit && buttons.length === 2 && /^(yes|yeah|yep)\b/.test(t)) hit = buttons[0];
-    if (!hit && buttons.length === 2 && /^(no|nope|not yet)\b/.test(t)) hit = buttons[1];
-    if (hit) hit.click();
-    return !!hit;
-  }
   // Listen again once the helper has finished talking, so it is a conversation.
   function nextTurn() {
     if (!voice || !canListen() || panel.hidden) return;
@@ -222,8 +244,7 @@
     e.onend = () => {
       clearTimeout(dog); if (ear !== e) return; ear = null; mic(false);
       if (!words || panel.hidden) return;
-      if (pressSpoken(words)) return void setTimeout(nextTurn, 1500);
-      ask(words).then(nextTurn).catch(fail);
+      ask(words).then(() => setTimeout(nextTurn, 300)).catch(fail);
     };
     mic(true); e.start();
   }
@@ -250,8 +271,9 @@
     if (!r || !r.ok) { answer('The voice message did not send. Please try again, or type it.'); return choices([['Send to the team', toTeam]]); }
     if (!r.text) return answer('Your voice message has reached the Stay Natural team. The reply will appear here. For an answer right now, type, or use the microphone on your keyboard.');
     mine.append(r.text.length ? ' \u00b7 ' + r.text : ''); last = r.text; said.push('Me: ' + r.text);
-    const what = match(r.text);
+    const chosen = pick(r.text), what = match(r.text);
     if (r.live && what !== 'crisis') return;
+    if (chosen && what !== 'crisis') return chosen();
     await RUN[what](r.text);
   }
   async function talk() {
@@ -273,7 +295,7 @@
     const r = await call('history');
     if (!r.ok) return [];
     const team = r.messages.filter((m) => m.sender === 'team' && m.id > seen);
-    if (render) team.forEach((m) => { seen = m.id; speak(m.body); bubble('team', m.body); set('sn-help-seen', String(m.id)); });
+    if (render) team.forEach((m) => { seen = m.id; sent = false; lost = 0; speak(m.body); bubble('team', m.body); set('sn-help-seen', String(m.id)); });
     return r.messages;
   }
   let timer = 0, started = null, reload = false;
@@ -281,9 +303,9 @@
     panel.hidden = false; $('helpDot').hidden = true;
     const who = await store.email();
     if (started !== (who || '')) {
-      started = who || ''; email = who; drop(); log.textContent = ''; said = []; seen = 0;
+      started = who || ''; email = who; lastBot = ''; sent = false; lost = 0; drop(); log.textContent = ''; said = []; seen = 0;
       let old = []; if (email) old = await fetchTeam(false).catch(() => []);
-      old.slice(-20).forEach((m) => { bubble(m.sender === 'member' ? 'me' : m.sender === 'team' ? 'team' : 'bot', m.body, m.url, m.sound); if (m.sender === 'team') { seen = m.id; set('sn-help-seen', String(m.id)); } });
+      old.filter((m) => m.body !== 'Passed to the team.').slice(-20).forEach((m) => { bubble(m.sender === 'member' ? 'me' : m.sender === 'team' ? 'team' : 'bot', m.body, m.url, m.sound); if (m.sender === 'team') { seen = m.id; set('sn-help-seen', String(m.id)); } });
       bubble('bot', 'Hello. I am the automatic helper. I can check this phone and your account, and pass anything else to a person. What is happening?');
       menu();
     }

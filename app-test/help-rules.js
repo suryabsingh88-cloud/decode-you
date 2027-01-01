@@ -2,15 +2,22 @@
 (function (root) {
   const R = [
     ['crisis', /suicid|kill(ing)? myself|end(ing)? my life|self.?harm|hurt(ing)? myself|want to die|chest pain|can('|no)?t breathe|overdose/],
+    ['nosend', /\b(don'?t|do not|no need to) send\b/],
+    ['shot', /screen ?shot|send (a |my |the )?(photo|picture|image)/],
+    ['send', /\bsend\b.*\bteam\b|\bsend (it|this|that)\b|\b(tell|ask|message|contact) (the |your )?team\b|\bpass (it|this|that) (on|to)\b/],
+    ['bot', /\bare you (a |an )?(bot|robot|ai|real|human|person)\b/],
     ['money', /refund|charg(e|ed|ing)\b|payment|paid|money|invoice|receipt|price|cancel|unsubscribe|delete my|my data|extend|extra (time|days|month)|discount|coupon|voucher|credit/],
     ['person', /\b(human|(real|a) person|surya|(speak|talk) (to|with)|call me|complain\w*|unhappy|angry)\b/],
     ['notify', /notif|remind|alert|no message|not (getting|receiving) (the )?(message|ping)/],
     ['signin', /sign(ing)?.?(in|on)|log(ging)?.?(in|on)|\bcode\b|password|face ?id|finger ?print|passkey|google|approve|otp|verification/],
     ['health', /\bpain|\bsick\b|medic|doctor|pregnan|blood|diabet|anxi|depress|injur|symptom|diet|thyroid|surgery|headache|dizz/],
     ['left', /(session|class|consult\w*|day)s? .*(left|remain)|how (many|long).*(session|class|day)|expir|renew|when does .*(end|finish)/],
-    ['plan', /\bplan\b|member|access|locked|not (showing|there|open)|missing|can('|no)?t (see|open|find)|library|book|challenge|programme|video|audio|recording|report|sunday/],
+    ['booking', /\b(book|booking|appointment|schedule)\b.*\b(session|class|consult\w*|call)\b/],
+    ['programme', /age(ing)?[ -](in )?revers|winter fire|30.?day|challenge|programme/],
+    ['plan', /\bplan\b|member|access|locked|not (showing|there|open)|missing|can('|no)?t (see|open|find)|library|book|video|audio|recording|report|sunday/],
     ['install', /install|home ?screen|download|add (the )?app|icon/],
     ['stuck', /blank|white screen|stuck|loading|freez|crash|slow|not working|does ?n('|o)?t (work|load|open)|error/],
+    ['about', /\b(how|what) (can|do|will|could) (you|u|this) (help|do)|\bwhat is this\b|\bwho are you\b|^(can you |please )?help( me)?( here| please)?[.?!]*$/],
     ['hello', /^(hi|hello|hey|namaste|good (morning|afternoon|evening)|thanks?|thank you)\b/]
   ];
   const match = (text) => { const s = String(text || '').toLowerCase().replace(/[’‘]/g, "'"); const hit = R.find((r) => r[1].test(s)); return hit ? hit[0] : 'unknown'; };
