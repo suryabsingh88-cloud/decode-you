@@ -12,6 +12,11 @@ input,select,textarea{width:100%;padding:10px;margin:4px 0;background:#161A24;bo
 input[type=checkbox]{width:auto}textarea{min-height:220px}
 button{padding:9px 16px;margin:4px 4px 4px 0;background:#161A24;border:1px solid #333948;border-radius:6px;color:inherit;font:inherit;cursor:pointer}
 button.main{background:#C6A15B;border-color:#C6A15B;color:#10131A;font-weight:600}
+details{margin:8px 0}summary{cursor:pointer;color:#C6A15B}fieldset{border:1px solid #262B37;border-radius:8px;margin:10px 0;padding:10px}legend{color:#C6A15B}
+label.c{display:block;margin:4px 0}.two{display:grid;grid-template-columns:1fr 1fr;gap:0 8px}
+#read{position:fixed;inset:0;overflow:auto;background:#FBF8F1;color:#2B2A26;z-index:9}#read article{max-width:680px;margin:0 auto;padding:24px;font:17px/1.65 Georgia,serif}
+#read h1{color:#2D3A24;font-size:28px}#read h2{color:#8A6420;font-size:18px;letter-spacing:.04em;margin-top:32px}#read p{color:inherit}#read button{background:#2D3A24;color:#fff;border:0}
+@media print{main{display:none}#read{position:static}#read button{display:none}}
 .row{border:1px solid #262B37;border-radius:8px;padding:10px;margin:8px 0;overflow-wrap:anywhere}#warn{color:#E0B060}
 </style>
 </head>
@@ -20,34 +25,41 @@ button.main{background:#C6A15B;border-color:#C6A15B;color:#10131A;font-weight:60
 <h1>Private reports</h1>
 <div id="signin" hidden><p>Only Surya can open this. <a href="../?reports" style="color:#C6A15B">Sign in to Living Sky</a> first, then come back.</p></div>
 <div id="work" hidden>
-  <h2>1. Make the chart file</h2>
+  <h2>1. Make a report</h2>
+  <button class="main" type="button" id="mine">My own Life report</button>
+  <p>Or for another chart:</p>
   <form id="chart">
-    <input id="code" placeholder="Client code, not the name (for example C-014)" required maxlength="30">
-    <input id="date" type="date" required>
+    <select id="cengine"><option value="life">Life report</option><option value="medical" disabled>Medical: waiting for its rules</option><option value="wellness">Wellness report</option></select>
+    <input id="code" placeholder="Client code, not the name (for example C-014)" maxlength="30">
+    <input id="date" type="date">
     <input id="time" type="time">
     <label><input id="unknown" type="checkbox"> Birth time unknown</label>
     <input id="place" placeholder="Birth town: type, then pick from the list" autocomplete="off">
     <div id="suggest"></div>
-    <select id="cengine"><option value="life">For the Life report</option><option value="medical" disabled>Medical: waiting for its rules</option><option value="wellness">For the Wellness report</option></select>
-    <button class="main" type="button" id="copy">Copy for Gemini</button> <button>Download chart file</button>
+    <div id="intake" hidden></div>
+    <textarea id="notes" style="min-height:90px" placeholder="Your own notes from the sessions (optional). They go in as “A note for you”."></textarea>
+    <button class="main" type="button" id="gen">Generate report</button>
+    <details><summary>Chart file for outside use</summary>
+      <button type="button" id="copy">Copy for Gemini</button> <button type="button" id="down">Download chart file</button>
+      <p><a id="rule" target="_blank" rel="noopener" style="color:#C6A15B" hidden>Open this rulebook</a></p>
+    </details>
   </form>
-  <p><a id="rule" target="_blank" rel="noopener" style="color:#C6A15B" hidden>Open this rulebook</a></p>
   <p id="warn" role="status"></p>
-  <p>Neither has a name, email or birth details written in it. Paste into Gemini, only for a client who has agreed to that. The Wellness report also needs the client's intake answers.</p>
-  <h2>2. Save Gemini's draft</h2>
+  <h2>2. Read, edit and save</h2>
   <form id="draft">
-    <input id="email" type="email" placeholder="Client's My Space email" required>
+    <input id="email" type="email" placeholder="My Space email" required>
     <input id="dcode" placeholder="Client code" maxlength="30">
     <select id="engine"><option value="life">Life report</option><option value="medical" disabled>Medical: waiting for its rules</option><option value="wellness">Wellness report</option></select>
-    <textarea id="body" placeholder="Paste the finished draft here" required></textarea>
-    <button class="main">Save as Pending</button>
+    <textarea id="body" placeholder="The report appears here. Edit anything." required></textarea>
+    <button type="button" id="preview">Read as a page</button> <button class="main">Save as Pending</button>
   </form>
   <p id="dmsg" role="status"></p>
   <h2>3. Your drafts</h2>
-  <p>Locked: only you can see these. Nothing is sent to clients.</p>
+  <p>Locked: only you can see these. Nothing is sent to clients; you can show one in your own My Space.</p>
   <div id="list"></div>
 </div>
 </main>
+<div id="read" hidden><article><button type="button" id="shut">Close</button> <button type="button" id="print">Print or save PDF</button><div id="sheet"></div></article></div>
 <script src="../../app-test/config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.min.js"></script>
 <script>
@@ -72,7 +84,7 @@ button.main{background:#C6A15B;border-color:#C6A15B;color:#10131A;font-weight:60
   $('work').hidden = false;
 
   const books = Object.fromEntries(((await sb.from('report_rulebooks').select('*')).data || []).map(r => [r.engine, r.url]));
-  const book = () => { const u = books[$('cengine').value]; $('rule').hidden = !u; if (u) $('rule').href = u; $('engine').value = $('cengine').value; };
+  const book = () => { const u = books[$('cengine').value]; $('rule').hidden = !u; if (u) $('rule').href = u; $('engine').value = $('cengine').value; $('intake').hidden = $('cengine').value !== 'wellness'; };
   $('cengine').onchange = book; book();
 
   let place = null;
@@ -85,16 +97,71 @@ button.main{background:#C6A15B;border-color:#C6A15B;color:#10131A;font-weight:60
     }));
   };
   $('unknown').onchange = () => { $('time').disabled = $('unknown').checked; };
-  const make = () => {
-    const f = { code: $('code').value.trim(), date: $('date').value, time: $('time').value, unknown: $('unknown').checked, place };
-    if (!f.code || !f.date || (!f.unknown && !f.time) || !place) { $('warn').textContent = 'Fill the code, date, time (or tick unknown) and pick a town from the list.'; return null; }
+  // Health answers for the Wellness report. Nothing here is stored except inside the saved draft text.
+  const TRAITS = [['Body build', 'Slim, light', 'Medium, athletic', 'Broad, solid'], ['Skin', 'Dry', 'Warm, easily flushed', 'Soft, oily'], ['Appetite', 'Irregular', 'Strong', 'Mild, steady'], ['Sleep', 'Light', 'Moderate', 'Deep, long'], ['Weather disliked', 'Cold and wind', 'Heat', 'Damp and cold'], ['Temperament', 'Quick, changeable', 'Focused, intense', 'Calm, slow']];
+  const NOW = { Vata: ['Dry skin or constipation', 'Worry or restlessness', 'Broken sleep', 'Bloating or wind'], Pitta: ['Acidity or loose stools', 'Irritability', 'Feeling too hot', 'Rashes or inflammation'], Kapha: ['Heaviness after food', 'Low drive', 'Congestion', 'Oversleeping'] };
+  const sel = (id, label, opts) => '<label>' + label + '<select id="' + id + '">' + opts.map(o => '<option value="' + o[0] + '">' + o[1] + '</option>').join('') + '</select></label>';
+  const box = (id, label) => '<label class="c"><input type="checkbox" id="' + id + '"> ' + label + '</label>';
+  const five = [['', 'Not answered'], [1, '1 very low'], [2, '2 low'], [3, '3 fair'], [4, '4 good'], [5, '5 very good']];
+  $('intake').innerHTML = '<fieldset><legend>Lifelong traits</legend>' + TRAITS.map((t, i) => sel('t' + i, t[0], [['', 'Not answered'], ['Vata', t[1]], ['Pitta', t[2]], ['Kapha', t[3]]])).join('') + '</fieldset>' +
+    '<fieldset><legend>Last two weeks (tick what applies)</legend>' + Object.entries(NOW).map(([d, a]) => a.map((t, i) => box(d + i, t)).join('')).join('') +
+    sel('agni', 'Appetite and digestion', [['', 'Not answered'], ['regular', 'Regular'], ['irregular', 'Variable'], ['sharp', 'Very sharp'], ['slow', 'Slow']]) +
+    sel('ama', 'Coated tongue, heaviness or dullness', [['', 'Not answered'], ['none', 'No'], ['some', 'Sometimes'], ['high', 'Often']]) +
+    '<div class="two">' + sel('sleep', 'Sleep', five) + sel('energy', 'Energy', five) + '</div></fieldset>' +
+    '<fieldset><legend>About them</legend><div class="two"><input id="height" type="number" placeholder="Height cm"><input id="weight" type="number" placeholder="Weight kg"></div>' +
+    sel('diet', 'Food', [['', 'Not answered'], ['veg', 'Vegetarian'], ['vegan', 'Vegan'], ['egg', 'Vegetarian with eggs'], ['fish', 'Eats fish'], ['meat', 'Eats meat']]) +
+    sel('country', 'Lives in', [['UK', 'UK'], ['IE', 'Ireland'], ['IN', 'India'], ['other', 'Elsewhere']]) +
+    '<input id="allergies" placeholder="Allergies"><input id="medicines" placeholder="Medicines and health conditions">' +
+    box('heart', 'Blood pressure or heart concern') + box('pregnant', 'Pregnant, trying, breastfeeding or recent birth') + box('eating', 'Eating disorder history') + box('redflag', 'Chest pain, breathing trouble, stroke signs, severe allergy, thoughts of self harm or sudden weight loss') + box('agreed', 'They answered these and agreed to a Wellness report') + '</fieldset>';
+  const intake = () => {
+    const count = a => a.reduce((m, d) => (d && m[d]++, m), { Vata: 0, Pitta: 0, Kapha: 0 });
+    const v = id => $(id).value.trim(), on = id => $(id).checked;
+    return { prakriti: count(TRAITS.map((t, i) => v('t' + i))), vikriti: count(Object.entries(NOW).flatMap(([d, a]) => a.map((t, i) => on(d + i) ? d : ''))), agni: v('agni'), ama: v('ama'), sleep: v('sleep'), energy: v('energy'), height: v('height'), weight: v('weight'), diet: v('diet'), country: v('country'), allergies: v('allergies'), medicines: v('medicines'), heart: on('heart'), pregnant: on('pregnant'), eating: on('eating'), redflag: on('redflag'), notes: v('notes') };
+  };
+
+  const make = own => {
+    const f = own || { code: $('code').value.trim(), date: $('date').value, time: $('time').value, unknown: $('unknown').checked, place };
+    if (!f.code || !f.date || (!f.unknown && !f.time) || !f.place) { $('warn').textContent = 'Fill the code, date, time (or tick unknown) and pick a town from the list.'; return null; }
     const out = calc.build(f);
     $('warn').textContent = out.warnings.join(' '); $('dcode').value = f.code;
     if ($('cengine').value === 'wellness' && out.age_years < 18) { $('warn').textContent = 'This client is under 18. The Wellness report stops here.'; return null; }
-    return { code: f.code, text: JSON.stringify(out, null, 1) };
+    return { code: f.code, out, text: JSON.stringify(out, null, 1) };
   };
-  $('chart').onsubmit = e => {
-    e.preventDefault(); const c = make(); if (!c) return;
+  const generate = own => {
+    const c = make(own); if (!c) return;
+    const engine = $('cengine').value;
+    let body;
+    if (engine === 'wellness') {
+      const i = intake(), stop = calc.wellnessStop(i, c.out.age_years);
+      if (stop) { $('warn').textContent = stop; return; }
+      if (!$('agreed').checked) { $('warn').textContent = 'Tick that they answered the health questions and agreed.'; return; }
+      body = calc.wellness(c.out, i);
+    } else body = calc.life(c.out, { notes: $('notes').value });
+    $('engine').value = engine; $('body').value = body;
+    read(body);
+  };
+  function read(text) {
+    let ul;
+    $('sheet').replaceChildren();
+    text.split('\n').forEach((line, i) => {
+      if (!line.trim()) { ul = null; return; }
+      if (line.startsWith('• ')) { if (!ul) { ul = document.createElement('ul'); $('sheet').append(ul); } const li = document.createElement('li'); li.textContent = line.slice(2); ul.append(li); return; }
+      ul = null;
+      const el = document.createElement(i === 0 ? 'h1' : line.length > 3 && line === line.toUpperCase() && /[A-Z]/.test(line) ? 'h2' : 'p');
+      el.textContent = line; $('sheet').append(el);
+    });
+    $('read').hidden = false; $('read').scrollTop = 0;
+  }
+  $('shut').onclick = () => { $('read').hidden = true; };
+  $('print').onclick = () => print();
+  $('preview').onclick = () => { if ($('body').value.trim()) read($('body').value); else $('dmsg').textContent = 'Nothing to read yet.'; };
+  $('gen').onclick = () => generate();
+  $('mine').onclick = () => { $('cengine').value = 'life'; book(); generate(calc.mine()); };
+  const myEmail = data.session.user.email.toLowerCase();
+  $('email').value = myEmail;
+  $('chart').onsubmit = e => e.preventDefault();
+  $('down').onclick = () => {
+    const c = make(); if (!c) return;
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([c.text], { type: 'application/json' }));
     a.download = 'chart-' + c.code.replace(/[^\w-]/g, '_') + '.json'; a.click();
   };
@@ -112,8 +179,9 @@ button.main{background:#C6A15B;border-color:#C6A15B;color:#10131A;font-weight:60
     $('list').replaceChildren(...data.map(d => {
       const box = document.createElement('div'), head = document.createElement('div');
       box.className = 'row';
-      head.textContent = d.title + ' · ' + (d.client_code ? d.client_code + ' · ' : '') + d.email + ' · ' + (d.status === 'approved' ? 'Sent to My Space' : 'Pending');
-      box.append(head);
+      head.textContent = d.title + ' · ' + (d.client_code ? d.client_code + ' · ' : '') + d.email + ' · ' + (d.status === 'approved' ? 'In your My Space' : 'Pending');
+      const see = document.createElement('button'); see.textContent = 'Read'; see.onclick = () => read(d.body);
+      box.append(head, see);
       if (d.status !== 'pending') return box;
       const text = document.createElement('textarea'), save = document.createElement('button'), del = document.createElement('button');
       text.value = d.body; save.textContent = 'Save changes'; del.textContent = 'Delete';
@@ -121,6 +189,11 @@ button.main{background:#C6A15B;border-color:#C6A15B;color:#10131A;font-weight:60
       save.onclick = async () => { const r = await update(); $('dmsg').textContent = r.error ? 'Not saved.' : 'Saved.'; };
       del.onclick = async () => { if (!confirm('Delete this draft?')) return; await sb.from('report_drafts').delete().eq('id', d.id); list(); };
       box.append(text, save, del);
+      if (d.email === myEmail) {
+        const show = document.createElement('button'); show.className = 'main'; show.textContent = 'Approve: show in my My Space';
+        show.onclick = async () => { const u = await update(); const r = u.error ? u : await sb.rpc('approve_report', { p_id: d.id }); $('dmsg').textContent = r.error ? 'Not shown. Try again.' : 'It is in your My Space under Guidance.'; list(); };
+        box.append(show);
+      }
       return box;
     }));
   }
