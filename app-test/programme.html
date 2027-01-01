@@ -13,6 +13,12 @@ img{max-width:100%;height:auto;border-radius:14px}p:empty{min-height:.4em}
 .nav{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}
 .btn{font:700 15px system-ui,sans-serif;padding:12px 18px;border:1px solid #2D3A24;border-radius:24px;background:#2D3A24;color:#FAF6EE;cursor:pointer}
 .btn.soft{background:transparent;color:#2D3A24}
+.top{display:flex;justify-content:space-between;gap:10px;margin-bottom:6px}.top button{background:none;border:0;padding:10px 0;font:600 16px system-ui,sans-serif;color:#A8460E;cursor:pointer}
+fieldset{border:0;padding:0;margin:20px 0 0}legend{font-weight:700;padding:0;margin-bottom:8px}
+label.opt{display:flex;gap:10px;align-items:center;min-height:46px;margin-top:6px;padding:4px 12px;border:1px solid #E8DFCF;border-radius:12px;background:#FBF9F4}
+label.opt:has(input:checked){border-color:#2D3A24;background:#F3ECE0}label.opt input{width:20px;height:20px;accent-color:#2D3A24}
+textarea{width:100%;box-sizing:border-box;min-height:90px;font:inherit;padding:10px;border:1px solid #D9B25C;border-radius:12px;background:#fff;color:inherit}
+.total{font-weight:700;margin-top:14px}
 </style></head><body><main><a href="./" id="back">Back to the app</a><div id="page"><p>Opening…</p></div></main>
 <script src="config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.min.js"></script>
@@ -49,11 +55,16 @@ img{max-width:100%;height:auto;border-radius:14px}p:empty{min-height:.4em}
     const e = el(tag); kids(e); into.append(e);
   }
   try {
-    const q = await Promise.all([store.rows('programme_steps'), store.rows('programme_done')]);
+    const q = await Promise.all([store.rows('programme_steps'), store.rows('programme_done'), store.rows('programme_scores')]);
+    const scores = {}; q[2].forEach((r) => { scores[r.step_id] = r.answers || {}; });
+    // A score is the sum of the 1 to 5 choices (each option starts with its number).
+    const total = (s) => { const a = scores[s.step_id]; if (!a) return ''; const f = (s.quiz || []).filter((x) => x.options.length && a[x.id]); return f.length ? f.reduce((t, x) => t + (parseInt(a[x.id], 10) || 0), 0) + ' out of ' + f.length * 5 : ''; };
     const steps = q[0].filter((s) => s.key === key).sort((a, b) => a.sec_order - b.sec_order || a.ord - b.ord);
     const done = new Set(q[1].map((d) => d.step_id));
     if (!steps.length) { page.replaceChildren(el('h1', NAME[key]), el('p', (await store.email()) ? 'This programme is not part of your plan in the app.' : 'Please go back and sign in first.')); return; }
+    const back = document.getElementById('back');
     const list = () => {
+      back.hidden = false;
       let sec = '';
       page.replaceChildren(el('h1', NAME[key]), el('p', 'Included with your membership. Nothing to pay.'));
       steps.forEach((s, i) => {
@@ -67,7 +78,45 @@ img{max-width:100%;height:auto;border-radius:14px}p:empty{min-height:.4em}
     const lesson = (i) => {
       const s = steps[i], body = el('div'), nav = el('div', '', 'nav');
       try { draw(JSON.parse(s.body), body); } catch (e) { console.error(e); }
-      if (!body.textContent.trim()) { const a = el('a', 'Open this one on the website (sign in there with the same email)'); a.href = SITE[key]; a.target = '_blank'; a.rel = 'noopener'; body.append(a); }
+      if (!body.textContent.trim() && !save) { const a = el('a', 'Open this one on the website (sign in there with the same email)'); a.href = SITE[key]; a.target = '_blank'; a.rel = 'noopener'; body.append(a); }
+      back.hidden = true;
+      const top = el('div', '', 'top');
+      const link = (text, n) => { const b = el('button', text); b.type = 'button'; b.onclick = () => { location.hash = n; }; top.append(b); };
+      link(i ? '← Previous' : '← Back', i ? String(i) : '');
+      link('All days', '');
+      // The mirror score questions.
+      let save = null;
+      if ((s.quiz || []).length) {
+        const form = el('form'), was = scores[s.step_id] || {}, sum = el('p', total(s) ? 'Your score: ' + total(s) : '', 'total'), msg = el('p', scores[s.step_id] ? 'Saved. You can change it and save again.' : '');
+        s.quiz.forEach((f) => {
+          const set = el('fieldset'); set.append(el('legend', f.q));
+          if (f.options.length) f.options.forEach((o) => {
+            const lab = el('label', '', 'opt'), r = el('input'); r.type = f.type === 'multiChoice' ? 'checkbox' : 'radio'; r.name = f.id; r.value = o;
+            r.checked = [].concat(was[f.id] || []).includes(o); lab.append(r, el('span', o)); set.append(lab);
+          });
+          else { const t = el('textarea'); t.name = f.id; t.maxLength = 600; t.value = was[f.id] || ''; set.append(t); }
+          form.append(set);
+        });
+        save = el('button', 'Save my score', 'btn'); save.type = 'submit'; save.style.marginTop = '18px';
+        form.append(save, sum, msg);
+        form.onsubmit = async (ev) => {
+          ev.preventDefault();
+          const data = new FormData(form), a = {};
+          s.quiz.forEach((f) => { const v = f.type === 'multiChoice' ? data.getAll(f.id) : String(data.get(f.id) || '').trim(); if (v.length) a[f.id] = v; });
+          const missing = s.quiz.filter((f) => f.options.length && !a[f.id]).length;
+          if (missing) { msg.textContent = 'Please choose a number for every question. ' + missing + ' left.'; return; }
+          save.disabled = true; msg.textContent = 'Saving…';
+          try {
+            await store.save('programme_scores', { step_id: s.step_id, answers: a, saved_at: new Date().toISOString() }, ['step_id']);
+            scores[s.step_id] = a; sum.textContent = 'Your score: ' + total(s); msg.textContent = 'Saved.';
+            if (!done.has(s.step_id)) { await store.save('programme_done', { step_id: s.step_id }, ['step_id']); done.add(s.step_id); mark.textContent = 'Done ✓'; }
+          } catch (e) { console.error(e); msg.textContent = 'Not saved. Please try again.'; }
+          save.disabled = false;
+        };
+        const before = steps.slice(0, i).filter((x) => (x.quiz || []).length && total(x)).map((x) => x.title + ': ' + total(x));
+        before.forEach((t) => body.append(el('p', t)));
+        body.append(form);
+      }
       const go = (text, n, soft) => { const b = el('button', text, 'btn' + (soft ? ' soft' : '')); b.type = 'button'; b.onclick = () => { location.hash = n; }; nav.append(b); return b; };
       const mark = el('button', done.has(s.step_id) ? 'Done ✓' : 'Mark as done', 'btn'); mark.type = 'button';
       mark.onclick = async () => {
@@ -76,10 +125,10 @@ img{max-width:100%;height:auto;border-radius:14px}p:empty{min-height:.4em}
         try { await store.save('programme_done', { step_id: s.step_id }, ['step_id']); done.add(s.step_id); mark.textContent = 'Done ✓'; } catch (e) { console.error(e); mark.textContent = 'Not saved. Try again'; }
         mark.disabled = false;
       };
+      if (save) mark.className = 'btn soft';
       nav.append(mark);
       if (i + 1 < steps.length) go('Next', String(i + 2), true);
-      go('All days', '', true);
-      page.replaceChildren(el('h2', s.section, 'sec'), el('h1', s.title), body, nav);
+      page.replaceChildren(top, el('h2', s.section, 'sec'), el('h1', s.title), body, nav);
     };
     const show = () => { const n = parseInt(location.hash.slice(1), 10); if (n >= 1 && n <= steps.length) lesson(n - 1); else list(); scrollTo(0, 0); };
     addEventListener('hashchange', show);
