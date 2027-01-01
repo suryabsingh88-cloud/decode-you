@@ -27,9 +27,9 @@ button:disabled{opacity:.5}
   let shown = '';
   async function load() {
     // Never redraw while a reply is being typed.
-    if ([...document.querySelectorAll('textarea')].some((t) => t.value)) return;
+    if ([...document.querySelectorAll('textarea')].some((t) => t.value) || [...document.querySelectorAll('audio')].some((a) => !a.paused)) return;
     // The picture links change on every load, so they do not count as a change.
-    const r = await store.help('inbox'), next = JSON.stringify(r.threads, (k, v) => (k === 'url' ? undefined : v));
+    const r = await store.help('inbox'), next = JSON.stringify(r.threads, (k, v) => (k === 'url' || k === 'sound' ? undefined : v));
     $('who').textContent = r.threads.length ? 'Newest first. A red border means someone is waiting.' : 'No messages yet.';
     if (next === shown) return;
     shown = next; $('list').textContent = '';
@@ -39,6 +39,7 @@ button:disabled{opacity:.5}
       el('small', t.phone, a);
       t.messages.forEach((m) => {
         el('p', (m.sender === 'member' ? 'Member: ' : m.sender === 'team' ? 'You: ' : 'Helper: ') + m.body, a);
+        if (m.sound) { const au = el('audio', '', a); au.controls = true; au.preload = 'none'; au.src = m.sound; au.style.maxWidth = '100%'; }
         if (!m.url) return;
         const link = el('a', '', a); link.href = m.url; link.target = '_blank'; link.rel = 'noopener';
         const img = el('img', '', link); img.src = m.url; img.alt = 'Screenshot from the member';

@@ -16,7 +16,10 @@
 #helpForm{display:flex;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));border-top:1px solid #EFE3C4}
 #helpForm input{flex:1;min-width:0;font-size:16px}
 #helpForm button{width:auto;padding:0 18px}
-#helpAttach{width:auto!important;padding:0 12px!important;background:#fff;border:1px solid #3d5a2c;font-size:20px}
+#helpAttach,#helpMic{width:auto!important;min-width:44px;padding:0 10px!important;background:#fff;color:#2d3a24;border:1px solid #3d5a2c;font-size:20px}
+#helpMic.on{background:#A8460E;border-color:#A8460E;color:#fff}
+#helpForm{gap:6px}#helpForm button:last-child{padding:0 14px}
+.hm audio{display:block;max-width:100%;margin-bottom:4px}
 #helpPreview{display:flex;align-items:center;gap:12px;padding:8px 12px;border-top:1px solid #EFE3C4}
 #helpPreview img{max-height:96px;max-width:40%;border-radius:8px;border:1px solid #D9B25C}
 #helpPreview button{width:auto;min-height:36px;padding:0 14px}

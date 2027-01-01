@@ -20,14 +20,15 @@
     said.push((sender === 'member' ? 'Me: ' : 'Help: ') + body);
     return email ? call('log', { sender, body, info: info() }).catch((e) => console.error(e)) : Promise.resolve();
   }
-  function bubble(who, text, pic) {
+  function bubble(who, text, pic, sound) {
     const d = document.createElement('div'); d.className = 'hm ' + who; d.textContent = text;
+    if (sound) { const a = document.createElement('audio'); a.controls = true; a.preload = 'none'; a.src = sound; d.prepend(a); }
     if (pic) { const i = document.createElement('img'); i.alt = 'Your screenshot'; i.addEventListener('load', () => { log.scrollTop = log.scrollHeight; }); i.src = pic; d.prepend(i); }
     log.appendChild(d); log.scrollTop = log.scrollHeight; return d;
   }
   // The chosen screenshot is made smaller on the phone before it is sent.
   let shot = '';
-  function drop() { shot = ''; $('helpShot').value = ''; $('helpPreview').hidden = true; $('helpThumb').removeAttribute('src'); box.placeholder = 'Your problem'; }
+  function drop() { shot = ''; $('helpShot').value = ''; $('helpPreview').hidden = true; $('helpThumb').removeAttribute('src'); box.placeholder = 'Type here'; }
   async function shrink(file) {
     const url = URL.createObjectURL(file);
     try {
@@ -62,7 +63,7 @@
     shot = image; $('helpThumb').src = image; $('helpPreview').hidden = false; box.value = text;
     answer('The screenshot did not send. Please tap Send to try again.');
   }
-  const answer = (text) => { bubble('bot', text); record('assistant', text); };
+  const answer = (text) => { bubble('bot', text); record('assistant', text); speak(text); };
   function choices(list) {
     const row = document.createElement('div'); row.className = 'hc';
     list.forEach(([label, run]) => {
@@ -173,15 +174,106 @@
     if (r && r.live && what !== 'crisis') return;
     await RUN[what](text);
   }
+  // ---- Voice. Where the phone can turn speech into words, you talk and the helper answers aloud.
+  // The iPhone Home Screen app cannot (its recogniser hangs), so there a short recording is sent instead.
+  const Listen = () => window.SpeechRecognition || window.webkitSpeechRecognition;
+  let voice = false, ear = null, tape = null, deaf = false;
+  const canListen = () => !!Listen() && !deaf && !(ios && installed());
+  const canRecord = () => !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder);
+  const mic = (on) => { const b = $('helpMic'); b.textContent = on ? '\u25A0' : '\u{1F3A4}'; b.classList.toggle('on', on); b.setAttribute('aria-label', on ? 'Stop' : 'Talk'); };
+  function speak(text) {
+    if (!voice || !window.speechSynthesis) return;
+    const u = new SpeechSynthesisUtterance(String(text)); u.lang = 'en-GB'; speechSynthesis.speak(u);
+  }
+  function quiet() {
+    voice = false;
+    if (window.speechSynthesis) speechSynthesis.cancel();
+    if (ear) { const e = ear; ear = null; e.abort(); }
+    if (tape) tape.stop(false);
+    mic(false);
+  }
+  // Spoken "yes" or "no", or the words on a button, press that button.
+  function pressSpoken(said) {
+    const row = [...log.querySelectorAll('.hc')].pop(); if (!row) return false;
+    const plain = (s) => s.toLowerCase().replace(/[^a-z ]/g, '').trim(), t = plain(said), buttons = [...row.children];
+    let hit = buttons.find((b) => plain(b.textContent) === t);
+    if (!hit && buttons.length === 2 && /^(yes|yeah|yep)\b/.test(t)) hit = buttons[0];
+    if (!hit && buttons.length === 2 && /^(no|nope|not yet)\b/.test(t)) hit = buttons[1];
+    if (hit) hit.click();
+    return !!hit;
+  }
+  // Listen again once the helper has finished talking, so it is a conversation.
+  function nextTurn() {
+    if (!voice || !canListen() || panel.hidden) return;
+    if (window.speechSynthesis && (speechSynthesis.speaking || speechSynthesis.pending)) return void setTimeout(nextTurn, 400);
+    listen();
+  }
+  function listen() {
+    if (ear) return;
+    const R = Listen(), e = new R(); ear = e; e.lang = navigator.language || 'en-GB'; e.interimResults = false;
+    let words = '';
+    // Some phones start and then never answer at all.
+    let dog = setTimeout(() => { if (ear === e) { ear = null; deaf = true; e.abort(); quiet(); answer('Voice is not answering on this phone. Tap the microphone again to leave a voice message, or use the microphone on your keyboard.'); } }, 12000);
+    e.onresult = (ev) => { words = ev.results[0][0].transcript.trim().slice(0, 600); };
+    e.onerror = (ev) => {
+      if (ev.error !== 'not-allowed' && ev.error !== 'service-not-allowed') return;
+      voice = false; answer('The microphone is not allowed for Stay Natural. Allow it in your phone settings, or use the microphone on your keyboard.');
+    };
+    e.onend = () => {
+      clearTimeout(dog); if (ear !== e) return; ear = null; mic(false);
+      if (!words || panel.hidden) return;
+      if (pressSpoken(words)) return void setTimeout(nextTurn, 1500);
+      ask(words).then(nextTurn).catch(fail);
+    };
+    mic(true); e.start();
+  }
+  async function startTape() {
+    let stream; try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); }
+    catch (e) { voice = false; return answer('I could not use the microphone. Allow it in your phone settings, or use the microphone on your keyboard.'); }
+    if (panel.hidden) return stream.getTracks().forEach((t) => t.stop());
+    const r = new MediaRecorder(stream), parts = [];
+    let keep = true;
+    const end = setTimeout(() => r.state !== 'inactive' && r.stop(), 60000);
+    r.ondataavailable = (ev) => parts.push(ev.data);
+    r.onstop = () => {
+      clearTimeout(end); stream.getTracks().forEach((t) => t.stop()); tape = null; mic(false);
+      if (keep) sendVoice(new Blob(parts, { type: r.mimeType || parts[0].type })).catch(fail);
+    };
+    tape = { stop(send) { keep = send; if (r.state !== 'inactive') r.stop(); } };
+    r.start(); mic(true); bubble('bot', 'Recording. Speak now, then tap the square to send. One minute at most.');
+  }
+  async function sendVoice(blob) {
+    const audio = await new Promise((ok, no) => { const f = new FileReader(); f.onload = () => ok(f.result); f.onerror = no; f.readAsDataURL(blob); });
+    log.querySelectorAll('.hc').forEach((n) => n.remove());
+    const mine = bubble('me', 'Voice message', '', URL.createObjectURL(blob));
+    const r = await call('voice', { audio, info: info() }).catch((e) => { console.error(e); return null; });
+    if (!r || !r.ok) { answer('The voice message did not send. Please try again, or type it.'); return choices([['Send to the team', toTeam]]); }
+    if (!r.text) return answer('Your voice message has reached the Stay Natural team. The reply will appear here. For an answer right now, type, or use the microphone on your keyboard.');
+    mine.append(r.text.length ? ' \u00b7 ' + r.text : ''); last = r.text; said.push('Me: ' + r.text);
+    const what = match(r.text);
+    if (r.live && what !== 'crisis') return;
+    await RUN[what](r.text);
+  }
+  async function talk() {
+    if (tape) return tape.stop(true);
+    if (ear) return quiet();
+    voice = true;
+    // iPhones only speak if the first words start from a tap.
+    if (window.speechSynthesis) speechSynthesis.speak(new SpeechSynthesisUtterance(''));
+    if (canListen()) { speechSynthesis.cancel(); return listen(); }
+    if (email && canRecord()) return startTape();
+    voice = false; answer((email ? 'This phone cannot record here. ' : 'Sign in to leave a voice message. Or ') + 'Tap the box and use the microphone on your keyboard to speak your problem.');
+  }
+
   function menu() {
-    choices([['Send a screenshot', () => $('helpShot').click()], ['Notifications', notifications], ['Signing in', signin], ['My plan or content', plan], ['Days and sessions left', left], ['Add to Home Screen', install]]);
+    choices([['Talk to me', talk], ['Send a screenshot', () => $('helpShot').click()], ['Notifications', notifications], ['Signing in', signin], ['My plan or content', plan], ['Days and sessions left', left], ['Add to Home Screen', install]]);
   }
   // Replies from the team arrive while Help is open.
   async function fetchTeam(render) {
     const r = await call('history');
     if (!r.ok) return [];
     const team = r.messages.filter((m) => m.sender === 'team' && m.id > seen);
-    if (render) team.forEach((m) => { seen = m.id; bubble('team', m.body); set('sn-help-seen', String(m.id)); });
+    if (render) team.forEach((m) => { seen = m.id; speak(m.body); bubble('team', m.body); set('sn-help-seen', String(m.id)); });
     return r.messages;
   }
   let timer = 0, started = null, reload = false;
@@ -191,21 +283,22 @@
     if (started !== (who || '')) {
       started = who || ''; email = who; drop(); log.textContent = ''; said = []; seen = 0;
       let old = []; if (email) old = await fetchTeam(false).catch(() => []);
-      old.slice(-20).forEach((m) => { bubble(m.sender === 'member' ? 'me' : m.sender === 'team' ? 'team' : 'bot', m.body, m.url); if (m.sender === 'team') { seen = m.id; set('sn-help-seen', String(m.id)); } });
+      old.slice(-20).forEach((m) => { bubble(m.sender === 'member' ? 'me' : m.sender === 'team' ? 'team' : 'bot', m.body, m.url, m.sound); if (m.sender === 'team') { seen = m.id; set('sn-help-seen', String(m.id)); } });
       bubble('bot', 'Hello. I am the automatic helper. I can check this phone and your account, and pass anything else to a person. What is happening?');
       menu();
     }
     clearInterval(timer);
     if (email) timer = setInterval(() => { if (!panel.hidden && document.visibilityState === 'visible') fetchTeam(true).catch((e) => console.error(e)); }, 5000);
   }
-  function close() { panel.hidden = true; clearInterval(timer); if (reload) { reload = false; $('app').src = 'app.html'; } }
+  function close() { panel.hidden = true; quiet(); clearInterval(timer); if (reload) { reload = false; $('app').src = 'app.html'; } }
   $('helpOpen').addEventListener('click', () => open().catch(fail));
   $('helpFromLogin').addEventListener('click', () => { $('cancel').click(); open().catch(fail); });
   $('helpClose').addEventListener('click', close);
-  $('helpForm').addEventListener('submit', (e) => { e.preventDefault(); const t = box.value.trim().slice(0, 600); if (!t && !shot) return; box.value = ''; (shot ? sendShot(t) : ask(t)).catch(fail); });
+  $('helpForm').addEventListener('submit', (e) => { e.preventDefault(); const t = box.value.trim().slice(0, 600); if (!t && !shot) return; quiet(); box.value = ''; (shot ? sendShot(t) : ask(t)).catch(fail); });
   $('helpAttach').addEventListener('click', () => $('helpShot').click());
   $('helpShot').addEventListener('change', () => picked($('helpShot').files[0]).catch(fail));
   $('helpDrop').addEventListener('click', drop);
+  $('helpMic').addEventListener('click', () => talk().catch(fail));
   // A dot on the button when a team reply has not been read; a link for the owner when someone is waiting.
   async function badge() {
     if (!(await store.email())) return;
