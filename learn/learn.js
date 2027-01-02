@@ -279,7 +279,8 @@ function healthForm() {
   var h = X.health || {}, f = {};
   var field = function (k, label) { f[k] = el('textarea', { rows: 2 }); f[k].value = (k === 'conditions' ? other : h[k]) || ''; return el('label', {}, [label, f[k]]); };
   var ok = el('input', { type: 'checkbox' }); ok.checked = !!X.health;
-  var ASK = ['Heart trouble, high or low blood pressure, or chest pain', 'Surgery in the last year', 'Back, neck, hip or knee problems', 'Pregnant, or gave birth recently', 'Epilepsy, fainting or dizziness', 'Asthma or breathing trouble', 'Glaucoma or other eye trouble', 'Being treated for a physical or mental health condition, or taking medicine'];
+  // The same questions as the health form in Week 1 of the course.
+  var ASK = ['Heart trouble, high or low blood pressure, or chest pain', 'Surgery in the last year, or an artificial hip, knee or shoulder', 'Back, neck, hip or knee problems, or very loose joints that slip out', 'Weak bones (osteoporosis), or a bone broken from a small fall', 'Pregnant, or gave birth recently', 'Epilepsy, fainting or dizziness', 'Asthma or breathing trouble, or ever had a collapsed lung', 'Glaucoma, a retina problem or other eye trouble', 'Diabetes, with insulin or tablets', 'Ever had a blood clot, or takes blood thinners', 'Being treated for any other physical or mental health condition, or taking medicine'];
   var ticked = (h.conditions || '').split('\n'), ticks = ASK.map(function (q) { var c = el('input', { type: 'checkbox' }); c.checked = ticked.indexOf('Yes: ' + q) >= 0; return c; });
   var other = ticked.filter(function (l) { return l.indexOf('Yes: ') !== 0; }).join('\n');
   var d = el('details', {}, [el('summary', {}, ['Health form', el('span', { text: X.health ? 'Saved' : 'Not filled in' })]),
