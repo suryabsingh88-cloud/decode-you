@@ -21,6 +21,9 @@ jobs:
       - name: Database stays closed to strangers
         if: always()
         run: python3 .github/tests/access.py
+      - name: Websites stay closed to strangers
+        if: always()
+        run: python3 .github/tests/sites.py
       - name: Pages and app open
         if: always()
         run: |
