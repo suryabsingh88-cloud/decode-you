@@ -1,0 +1,29 @@
+name: Checks
+on:
+  push:
+  pull_request:
+  schedule:
+    - cron: '20 5 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Static checks
+        run: python3 .github/tests/static.py
+      - name: Database stays closed to strangers
+        if: always()
+        run: python3 .github/tests/access.py
+      - name: Pages and app open
+        if: always()
+        run: |
+          npm install --no-save --no-package-lock playwright@1.63.0
+          npx playwright install --with-deps chromium
+          node .github/tests/pages.js

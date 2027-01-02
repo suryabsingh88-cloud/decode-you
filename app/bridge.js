@@ -78,12 +78,14 @@
     return 'Your Christmas gift: the Winter Fire challenge and both books are open now. Your membership, with the Sunday Reset, Morning Reset and the Ageing in Reverse challenge, starts on 1 January. ';
   }
   async function load() {
-    try { send({ type: 'memberSpace', ...(await memberSpace()) }); send({ type: 'benefits', benefits: (await Promise.resolve().then(() => store.rpc('my_benefits')).catch(() => [])) || [] }); }
+    try { send({ type: 'memberSpace', ...(await memberSpace()) }); send({ type: 'benefits', benefits: (await Promise.resolve().then(async () => ((await store.email()) ? store.rpc('my_benefits') : [])).catch(() => [])) || [] }); }
     catch (e) { console.error(e); const email = await store.email().catch(() => null); send(email ? { type: 'memberSpace', access: 'none', unsure: true } : { type: 'memberSpace', visitor: true }); }
   }
+  let chapters = null; // kept after the library opens, so a chapter does not download every book again
   async function library() {
     if (!(await store.hasAccess())) return { on: false };
     const [books, ch, prog] = await Promise.all([store.rows('books'), store.rows('book_chapters'), store.rows('reading_progress')]);
+    chapters = ch;
     const progress = {}; prog.forEach((p) => { progress[p.book_id] = { ch: p.ch, pos: p.pos, pct: p.pct, at: Date.parse(p.updated_at || 0) || 0 }; });
     return { on: true, progress, books: books.sort((a, b) => a.sort_order - b.sort_order).map((b) => ({ id: b.book_id, title: b.title, subtitle: b.subtitle || '', author: b.author || '', description: b.description || '', cover: b.cover || '', buyLabel: b.buy_label || '', buyUrl: b.buy_url || '',
       chapters: ch.filter((c) => c.book_id === b.book_id).sort((a, b) => a.idx - b.idx).map((c) => ({ k: c.kicker || '', t: c.title || '', p: c.part || '', len: c.len })) })) };
@@ -158,7 +160,7 @@
     recheck: load,
     skyOpen: openSky,
     login: () => openLogin(),
-    logout: async () => { await store.logout(); frame.src = 'app.html'; dispatchEvent(new Event('myspace-auth')); },
+    logout: async () => { await store.logout(); chapters = null; frame.src = 'app.html'; dispatchEvent(new Event('myspace-auth')); },
     go: (m) => { const u = String(m.url || ''); const own = mine[u.replace('https://www.staynatural.world', '').split(/[?#]/)[0]]; if (own) { location.href = 'programme.html?p=' + own; return; } if (u[0] === '/' || u.startsWith('https://www.staynatural.world/')) { const to = new URL(u, 'https://www.staynatural.world').href; if (!to.startsWith('https://www.staynatural.world/')) return; const w = window.open(to, '_blank'); if (w) { w.opener = null; return; } const a = $('open'); a.href = to; a.textContent = 'Open on staynatural.world'; a.hidden = false; setTimeout(() => { a.hidden = true; }, 8000); } },
     checkin: async (m) => {
       try { const feel = Number(m.feel); if (!(feel >= 1 && feel <= 5)) throw new Error('feel');
@@ -169,7 +171,7 @@
     bookReq: async () => send({ type: 'book', ...((await store.rpc('my_book_card')) || { show: false }) }),
     claimBook: async () => { const r = (await store.rpc('claim_book_code')) || { ok: false }; send({ type: 'bookCode', ...r }); if (r.reason === 'none' && !store.demo) handlers.go({ url: '/my-space' }); },
     libReq: async () => send({ type: 'lib', ...(await library()) }),
-    libChapter: async (m) => { const c = (await store.rows('book_chapters')).find((c) => c.book_id === m.book && c.idx === Number(m.idx)); send({ type: 'libChapterData', book: m.book, idx: m.idx, ok: !!c, html: c ? c.html : '' }); },
+    libChapter: async (m) => { const c = (chapters || await store.rows('book_chapters')).find((c) => c.book_id === m.book && c.idx === Number(m.idx)); send({ type: 'libChapterData', book: m.book, idx: m.idx, ok: !!c, html: c ? c.html : '' }); },
     libSave: (m) => store.save('reading_progress', { book_id: String(m.book), ch: Number(m.ch) || 0, pos: Math.min(1, Math.max(0, Number(m.pos) || 0)), pct: Math.min(100, Math.max(0, Number(m.pct) || 0)), updated_at: new Date().toISOString() }, ['book_id']),
     mslibReq: async () => send({ type: 'mslib', items: (await store.rows('library_items')).sort((a, b) => a.section_order - b.section_order || a.sort_order - b.sort_order).map((i) => [i.section, i.title, i.two_lines, i.status, i.kind || 'none', i.content || {}]) })
   };
