@@ -7,7 +7,7 @@ if (window.supabase) { var make = window.supabase.createClient; window.supabase.
 var S = window.supabaseStore(window.MYSPACE_CONFIG);
 // The study companion is a server function; it needs the same sign-in as everything else.
 S.tutor = S.tutor || function (text, week, preview) { return SB.functions.invoke('tutor', { body: { text: text, week: week, preview: preview } }).then(function (r) { if (r.error) throw r.error; return r.data; }); };
-var C = null, X = null, K = [], EMAIL = null, PREVIEW = false, TAB = 'today', PICK = null, QUIZ = null, CARD = 0, FLIP = false, OPEN = null, FIND = '', FIRST = true, CHAT = [], ASKING = false, OPENED = {};
+var C = null, X = null, K = [], EMAIL = null, PREVIEW = false, TAB = 'today', PICK = null, QUIZ = null, CARD = 0, FLIP = false, OPEN = null, FIND = '', FIRST = true, CHAT = [], ASKING = false, OPENED = {}, R = null, CHECKER = false, DEMO = false;
 var app = document.getElementById('app');
 
 function el(t, a, k) { var e = document.createElement(t); a = a || {}; for (var n in a) { var v = a[n]; if (n === 'text') e.textContent = v; else if (n === 'cls') e.className = v; else if (n.indexOf('on') === 0) e[n] = v; else if (v !== null && v !== undefined && v !== false) e.setAttribute(n, v === true ? '' : v); } (k || []).forEach(function (c) { if (c) e.appendChild(typeof c === 'string' ? document.createTextNode(c) : c); }); return e; }
@@ -17,7 +17,7 @@ function h2(t) { return el('h2', { text: t }); }
 function m(t) { return el('p', { cls: 'm', text: t }); }
 function btn(t, fn, cls) { return el('button', { type: 'button', cls: 'btn ' + (cls || ''), onclick: fn }, [t]); }
 function toast(t) { var d = el('div', { cls: 'toast', role: 'status', text: t }); document.body.appendChild(d); setTimeout(function () { d.remove(); }, 3200); }
-function iso(d) { return d.toISOString().slice(0, 10); }
+function iso(d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
 function https(u) { return /^https:\/\//.test(u || ''); }
 var OFF = 'This part switches on once the new database tables are approved.';
 
@@ -27,7 +27,10 @@ function load() {
     if (FIRST) { FIRST = false; TAB = c.staff ? 'teach' : 'today'; }
     return Promise.all([
       S.rpc('learn_get', { preview: PREVIEW }).then(function (x) { X = x; }, function (e) { console.warn(e); X = null; }),
-      S.rpc('learn_content', { week: null, preview: PREVIEW }).then(function (k) { K = k || []; }, function (e) { console.warn(e); K = []; })
+      S.rpc('learn_content', { week: null, preview: PREVIEW }).then(function (k) { K = k || []; }, function (e) { console.warn(e); K = []; }),
+      S.rpc('learn_record', { preview: PREVIEW }).then(function (r) { R = r; }, function (e) { console.warn(e); R = null; }),
+      // The posture checker opens only for a sign-in that holds its key; the database decides, not this page.
+      S.rows('sky_key').then(function (r) { CHECKER = r.some(function (x) { return x.id === 'posture'; }); }, function () { CHECKER = false; })
     ]).then(draw);
   });
 }
@@ -74,7 +77,7 @@ function rich(text) {
 function lessonCards(w) {
   var all = parts(w.n); if (!all.length) return [];
   var fold = function (k, i) {
-    var id = w.n + ':' + k.part, d = el('details', {}, [el('summary', {}, [k.title]), rich(k.body)]);
+    var id = w.n + ':' + k.part, d = el('details', {}, [el('summary', {}, [k.title]), k.teacher ? rich(k.body) : checks(w.n, rich(k.body))]);
     d.open = OPENED[id] !== undefined ? OPENED[id] : i === 0 && !k.teacher;
     d.ontoggle = function () { OPENED[id] = d.open; };
     return d;
@@ -88,7 +91,7 @@ function lessonCards(w) {
     yours.length ? card([eb('Teacher only'), m('Students never see these.')].concat(yours.map(fold))) : null];
 }
 function go(tab, n) { TAB = tab; if (n) { PICK = n; try { localStorage.setItem('learnWeek', n); } catch (e) {} } QUIZ = null; draw(); window.scrollTo(0, 0); }
-function days() { var s = {}; ((X && X.days) || []).concat(((C && C.daily) || []).map(function (d) { return d.day; })).forEach(function (d) { s[d] = 1; }); return s; }
+function days() { var s = {}; ((R && R.days) || (X && X.days) || []).concat(((C && C.daily) || []).map(function (d) { return d.day; })).forEach(function (d) { s[d] = 1; }); return s; }
 
 /* ---- Small, honest rewards: a petal for each practice day; rest days are fine ---- */
 function petals() {
@@ -112,8 +115,9 @@ function today() {
     : ['Practise', 'This week is done. Keep your breath practice going.', 'Start breathing', breath];
   if (next) out.push(card([eb('Your next step'), h2(next[0]), m(next[1]), btn(next[2], next[3], 'go')], 'hero'));
   out.push(card(petals().concat([X ? btn(did ? '✓ Practice noted today' : 'I practised today', function (e) {
-    save('learn_practised', { on_day: !did }, e.currentTarget, did ? 'Removed.' : 'A petal opened. Well done for showing up.').catch(function () {});
+    (R ? save('learn_day', { on_day: iso(new Date()), done: !did }, e.currentTarget, did ? 'Removed.' : 'A petal opened. Well done for showing up.') : save('learn_practised', { on_day: !did }, e.currentTarget)).catch(function () {});
   }, did ? 'on' : '') : null, btn('Breath Coach · in 4, out 8', breath)])));
+  if (R) out.push(journalCard());
   if (X) out.push(card([eb('Next live class'), nc ? h2(nc.title) : m('No live class is on the timetable yet.'), nc ? m(when(nc.starts_at) + ' · ' + nc.minutes + ' minutes') : null,
     nc && https(nc.join_url) ? el('a', { cls: 'btn go', href: nc.join_url, target: '_blank', rel: 'noopener', text: 'Join class' }) : null, btn('Timetable and recordings', function () { go('live'); })]));
   if (cw && cw.open) out.push(card([eb('Teach one thing'), h2('Real-person mission'), m(cw.teaching || 'Show one thing you learned this week to a relative or friend, if they agree. Then note what they found hard.'), btn('Write what happened', function () { go('course', cw.n); })]));
@@ -267,6 +271,7 @@ function me() {
     c && FLIP ? el('p', { text: c.a }) : null, c && FLIP && c.why ? m(c.why) : null,
     c ? (FLIP ? el('div', { cls: 'row' }, [['I forgot', false], ['I knew it', true]].map(function (p) { return btn(p[0], function (e) { FLIP = false; save('learn_card', { card: c.id, knew: p[1] }, e.currentTarget).catch(function () {}); }, p[1] ? 'on' : ''); }))
       : btn('Show answer', function () { FLIP = true; draw(); }, 'go')) : null]));
+  if (R) out.splice(2, 0, recordCard());
   out.push(healthForm());
   return out;
 }
@@ -290,6 +295,128 @@ function healthForm() {
   return card([d]);
 }
 
+/* ---- Check my posture: opens the checker at the lesson's posture ----
+   Only postures whose lesson version matches the checker's. The course's 12-step Sun Salutation is not the
+   checker's nine-step one, so weeks 3 and 4 link to single positions. */
+var CHECKS = [
+  [1, 'Details for each position', [['tada', 'Mountain (Tadasana)']]],
+  [3, 'Sun Salutation, steps 1 to 6', [['up', 'Step 1, arms up'], ['fold', 'Step 2, forward fold'], ['plank', 'Step 4, straight line'], ['child', 'Step 5, moon']]],
+  [4, 'Sun Salutation, steps 7 to 12', [['updog', 'Step 7, chest up'], ['dog', 'Step 8, hips high'], ['child', 'Step 9, moon']]],
+  [5, '1. Ardhakati', [['side', 'Side bend']]], [5, '2. Ardha Chakrasana', [['back', 'Back bend']]], [5, '3. Padahastasana', [['fold', 'Forward bend']]],
+  [6, '1. Trikonasana', [['tri', 'Triangle']]],
+  [7, '1. Vajrasana', [['vajra', 'Thunderbolt']]], [7, '2. Shashankasana', [['child', 'Moon']]], [7, '3. Paschimottanasana', [['pasch', 'Stretch of the back']]], [7, '4. Ushtrasana', [['camel', 'Camel']]],
+  [9, '1. Bhujangasana', [['cobra', 'Cobra']]], [9, '2. Shalabhasana', [['locust', 'Locust']]],
+  [11, '1. From bridge to wheel', [['bridge', 'Step A, bridge']]],
+  [12, '1. Five ways to sit', [['seat', 'Seat, from the side'], ['seatf', 'Seat, from the front'], ['vajra', 'Thunderbolt']]],
+  [12, '2. Hand mudras', [['gyan', 'Chin'], ['chinmaya', 'Chinmaya'], ['vishnu', 'Nasika']]],
+  [18, 'Six standing postures', [['side', 'Side bend'], ['back', 'Back bend'], ['fold', 'Forward bend'], ['tri', 'Triangle']]],
+  [19, 'Sitting postures', [['vajra', 'Thunderbolt'], ['child', 'Moon'], ['camel', 'Camel'], ['pasch', 'Stretch of the back']]],
+  [19, 'Face-down postures', [['cobra', 'Cobra'], ['locust', 'Locust']]]];
+function checks(n, box) {
+  if (!CHECKER) return box;
+  CHECKS.filter(function (c) { return c[0] === n; }).forEach(function (c) {
+    var h = [].filter.call(box.querySelectorAll('h3'), function (x) { return x.textContent.indexOf(c[1]) === 0; })[0]; if (!h) return;
+    var end = h.nextElementSibling; while (end && end.tagName !== 'H3') end = end.nextElementSibling;
+    box.insertBefore(el('div', { cls: 'check-row noprint' }, [el('small', { text: 'Check my posture' }), el('div', { cls: 'row' }, c[2].map(function (p) {
+      return btn(p[1], function () { posture(p[0]); }, 'small'); }))]), end);
+  });
+  return box;
+}
+function posture(id) {
+  var said = el('span', { role: 'status', text: 'Opening the checker…' }), keep = btn('Save result', null, 'small go'), frame = el('iframe', { title: 'Posture checker', src: '../app-test/posture.html', allow: 'camera; fullscreen; screen-wake-lock' });
+  var box = el('div', { cls: 'over split' }, [el('div', { cls: 'overbar' }, [btn('Close', close, 'small'), said, keep]), frame]), timer, tries = 0, example = false, last = null, saved = false;
+  keep.hidden = true;
+  function close() { clearInterval(timer); box.remove(); if (saved) load(); }
+  keep.onclick = function () {
+    keep.disabled = true;
+    S.rpc('learn_posture', { pose: last.pose, pose_name: last.name, good: last.good, note: last.note }).then(function () { saved = true; keep.hidden = true; said.textContent = 'Saved to your practice record.'; })
+      .catch(function (e) { console.error(e); keep.disabled = false; said.textContent = 'Not saved. Please try again.'; });
+  };
+  // Only a clear result of the person's own posture can be saved, and only when they press Save. No picture is kept.
+  function read(d) {
+    var title = d.getElementById('rt').textContent, n = title.match(/^(\d+) of (\d+) /), good = n ? n[1] === n[2] : title === 'Looks good from here';
+    last = null; keep.hidden = true;
+    if (d.getElementById('rep').hidden || example || !(n ? +n[1] : good || title === 'One thing to change')) { said.textContent = ''; return; }
+    var line = d.querySelector('#cards .say');
+    last = { pose: d.querySelector('.pose[aria-pressed=true]').dataset.p, name: d.getElementById('pn').textContent, good: good, note: n ? title : good || !line ? '' : line.textContent };
+    said.textContent = ''; keep.hidden = false; keep.disabled = false;
+  }
+  timer = setInterval(function () {
+    var w = frame.contentWindow, d = w && w.document; if (!d) return;
+    if (w.__t && d.getElementById('rt')) {
+      clearInterval(timer); w.__t.choose(id); said.textContent = '';
+      d.getElementById('prac').scrollIntoView();
+      d.addEventListener('click', function (e) {
+        var a = e.target.closest('a[href="./"]'); if (a) { e.preventDefault(); return close(); }
+        var b = e.target.closest('button'); if (!b) return;
+        if (b.id === 'right' || b.id === 'wrong') example = true; else if (b.id === 'live' || b.id === 'pick') example = false;
+        if (/^(right|wrong|live|pick)$/.test(b.id) || b.dataset.p) { last = null; keep.hidden = true; said.textContent = ''; }
+      }, true);
+      new w.MutationObserver(function () { read(d); }).observe(d.getElementById('cards'), { childList: true });
+    } else if (++tries > 240) { clearInterval(timer); said.textContent = 'The checker did not open. Close and try again.'; }
+  }, 250);
+  document.body.appendChild(box);
+}
+
+/* ---- Practice record: days, journal, posture progress ---- */
+function ago(k) { var d = new Date(); d.setDate(d.getDate() - k); return iso(d); }
+function nice(day) { return new Date(day + 'T12:00').toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' }); }
+function streak(list) {
+  var s = {}, now = 0, best = 0, run = 0, k = 0; list.forEach(function (d) { s[d] = 1; });
+  for (k = s[ago(0)] ? 0 : 1; s[ago(k)]; k++) now++;
+  for (k = 120; k >= 0; k--) { run = s[ago(k)] ? run + 1 : 0; best = Math.max(best, run); }
+  return { now: now, best: best, month: list.filter(function (d) { return d > ago(28); }).length };
+}
+function inRow(n) { return n + (n === 1 ? ' day' : ' days'); }
+function dots(list) {
+  var s = {}, box = el('div', { cls: 'dots', role: 'img', 'aria-label': streak(list).month + ' practice days in the last 28' }); list.forEach(function (d) { s[d] = 1; });
+  for (var k = 27; k >= 0; k--) box.appendChild(el('i', { cls: s[ago(k)] ? 'on' : '' }));
+  return box;
+}
+function stats(rows) { return el('div', { cls: 'list' }, rows.map(function (r) { return el('div', { cls: 'item' }, [el('span', { text: r[0] }), el('b', { text: r[1] })]); })); }
+// One line for each posture: how many checks, and the latest result.
+function postures(list) {
+  var by = {}, order = []; list.forEach(function (p) { if (!by[p.pose]) { by[p.pose] = []; order.push(p.pose); } by[p.pose].push(p); });
+  return order.map(function (id) {
+    var a = by[id], z = a[a.length - 1], good = a.filter(function (p) { return p.good; }).length;
+    return el('div', { cls: 'part' }, [el('h3', { text: z.name }), el('div', { cls: 'marks', role: 'img', 'aria-label': good + ' of ' + a.length + ' looked good' }, a.slice(-10).map(function (p) { return el('i', { cls: p.good ? 'on' : '' }); })),
+      m(good + ' of ' + a.length + (a.length === 1 ? ' check' : ' checks') + ' looked good · last ' + nice(iso(new Date(z.at)))), z.good ? null : m('Work on: ' + z.note)]);
+  });
+}
+function pages(list) { return list.map(function (j) { return el('div', { cls: 'part' }, [el('small', { text: nice(j.day) + (j.shared ? ' · shared with teacher' : ' · only you') }), el('p', { cls: 'pre', text: j.body })]); }); }
+function journalCard() {
+  var day = iso(new Date()), had = R.journal.filter(function (j) { return j.day === day; })[0];
+  var t = el('textarea', { rows: 3, maxlength: 4000, 'aria-label': 'Today in my journal', placeholder: 'How did your body, breath and mind feel?' }), c = el('input', { type: 'checkbox' });
+  t.value = had ? had.body : ''; c.checked = !!had && had.shared;
+  return card([eb('My journal · today'), t, el('label', { cls: 'check' }, [c, 'Share this page with my teacher']), btn(had ? 'Update' : 'Save', function (e) {
+    if (!t.value.trim() && !had) return toast('Write a line first.');
+    save('learn_journal', { on_day: day, words: t.value.trim(), share: c.checked }, e.currentTarget, !t.value.trim() ? 'Cleared.' : c.checked ? 'Saved. Your teacher can read it.' : 'Saved. Only you see it in the app.').catch(function () {});
+  })]);
+}
+function recordCard() {
+  var s = streak(R.days);
+  return card([eb('My practice record'), stats([['Days in a row', inRow(s.now)], ['Longest run', inRow(s.best)], ['Last 28 days', inRow(s.month)]]), dots(R.days), m('Rest days are part of it. Your teacher sees your practice days and the posture results you save.'),
+    el('details', {}, [el('summary', {}, ['Posture progress', el('span', { text: String(R.posture.length) })])].concat(R.posture.length ? postures(R.posture) : [m('Nothing saved yet.')])),
+    el('details', {}, [el('summary', {}, ['Journal', el('span', { text: String(R.journal.length) })])].concat(R.journal.length ? pages(R.journal) : [m('Your pages appear here.')]))]);
+}
+// Made-up people, kept in this page only, so the teacher can see how the view works before anyone joins.
+function examples() {
+  var some = function (f) { var a = []; for (var k = 40; k >= 0; k--) if (f(k)) a.push(ago(k)); return a; }, p = function (k, pose, name, good, note) { return { at: new Date(Date.now() - k * 864e5).toISOString(), pose: pose, name: name, good: good, note: note || '' }; };
+  return [
+    { name: 'Example A', week: 6, done: 5, days: some(function (k) { return k % 7 !== 3 || k < 6; }), score: 44, total: 50, journal: [{ day: ago(1), body: 'Triangle felt easier on the left side today.', shared: true }], posture: [p(9, 'tri', 'Triangle', false, 'Keep both arms in one line'), p(5, 'tri', 'Triangle', false, 'Keep both arms in one line'), p(1, 'tri', 'Triangle', true), p(3, 'side', 'Standing side bend', true)] },
+    { name: 'Example B', week: 6, done: 3, days: some(function (k) { return k % 3 === 0 && k > 0; }), score: 21, total: 30, journal: [], posture: [p(4, 'fold', 'Forward fold', false, 'Straighten your legs a little, if easy')] },
+    { name: 'Example C', week: 6, done: 2, days: some(function (k) { return k > 11 && k % 2; }), score: 9, total: 20, journal: [], posture: [] }];
+}
+function progressCard() {
+  var real = R.students || [], list = DEMO ? examples() : real;
+  return card([eb(DEMO ? 'Student progress · made-up people' : 'Student progress')].concat(list.length ? list.map(function (s) {
+    var k = streak(s.days), last = s.days[s.days.length - 1], quiet = !last || last < ago(7);
+    return el('details', {}, [el('summary', {}, [s.name, el('span', { cls: quiet ? 'quiet' : '', text: quiet ? 'Quiet for a week' : inRow(k.now) + ' in a row' })]),
+      stats([['Week', s.week + ' · ' + s.done + ' done'], ['Last 28 days', inRow(k.month)], ['Longest run', inRow(k.best)], ['Quiz recall', s.total ? Math.round(100 * s.score / s.total) + '%' : 'Not taken yet'], ['Last practice', last ? nice(last) : 'None yet']]), dots(s.days),
+      el('div', { cls: 'eb', text: 'Posture progress' })].concat(s.posture.length ? postures(s.posture) : [m('No posture results saved yet.')], [el('div', { cls: 'eb', text: 'Shared journal' })], s.journal.length ? pages(s.journal) : [m('No shared pages.')]));
+  }) : [m('No students added yet.')], [btn(DEMO ? 'Hide the made-up people' : 'Show with made-up people', function () { DEMO = !DEMO; draw(); }, 'small')]));
+}
+
 /* ---- Teacher ---- */
 function isStaff() { return !!C.staff; }
 function teach() {
@@ -300,6 +427,7 @@ function teach() {
       el('p', { cls: 'eb', text: flag ? 'Breathing felt hard. Check in.' : quiet ? 'Quiet for a week. Send a kind note.' : 'Practising' })]);
   });
   out.push(card([eb('Students · ' + rows.length)].concat(rows.length ? rows : [m('No students added yet.')])));
+  if (R) out.push(progressCard());
   if (C.role === 'teacher') {
     var p = {}, inp = function (k, label, type) { p[k] = el('input', { type: type || 'text' }); return el('label', {}, [label, p[k]]); };
     out.push(card([el('details', {}, [el('summary', {}, ['Add or change a student']), inp('person', 'Email', 'email'), inp('full_name', 'Name'), inp('grp', 'Batch or group'), inp('start_on', 'Start date (empty = today)', 'date'),
