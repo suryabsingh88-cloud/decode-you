@@ -386,6 +386,7 @@
   }
   function close() { panel.hidden = true; quiet(); clearInterval(timer); if (reload) { reload = false; $('app').src = 'app.html'; } }
   $('helpOpen').addEventListener('click', () => open().catch(fail));
+  addEventListener('message', (e) => { const f = $('app'); if (f && e.source === f.contentWindow && e.data && e.data.type === 'snscroll') $('helpOpen').classList.toggle('away', !!e.data.away); });
   $('helpFromLogin').addEventListener('click', () => { $('cancel').click(); open().catch(fail); });
   $('helpClose').addEventListener('click', close);
   $('helpForm').addEventListener('submit', (e) => { e.preventDefault(); const t = box.value.trim().slice(0, 600); if (!t && !shot) return; quiet(); box.value = ''; (shot ? sendShot(t) : ask(t)).catch(fail); });
